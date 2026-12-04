@@ -1,0 +1,111 @@
+# Reversible interaction contracts and a durable local outbox.
+import "domain.rpr" as domain
+
+export craft make_undo_entry(action, before_state, after_state, created_ms) {
+    assert(kind(action) == "text" and size(action) > 0, "undo action must be named")
+    domain["validate_state"](before_state)
+    domain["validate_state"](after_state)
+    assert(kind(created_ms) == "number" and created_ms >= 0 and to_int(created_ms) == created_ms, "undo time must be a non-negative integer")
+    yield {
+        "schema": "memento.rift.undo.v1",
+        "action": action,
+        "created_ms": created_ms,
+        "toast_expires_ms": created_ms + 4000,
+        "before_state": before_state,
+        "after_state": after_state
+    }
+}
+
+export craft undo_state(entry) {
+    assert(kind(entry) == "map" and get(entry, "schema", "") == "memento.rift.undo.v1", "invalid RIFT undo entry")
+    # Toast expiry affects presentation only. The history record remains usable.
+    yield entry["before_state"]
+}
+
+export craft command_palette() {
+    yield [
+        {"id": "bind_current_window", "label": "Привязать к текущему окну", "shortcut": "Ctrl/Cmd+K"},
+        {"id": "crystallize", "label": "Кристаллизовать"},
+        {"id": "duplicate_shared_tag", "label": "Создать дубликат с общим тегом"},
+        {"id": "archive", "label": "Отправить в архив"},
+        {"id": "undo", "label": "Отменить последнее действие", "shortcut": "Ctrl/Cmd+Z"}
+    ]
+}
+
+export craft mobile_swipe_action(direction) {
+    when direction == "right" { yield "pin_sticker" } otherwise {
+        when direction == "left" { yield "defer_until_next_context_match" } otherwise {
+            throw "unsupported mobile swipe direction"
+        }
+    }
+}
+
+export craft progressive_disclosure_policy() {
+    yield {
+        "initial_fields": ["title_or_thought"],
+        "submit_key": "Enter",
+        "advanced_section": "Триггер и физика",
+        "advanced_fields": ["trigger", "mass", "half_life_ms", "position", "window_binding"],
+        "reveal": "explicit_tap_or_hover",
+        "default_status": "active"
+    }
+}
+
+export craft connection_indicator(peer_reachable, pending_count) {
+    assert(kind(peer_reachable) == "boolean", "peer_reachable must be boolean")
+    assert(kind(pending_count) == "number" and pending_count >= 0, "pending_count must be non-negative")
+    when pending_count > 0 { yield "amber_queued" } otherwise {
+        when peer_reachable { yield "green_peer" } otherwise { yield "neutral_offline" }
+    }
+}
+
+export craft delta_id(delta) {
+    yield delta["id"]
+}
+
+export craft enqueue_local_delta(state, delta_id_value, entity_id, payload, created_ms) {
+    domain["validate_state"](state)
+    assert(kind(delta_id_value) == "text" and size(delta_id_value) > 0, "delta id must be non-empty")
+    assert(kind(entity_id) == "text" and size(entity_id) > 0, "entity id must be non-empty")
+    assert(kind(payload) == "map", "delta payload must be a map")
+    assert(kind(created_ms) == "number" and created_ms >= 0 and to_int(created_ms) == created_ms, "delta time must be a non-negative integer")
+    make existing_ids := state["outbox"] :: map(delta_id)
+    assert(not contains(existing_ids, delta_id_value), "duplicate delta id")
+    make delta := {
+        "schema": "memento.rift.delta.v1",
+        "id": delta_id_value,
+        "entity_id": entity_id,
+        "payload": payload,
+        "created_ms": created_ms,
+        "status": "pending",
+        "attempts": 0
+    }
+    make candidate := {
+        "schema": state["schema"],
+        "stickers": state["stickers"],
+        "links": state["links"],
+        "outbox": push(state["outbox"], delta),
+        "revision": state["revision"] + 1,
+        "last_sync_ms": state["last_sync_ms"]
+    }
+    domain["validate_state"](candidate)
+    yield candidate
+}
+
+export craft acknowledge_delta(state, delta_id_value, sync_ms) {
+    domain["validate_state"](state)
+    assert(kind(sync_ms) == "number" and sync_ms >= 0 and to_int(sync_ms) == sync_ms, "sync time must be a non-negative integer")
+    craft keep_unacknowledged(delta) {
+        yield delta["id"] != delta_id_value
+    }
+    make candidate := {
+        "schema": state["schema"],
+        "stickers": state["stickers"],
+        "links": state["links"],
+        "outbox": state["outbox"] :: keep(keep_unacknowledged),
+        "revision": state["revision"] + 1,
+        "last_sync_ms": sync_ms
+    }
+    domain["validate_state"](candidate)
+    yield candidate
+}

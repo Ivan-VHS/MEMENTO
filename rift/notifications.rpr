@@ -1,0 +1,35 @@
+# Pure, deterministic notification projection. No push, clock or network effects.
+import "domain.rpr" as domain
+
+export craft sticker_is_overdue(sticker, now_ms) {
+    domain["validate_sticker"](sticker)
+    assert(kind(now_ms) == "number" and is_finite(now_ms) and now_ms >= 0, "now_ms must be a finite non-negative epoch")
+    yield sticker["status"] == "active" and sticker["due_epoch_ms"] > 0 and sticker["due_epoch_ms"] <= now_ms
+}
+
+export craft compute_notifications(stickers, now_ms) {
+    assert(kind(stickers) == "list", "notification input must be a sticker list")
+    assert(kind(now_ms) == "number" and is_finite(now_ms) and now_ms >= 0, "now_ms must be a finite non-negative epoch")
+    craft is_due(sticker) {
+        yield sticker_is_overdue(sticker, now_ms)
+    }
+    craft to_notification(sticker) {
+        vary urgency := "normal"
+        when sticker["priority"] >= 8 { change urgency := "critical" } otherwise {
+            when sticker["priority"] >= 5 { change urgency := "high" }
+        }
+        yield {
+            "schema": "rift.notification.v1",
+            "event_id": "rift.notification.v1:" ++ sticker["id"] ++ ":" ++ text(sticker["updated_ms"]) ++ ":" ++ text(sticker["due_epoch_ms"]),
+            "sticker_id": sticker["id"],
+            "sticker_type": sticker["type"],
+            "title": sticker["title"],
+            "message": "Due: " ++ text(sticker["due_epoch_ms"]),
+            "urgency": urgency,
+            "priority": sticker["priority"],
+            "due_epoch_ms": sticker["due_epoch_ms"],
+            "computed_at_ms": now_ms
+        }
+    }
+    yield stickers :: keep(is_due) :: map(to_notification)
+}

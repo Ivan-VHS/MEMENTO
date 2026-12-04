@@ -1,0 +1,197 @@
+# MEMENTO RIFT — versioned domain contracts.
+# All times are explicit epoch milliseconds supplied by the host.
+
+export craft validate_sticker(sticker) {
+    assert(kind(sticker) == "map", "RIFT sticker must be a map")
+    assert(has_key(sticker, "schema") and sticker["schema"] == "memento.rift.sticker.v1", "unsupported sticker schema")
+    assert(has_key(sticker, "id") and kind(sticker["id"]) == "text" and size(sticker["id"]) > 0, "sticker id must be non-empty text")
+    assert(has_key(sticker, "type") and contains(["task", "memo", "alert"], sticker["type"]), "sticker type must be task, memo or alert")
+    assert(has_key(sticker, "title") and kind(sticker["title"]) == "text" and size(trim(sticker["title"])) > 0, "sticker title must be non-empty")
+    assert(has_key(sticker, "body") and kind(sticker["body"]) == "text", "sticker body must be text")
+    assert(has_key(sticker, "priority") and kind(sticker["priority"]) == "number" and is_finite(sticker["priority"]), "priority must be finite")
+    assert(sticker["priority"] >= 0 and sticker["priority"] <= 10 and to_int(sticker["priority"]) == sticker["priority"], "priority must be an integer from 0 through 10")
+    assert(has_key(sticker, "due_epoch_ms") and kind(sticker["due_epoch_ms"]) == "number" and is_finite(sticker["due_epoch_ms"]), "due timestamp must be finite")
+    assert(sticker["due_epoch_ms"] >= 0 and to_int(sticker["due_epoch_ms"]) == sticker["due_epoch_ms"], "due timestamp must be a non-negative integer; zero means no due date")
+    assert(has_key(sticker, "created_ms") and kind(sticker["created_ms"]) == "number" and sticker["created_ms"] >= 0 and to_int(sticker["created_ms"]) == sticker["created_ms"], "created_ms must be a non-negative integer")
+    assert(has_key(sticker, "updated_ms") and kind(sticker["updated_ms"]) == "number" and sticker["updated_ms"] >= sticker["created_ms"] and to_int(sticker["updated_ms"]) == sticker["updated_ms"], "updated_ms must be an integer not earlier than created_ms")
+    assert(has_key(sticker, "tags") and kind(sticker["tags"]) == "list", "sticker tags must be a list")
+    each tag in sticker["tags"] {
+        assert(kind(tag) == "text" and size(trim(tag)) > 0, "tags must contain non-empty text values")
+    }
+    assert(has_key(sticker, "status") and contains(["active", "archived", "crystallized"], sticker["status"]), "unsupported sticker lifecycle state")
+    assert(has_key(sticker, "mass") and kind(sticker["mass"]) == "number" and is_finite(sticker["mass"]) and sticker["mass"] > 0, "sticker mass must be finite and positive")
+    assert(has_key(sticker, "half_life_ms") and kind(sticker["half_life_ms"]) == "number" and is_finite(sticker["half_life_ms"]) and sticker["half_life_ms"] >= 0 and to_int(sticker["half_life_ms"]) == sticker["half_life_ms"], "half-life must be a non-negative integer")
+    assert(has_key(sticker, "trigger") and kind(sticker["trigger"]) == "map" and has_key(sticker["trigger"], "kind"), "trigger contract is missing")
+    assert(contains(["manual", "window", "geofence", "wifi", "ble"], sticker["trigger"]["kind"]), "unsupported trigger kind")
+    assert(has_key(sticker, "position") and kind(sticker["position"]) == "map", "sticker position must be a map")
+    assert(has_key(sticker["position"], "x") and kind(sticker["position"]["x"]) == "number" and is_finite(sticker["position"]["x"]), "position.x must be finite")
+    assert(has_key(sticker["position"], "y") and kind(sticker["position"]["y"]) == "number" and is_finite(sticker["position"]["y"]), "position.y must be finite")
+    assert(has_key(sticker, "archived_ms") and kind(sticker["archived_ms"]) == "number" and sticker["archived_ms"] >= 0, "archived_ms must be non-negative")
+    assert(has_key(sticker, "crystallized_ms") and kind(sticker["crystallized_ms"]) == "number" and sticker["crystallized_ms"] >= 0, "crystallized_ms must be non-negative")
+    assert(has_key(sticker, "revision") and kind(sticker["revision"]) == "number" and sticker["revision"] >= 1 and to_int(sticker["revision"]) == sticker["revision"], "sticker revision must be a positive integer")
+    yield true
+}
+
+export craft make_sticker_advanced(id, title, body, sticker_type, priority, due_epoch_ms, tags, mass, half_life_ms, trigger, position, created_ms) {
+    make sticker := {
+        "schema": "memento.rift.sticker.v1",
+        "id": id,
+        "type": sticker_type,
+        "title": title,
+        "body": body,
+        "priority": priority,
+        "due_epoch_ms": due_epoch_ms,
+        "tags": tags,
+        "created_ms": created_ms,
+        "updated_ms": created_ms,
+        "status": "active",
+        "mass": mass,
+        "half_life_ms": half_life_ms,
+        "trigger": trigger,
+        "position": position,
+        "archived_ms": 0,
+        "crystallized_ms": 0,
+        "revision": 1
+    }
+    validate_sticker(sticker)
+    yield sticker
+}
+
+export craft make_sticker(id, title, body, sticker_type, priority, due_epoch_ms, tags, created_ms) {
+    yield make_sticker_advanced(
+        id, title, body, sticker_type, priority, due_epoch_ms, tags,
+        1, 0, {"kind": "manual", "value": ""},
+        {"x": 0, "y": 0}, created_ms
+    )
+}
+
+export craft sticker_id(sticker) {
+    yield sticker["id"]
+}
+
+export craft validate_state(state) {
+    assert(kind(state) == "map", "RIFT state must be a map")
+    assert(has_key(state, "schema") and state["schema"] == "memento.rift.state.v1", "unsupported RIFT state schema")
+    assert(has_key(state, "stickers") and kind(state["stickers"]) == "list", "state stickers must be a list")
+    assert(has_key(state, "links") and kind(state["links"]) == "list", "state links must be a list")
+    assert(has_key(state, "outbox") and kind(state["outbox"]) == "list", "state outbox must be a list")
+    assert(has_key(state, "revision") and kind(state["revision"]) == "number" and state["revision"] >= 0, "state revision must be non-negative")
+    assert(has_key(state, "last_sync_ms") and kind(state["last_sync_ms"]) == "number" and state["last_sync_ms"] >= 0, "last_sync_ms must be non-negative")
+    each sticker in state["stickers"] {
+        validate_sticker(sticker)
+    }
+    make ids := state["stickers"] :: map(sticker_id)
+    assert(size(ids) == size(unique(ids)), "sticker IDs must be unique")
+    each link in state["links"] {
+        assert(kind(link) == "map", "graph link must be a map")
+        assert(has_key(link, "id") and kind(link["id"]) == "text", "graph link requires an id")
+        assert(has_key(link, "source_id") and contains(ids, link["source_id"]), "graph link source must exist")
+        assert(has_key(link, "target_id") and contains(ids, link["target_id"]), "graph link target must exist")
+        assert(has_key(link, "kind") and kind(link["kind"]) == "text", "graph link requires a kind")
+    }
+    each delta in state["outbox"] {
+        assert(kind(delta) == "map", "outbox entry must be a map")
+        assert(has_key(delta, "id") and kind(delta["id"]) == "text" and size(delta["id"]) > 0, "outbox entry requires an id")
+        assert(has_key(delta, "entity_id") and kind(delta["entity_id"]) == "text", "outbox entry requires an entity id")
+        assert(has_key(delta, "payload") and kind(delta["payload"]) == "map", "outbox payload must be a map")
+        assert(has_key(delta, "created_ms") and kind(delta["created_ms"]) == "number", "outbox entry requires created_ms")
+        assert(has_key(delta, "status") and contains(["pending", "sent"], delta["status"]), "unsupported outbox status")
+    }
+    yield true
+}
+
+export craft empty_state() {
+    yield {
+        "schema": "memento.rift.state.v1",
+        "stickers": [],
+        "links": [],
+        "outbox": [],
+        "revision": 0,
+        "last_sync_ms": 0
+    }
+}
+
+export craft add_sticker(state, sticker) {
+    validate_state(state)
+    validate_sticker(sticker)
+    make ids := state["stickers"] :: map(sticker_id)
+    assert(not contains(ids, sticker["id"]), "sticker id already exists")
+    make candidate := {
+        "schema": state["schema"],
+        "stickers": push(state["stickers"], sticker),
+        "links": state["links"],
+        "outbox": state["outbox"],
+        "revision": state["revision"] + 1,
+        "last_sync_ms": state["last_sync_ms"]
+    }
+    validate_state(candidate)
+    yield candidate
+}
+
+export craft replace_sticker(state, replacement) {
+    validate_state(state)
+    validate_sticker(replacement)
+    make ids := state["stickers"] :: map(sticker_id)
+    assert(contains(ids, replacement["id"]), "cannot replace a missing sticker")
+    craft replace_matching(current) {
+        when current["id"] == replacement["id"] { yield replacement } otherwise { yield current }
+    }
+    make candidate := {
+        "schema": state["schema"],
+        "stickers": state["stickers"] :: map(replace_matching),
+        "links": state["links"],
+        "outbox": state["outbox"],
+        "revision": state["revision"] + 1,
+        "last_sync_ms": state["last_sync_ms"]
+    }
+    validate_state(candidate)
+    yield candidate
+}
+
+export craft transition_sticker(sticker, next_status, now_ms) {
+    validate_sticker(sticker)
+    assert(kind(now_ms) == "number" and now_ms >= sticker["updated_ms"] and to_int(now_ms) == now_ms, "transition time must be an integer not earlier than updated_ms")
+    assert(contains(["active", "archived", "crystallized"], next_status), "unsupported target state")
+    vary archived_ms := sticker["archived_ms"]
+    vary crystallized_ms := sticker["crystallized_ms"]
+    when next_status == "archived" { change archived_ms := now_ms }
+    when next_status == "crystallized" { change crystallized_ms := now_ms }
+    make after := {
+        "schema": sticker["schema"],
+        "id": sticker["id"],
+        "type": sticker["type"],
+        "title": sticker["title"],
+        "body": sticker["body"],
+        "priority": sticker["priority"],
+        "due_epoch_ms": sticker["due_epoch_ms"],
+        "tags": sticker["tags"],
+        "created_ms": sticker["created_ms"],
+        "updated_ms": now_ms,
+        "status": next_status,
+        "mass": sticker["mass"],
+        "half_life_ms": sticker["half_life_ms"],
+        "trigger": sticker["trigger"],
+        "position": sticker["position"],
+        "archived_ms": archived_ms,
+        "crystallized_ms": crystallized_ms,
+        "revision": sticker["revision"] + 1
+    }
+    validate_sticker(after)
+    yield {"before": sticker, "after": after}
+}
+
+export craft duplicate_sticker(sticker, new_id, created_ms, shared_tag) {
+    validate_sticker(sticker)
+    assert(kind(shared_tag) == "text" and size(trim(shared_tag)) > 0, "shared tag must be non-empty text")
+    make next_tags := unique(concat(sticker["tags"], [shared_tag]))
+    make next_position := {
+        "x": sticker["position"]["x"] + 24,
+        "y": sticker["position"]["y"] + 24
+    }
+    yield make_sticker_advanced(
+        new_id, sticker["title"], sticker["body"], sticker["type"],
+        sticker["priority"], sticker["due_epoch_ms"], next_tags,
+        sticker["mass"], sticker["half_life_ms"], sticker["trigger"],
+        next_position, created_ms
+    )
+}

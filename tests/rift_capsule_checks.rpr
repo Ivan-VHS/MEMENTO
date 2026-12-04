@@ -1,0 +1,14 @@
+# Capsule round-trip checks. Run with an explicit, fresh --capsule-root.
+import "../rift/domain.rpr" as domain
+import "../rift/persistence.rpr" as persistence
+
+make initial := domain["empty_state"]()
+make card := domain["make_sticker"]("capsule-1", "Capsule round trip", "JSON-compatible contract", "memo", 1, 0, ["capsule"], 1000)
+make candidate := domain["add_sticker"](initial, card)
+make checkpoint := persistence["save_state"]("memento_rift_ci_capsule_v1", candidate)
+assert(checkpoint["revision"] == 1, "first Capsule revision must be one")
+make restored := persistence["load_state"]("memento_rift_ci_capsule_v1", initial)
+assert(restored == candidate, "Capsule restore must reproduce the complete state")
+make second_checkpoint := persistence["save_state"]("memento_rift_ci_capsule_v1", restored)
+assert(second_checkpoint["revision"] == 2, "second save must create a new revision")
+emit "MEMENTO_RIFT_CAPSULE:PASS"

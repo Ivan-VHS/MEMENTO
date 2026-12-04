@@ -1,0 +1,45 @@
+# RIFT contract, flow, undo and MORA policy smoke checks.
+import "../rift/domain.rpr" as domain
+import "../rift/notifications.rpr" as notifications
+import "../rift/interaction.rpr" as interaction
+import "../rift/mora_policy.rpr" as mora
+
+make now_ms := 10000000
+make due := domain["make_sticker"]("due-1", "Due contract", "must produce one event", "task", 9, now_ms - 1, ["test"], now_ms - 100)
+make future := domain["make_sticker"]("future-1", "Future contract", "must not produce an event", "alert", 4, now_ms + 1000, ["test"], now_ms - 50)
+make no_due := domain["make_sticker"]("memo-1", "Memo", "no due date", "memo", 2, 0, ["test"], now_ms - 20)
+
+make events := [due, future, no_due] :: notifications["compute_notifications"](now_ms)
+assert(size(events) == 1, "only the overdue active sticker should become a notification")
+assert(first(events)["sticker_id"] == "due-1", "notification must retain source identity")
+assert(first(events)["urgency"] == "critical", "priority 9 must be critical")
+assert(first(events)["schema"] == "rift.notification.v1", "notification contract version is required")
+
+make transition := domain["transition_sticker"](due, "crystallized", now_ms + 1)
+assert(transition["after"]["status"] == "crystallized", "crystallization transition failed")
+assert(transition["after"]["mass"] == due["mass"], "crystallization must preserve mass")
+assert(transition["after"]["half_life_ms"] == due["half_life_ms"], "crystallization must preserve half-life")
+assert(transition["before"] == due, "transition must retain the complete before image")
+
+make state_before := domain["empty_state"]()
+make state_after := domain["add_sticker"](state_before, due)
+make undo := interaction["make_undo_entry"]("archive", state_before, state_after, now_ms)
+assert(undo["toast_expires_ms"] == now_ms + 4000, "undo toast must be visible for four seconds")
+assert(interaction["undo_state"](undo) == state_before, "undo must restore the complete prior state")
+
+make duplicate := domain["duplicate_sticker"](due, "due-2", now_ms + 2, "shared")
+assert(contains(duplicate["tags"], "shared"), "duplicate must retain the shared tag")
+assert(duplicate["mass"] == due["mass"], "duplicate must preserve mass")
+assert(duplicate["half_life_ms"] == due["half_life_ms"], "duplicate must preserve half-life")
+
+assert(interaction["mobile_swipe_action"]("right") == "pin_sticker", "right swipe must pin")
+assert(interaction["mobile_swipe_action"]("left") == "defer_until_next_context_match", "left swipe must defer")
+assert(interaction["connection_indicator"](true, 0) == "green_peer", "connected peer indicator failed")
+assert(interaction["connection_indicator"](false, 2) == "amber_queued", "queued local changes must be amber")
+
+make mobile := mora["layout_policy"]("mobile", 390, "MORA Dark")
+make desktop := mora["layout_policy"]("desktop", 1440, "MORA Light")
+assert(mobile["canvas_columns"] == 1 and mobile["navigation"] == "bottom_bar", "MORA mobile layout failed")
+assert(desktop["canvas_columns"] == 3 and desktop["navigation"] == "persistent_rail", "MORA desktop layout failed")
+
+emit "MEMENTO_RIFT_CONTRACTS:PASS"

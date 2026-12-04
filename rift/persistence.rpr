@@ -1,0 +1,37 @@
+# Capsule adapter. Capsule access is enabled only by an explicit host root.
+import "domain.rpr" as domain
+
+export craft load_state(capsule_id, fallback_state) {
+    domain["validate_state"](fallback_state)
+    attempt {
+        make loaded := capsule_restore(capsule_id)
+        domain["validate_state"](loaded)
+        yield loaded
+    } recover failure {
+        make verification := capsule_verify(capsule_id)
+        make reason := get(verification, "reason", "integrity_error")
+        when reason == "not_found" or reason == "no_snapshots" {
+            yield fallback_state
+        } otherwise {
+            throw "RIFT capsule restore failed; refusing to discard stored data: " ++ failure
+        }
+    }
+}
+
+export craft save_state(capsule_id, state) {
+    domain["validate_state"](state)
+    make checkpoint := capsule_save(capsule_id, state)
+    assert(has_key(checkpoint, "revision") and checkpoint["revision"] > 0, "Capsule Store did not return a committed revision")
+    assert(has_key(checkpoint, "filename") and kind(checkpoint["filename"]) == "text", "Capsule Store did not return snapshot metadata")
+    yield checkpoint
+}
+
+export craft commit_state(capsule_id, candidate_state) {
+    # The state is returned as durable only after capsule_save has completed.
+    make checkpoint := save_state(capsule_id, candidate_state)
+    yield {
+        "state": candidate_state,
+        "checkpoint": checkpoint,
+        "durable": true
+    }
+}

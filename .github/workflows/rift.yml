@@ -1,0 +1,31 @@
+name: RIFT verification
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reference-runtime:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout MEMENTO
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned Reaper runtime
+        run: python -m pip install "git+https://github.com/Ivan-VHS/Reaper.git@f20b8b281304c436a49291e41ffccea5ef80c6f2"
+      - name: Check RIFT source
+        run: python -m reaper --check rift/main.rpr
+      - name: Run RIFT contract checks
+        run: python -m reaper tests/rift_contract_checks.rpr
+      - name: Verify Capsule save and restore
+        run: python -m reaper --capsule-root "$RUNNER_TEMP/memento-rift-capsules" tests/rift_capsule_checks.rpr

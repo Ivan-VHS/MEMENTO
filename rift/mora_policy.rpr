@@ -1,0 +1,34 @@
+# MORA adaptive layout policy shared by desktop, tablet, mobile and web shells.
+export craft layout_policy(form_factor, viewport_width, theme) {
+    assert(contains(["desktop", "tablet", "mobile", "web"], form_factor), "unsupported MORA form factor")
+    assert(kind(viewport_width) == "number" and is_finite(viewport_width) and viewport_width > 0, "viewport width must be positive")
+    assert(contains(["MORA Light", "MORA Dark"], theme), "unsupported MORA theme")
+    vary density := "wide"
+    vary columns := 3
+    vary navigation := "persistent_rail"
+    vary inspector := "side_panel"
+    when form_factor == "mobile" or viewport_width < 720 {
+        change density := "compact"
+        change columns := 1
+        change navigation := "bottom_bar"
+        change inspector := "sheet"
+    } otherwise {
+        when form_factor == "tablet" or viewport_width < 1100 {
+            change density := "comfortable"
+            change columns := 2
+            change navigation := "collapsible_rail"
+            change inspector := "overlay_panel"
+        }
+    }
+    yield {
+        "schema": "memento.mora.layout.v1",
+        "form_factor": form_factor,
+        "theme": theme,
+        "density": density,
+        "canvas_columns": columns,
+        "navigation": navigation,
+        "inspector": inspector,
+        "minimum_touch_target_dp": 44,
+        "reflow_without_state_loss": true
+    }
+}
