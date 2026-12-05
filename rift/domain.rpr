@@ -226,6 +226,10 @@ export craft append_history(state, entry) {
 export craft migrate_state_v1(state) {
     assert(kind(state) == "map" and get(state, "schema", "") == RIFT_LEGACY_STATE_SCHEMA, "migration source must be RIFT state v1")
     craft migrate_delta(delta) {
+        vary acknowledged_ms := get(delta, "acknowledged_ms", 0)
+        when get(delta, "status", "pending") == "sent" {
+            change acknowledged_ms := get(delta, "acknowledged_ms", delta["created_ms"])
+        }
         yield {
             "schema": get(delta, "schema", "memento.rift.delta.v1"),
             "id": delta["id"],
@@ -234,11 +238,7 @@ export craft migrate_state_v1(state) {
             "created_ms": delta["created_ms"],
             "status": delta["status"],
             "attempts": get(delta, "attempts", 0),
-            "acknowledged_ms": when get(delta, "status", "pending") == "sent" {
-                yield get(delta, "acknowledged_ms", delta["created_ms"])
-            } otherwise {
-                yield get(delta, "acknowledged_ms", 0)
-            }
+            "acknowledged_ms": acknowledged_ms
         }
     }
     make candidate := {
