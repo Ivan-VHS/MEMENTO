@@ -32,11 +32,21 @@ make legacy_sent_delta := {
     "status": "sent",
     "attempts": 1
 }
+make legacy_sent_zero_ack := {
+    "schema": "memento.rift.delta.v1",
+    "id": "legacy-delta-3",
+    "entity_id": "capsule-1",
+    "payload": {"operation": "upsert"},
+    "created_ms": 1200,
+    "status": "sent",
+    "attempts": 2,
+    "acknowledged_ms": 0
+}
 make legacy_state := {
     "schema": "memento.rift.state.v1",
     "stickers": [card],
     "links": [],
-    "outbox": [legacy_delta, legacy_sent_delta],
+    "outbox": [legacy_delta, legacy_sent_delta, legacy_sent_zero_ack],
     "revision": 3,
     "last_sync_ms": 1000
 }
@@ -48,6 +58,7 @@ assert(migrated["stickers"] == [card], "legacy migration must preserve stickers"
 assert(migrated["outbox"][0]["acknowledged_ms"] == 0, "legacy pending delta must gain a zero acknowledgement timestamp")
 assert(migrated["outbox"][1]["status"] == "sent", "legacy sent delta must retain its sent status")
 assert(migrated["outbox"][1]["acknowledged_ms"] == 1100, "legacy sent delta without an acknowledgement must use its creation time")
+assert(migrated["outbox"][2]["acknowledged_ms"] == 1200, "legacy sent delta with an invalid zero acknowledgement must be normalized")
 assert(size(migrated["history"]) == 0, "legacy migration must not invent historical events")
 make migrated_commit := persistence["commit_state"]("memento_rift_ci_legacy_v1", migrated)
 assert(migrated_commit["durable"], "migrated state must be durable after commit")
