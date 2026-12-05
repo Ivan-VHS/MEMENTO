@@ -30,7 +30,7 @@ make state_after := domain["add_sticker"](state_before, due)
 assert(state_after["schema"] == "memento.rift.state.v2", "new states must use schema v2")
 assert(size(state_after["history"]) == 1, "sticker creation must append one history record")
 assert(first(state_after["history"])["action"] == "sticker.created", "history must record the create action")
-assert(first(state_after["history"])["before"] == nothing, "create event must preserve an empty before-image")
+assert(kind(first(state_after["history"])["before"]) == "nothing", "create event must preserve an empty before-image")
 assert(first(state_after["history"])["after"] == due, "create event must preserve the complete after-image")
 
 make transition := domain["transition_sticker"](due, "crystallized", now_ms + 1)
