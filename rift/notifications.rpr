@@ -20,31 +20,38 @@ export craft compute_notification_feed(stickers, now_ms, horizon_ms) {
     craft to_notification(sticker) {
         make overdue := sticker["due_epoch_ms"] <= now_ms
         vary urgency := "scheduled"
+        vary phase := "upcoming"
+        vary message := "Due soon: " ++ sticker["title"]
+        vary overdue_ms := 0
+        vary remaining_ms := sticker["due_epoch_ms"] - now_ms
         when overdue {
-            when sticker["priority"] >= 9 { change urgency := "critical" } otherwise {
-                when sticker["priority"] >= 7 { change urgency := "high" } otherwise {
+            change phase := "overdue"
+            change message := "Overdue: " ++ sticker["title"]
+            change overdue_ms := now_ms - sticker["due_epoch_ms"]
+            change remaining_ms := 0
+            when sticker["priority"] >= 9 {
+                change urgency := "critical"
+            } otherwise {
+                when sticker["priority"] >= 7 {
+                    change urgency := "high"
+                } otherwise {
                     change urgency := "normal"
                 }
             }
         }
-        make phase := when overdue { yield "overdue" } otherwise { yield "upcoming" }
         yield {
             "schema": "rift.notification.v1",
             "event_id": "rift.notification.v1:" ++ sticker["id"] ++ ":r" ++ text(sticker["revision"]) ++ ":" ++ phase,
             "sticker_id": sticker["id"],
             "sticker_type": sticker["type"],
             "title": sticker["title"],
-            "message": when overdue {
-                yield "Overdue: " ++ sticker["title"]
-            } otherwise {
-                yield "Due soon: " ++ sticker["title"]
-            },
+            "message": message,
             "phase": phase,
             "urgency": urgency,
             "priority": sticker["priority"],
             "due_epoch_ms": sticker["due_epoch_ms"],
-            "overdue_ms": when overdue { yield now_ms - sticker["due_epoch_ms"] } otherwise { yield 0 },
-            "remaining_ms": when overdue { yield 0 } otherwise { yield sticker["due_epoch_ms"] - now_ms },
+            "overdue_ms": overdue_ms,
+            "remaining_ms": remaining_ms,
             "computed_at_ms": now_ms
         }
     }
