@@ -29,7 +29,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install pinned Reaper runtime archive
-        run: python -m pip install "https://codeload.github.com/Ivan-VHS/Reaper/tar.gz/91eadc4b2d4190e3b80f73771003c40741c79e3c"
+        run: python -m pip install "https://codeload.github.com/Ivan-VHS/Reaper/tar.gz/f7431b92f1c3099f1da4727b20f06f6cd913f368"
       - name: Check RIFT source
         run: python -m reaper --check rift/main.rpr
       - name: Run RIFT contract checks
