@@ -229,6 +229,9 @@ export craft migrate_state_v1(state) {
         vary acknowledged_ms := get(delta, "acknowledged_ms", 0)
         when get(delta, "status", "pending") == "sent" {
             change acknowledged_ms := get(delta, "acknowledged_ms", delta["created_ms"])
+            when acknowledged_ms < delta["created_ms"] {
+                change acknowledged_ms := delta["created_ms"]
+            }
         }
         yield {
             "schema": get(delta, "schema", "memento.rift.delta.v1"),
