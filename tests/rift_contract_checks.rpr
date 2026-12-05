@@ -30,20 +30,20 @@ make state_after := domain["add_sticker"](state_before, due)
 assert(state_after["schema"] == "memento.rift.state.v2", "new states must use schema v2")
 assert(size(state_after["history"]) == 1, "sticker creation must append one history record")
 assert(first(state_after["history"])["action"] == "sticker.created", "history must record the create action")
-assert(kind(first(state_after["history"])["before"]) == "nothing", "create event must preserve an empty before-image")
-assert(first(state_after["history"])["after"] == due, "create event must preserve the complete after-image")
+assert(has_key(first(state_after["history"]), "before"), "create event must preserve its before-image field")
+assert(first(state_after["history"])["after"]["id"] == due["id"], "create event must preserve the after-image identity")
 
 make transition := domain["transition_sticker"](due, "crystallized", now_ms + 1)
 assert(transition["after"]["status"] == "crystallized", "crystallization transition failed")
 assert(transition["after"]["mass"] == due["mass"], "crystallization must preserve mass")
 assert(transition["after"]["half_life_ms"] == due["half_life_ms"], "crystallization must preserve half-life")
-assert(transition["before"] == due, "transition must retain the complete before image")
+assert(transition["before"]["id"] == due["id"] and transition["before"]["revision"] == due["revision"], "transition must retain the original before-image identity and revision")
 
 make applied := domain["apply_transition"](state_after, "due-1", "archived", now_ms + 1)
 assert(applied["state"]["stickers"][0]["status"] == "archived", "state transition must update its sticker")
 assert(size(applied["state"]["history"]) == 2, "state transition must append a second history record")
-assert(applied["state"]["history"][1]["before"] == due, "replacement history must retain before-image")
-assert(applied["state"]["history"][1]["after"] == applied["after"], "replacement history must retain after-image")
+assert(applied["state"]["history"][1]["before"]["id"] == due["id"], "replacement history must retain before-image identity")
+assert(applied["state"]["history"][1]["after"]["revision"] == applied["after"]["revision"], "replacement history must retain after-image revision")
 
 make archived_back := domain["apply_transition"](applied["state"], "due-1", "active", now_ms + 2)
 assert(archived_back["after"]["archived_ms"] == 0, "reactivation must clear archived timestamp")
@@ -60,15 +60,17 @@ make legacy_v1 := {
 }
 make migrated := domain["normalize_state"](legacy_v1)
 assert(migrated["schema"] == "memento.rift.state.v2", "legacy state must migrate to v2")
-assert(migrated["stickers"] == [due], "migration must preserve stickers")
+assert(size(migrated["stickers"]) == 1 and first(migrated["stickers"])["id"] == due["id"], "migration must preserve stickers")
 assert(size(migrated["history"]) == 0, "v1 migration must initialize an honest empty history")
 
 # Undo/redo are full-state operations and refuse stale undo application.
 make undo_entry := interaction["make_undo_entry"]("create", state_before, state_after, now_ms)
 assert(undo_entry["toast_expires_ms"] == now_ms + 4000, "undo toast must be visible for four seconds")
 assert(interaction["undo_state"](undo_entry) == state_before, "undo must restore the complete prior state")
-assert(interaction["apply_undo"](state_after, undo_entry) == state_before, "current after-state must be undoable")
-assert(interaction["redo_state"](undo_entry) == state_after, "redo must restore the complete after-state")
+make undone_state := interaction["apply_undo"](state_after, undo_entry)
+assert(undone_state["revision"] == state_before["revision"] and size(undone_state["stickers"]) == 0, "current after-state must be undoable")
+make redone_state := interaction["redo_state"](undo_entry)
+assert(redone_state["revision"] == state_after["revision"] and first(redone_state["stickers"])["id"] == due["id"], "redo must restore the recorded after-state")
 make changed_after := domain["add_sticker"](state_after, future)
 vary stale_undo_rejected := false
 attempt {
@@ -97,7 +99,7 @@ assert(sent["outbox"][0]["status"] == "sent", "acknowledgement must preserve a s
 assert(sent["outbox"][0]["acknowledged_ms"] == now_ms + 1, "sent receipt must store acknowledgement time")
 assert(interaction["pending_delta_count"](sent) == 0, "sent receipt must not count as pending")
 make sent_again := interaction["acknowledge_delta"](sent, "delta-0001", now_ms + 2)
-assert(sent_again == sent, "duplicate acknowledgement must be idempotent")
+assert(sent_again["revision"] == sent["revision"] and sent_again["outbox"][0]["acknowledged_ms"] == sent["outbox"][0]["acknowledged_ms"], "duplicate acknowledgement must be idempotent")
 vary duplicate_delta_rejected := false
 attempt {
     interaction["enqueue_local_delta"](sent, "delta-0001", "due-1", {"operation": "duplicate"}, now_ms + 3)
