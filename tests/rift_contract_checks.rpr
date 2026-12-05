@@ -1,19 +1,37 @@
-# RIFT contract, flow, undo and MORA policy smoke checks.
+# RIFT domain, lifecycle, migration, reminder, query, undo and outbox checks.
 import "../rift/domain.rpr" as domain
 import "../rift/notifications.rpr" as notifications
 import "../rift/interaction.rpr" as interaction
 import "../rift/mora_policy.rpr" as mora
+import "../rift/query.rpr" as query
 
 make now_ms := 10000000
-make due := domain["make_sticker"]("due-1", "Due contract", "must produce one event", "task", 9, now_ms - 1, ["test"], now_ms - 100)
-make future := domain["make_sticker"]("future-1", "Future contract", "must not produce an event", "alert", 4, now_ms + 1000, ["test"], now_ms - 50)
-make no_due := domain["make_sticker"]("memo-1", "Memo", "no due date", "memo", 2, 0, ["test"], now_ms - 20)
+make due := domain["make_sticker"]("due-1", "Due contract", "must produce one event", "task", 9, now_ms - 1, ["work", "release"], now_ms - 100)
+make future := domain["make_sticker"]("future-1", "Future contract", "must not be overdue yet", "alert", 4, now_ms + 1000, ["work", "context"], now_ms - 50)
+make no_due := domain["make_sticker"]("memo-1", "Memo", "no due date", "memo", 2, 0, ["personal"], now_ms - 20)
 
+# Deterministic notification projections use only explicit time inputs.
 make events := [due, future, no_due] :: notifications["compute_notifications"](now_ms)
-assert(size(events) == 1, "only the overdue active sticker should become a notification")
+assert(size(events) == 1, "only the overdue active sticker should become a legacy notification")
 assert(first(events)["sticker_id"] == "due-1", "notification must retain source identity")
 assert(first(events)["urgency"] == "critical", "priority 9 must be critical")
+assert(first(events)["phase"] == "overdue", "overdue event must expose its phase")
 assert(first(events)["schema"] == "rift.notification.v1", "notification contract version is required")
+
+make feed := notifications["compute_notification_feed"]([due, future, no_due], now_ms, 2000)
+assert(size(feed) == 2, "notification horizon must include overdue and upcoming cards but exclude no-due memos")
+assert(feed[1]["phase"] == "upcoming", "future due sticker must be classified as upcoming")
+assert(feed[1]["remaining_ms"] == 1000, "upcoming notification must expose remaining time")
+assert(feed[1]["urgency"] == "scheduled", "upcoming notification must not masquerade as overdue urgency")
+
+# State v2 stores a bounded audit trail with complete before/after sticker records.
+make state_before := domain["empty_state"]()
+make state_after := domain["add_sticker"](state_before, due)
+assert(state_after["schema"] == "memento.rift.state.v2", "new states must use schema v2")
+assert(size(state_after["history"]) == 1, "sticker creation must append one history record")
+assert(first(state_after["history"])["action"] == "sticker.created", "history must record the create action")
+assert(first(state_after["history"])["before"] == nothing, "create event must preserve an empty before-image")
+assert(first(state_after["history"])["after"] == due, "create event must preserve the complete after-image")
 
 make transition := domain["transition_sticker"](due, "crystallized", now_ms + 1)
 assert(transition["after"]["status"] == "crystallized", "crystallization transition failed")
@@ -21,16 +39,88 @@ assert(transition["after"]["mass"] == due["mass"], "crystallization must preserv
 assert(transition["after"]["half_life_ms"] == due["half_life_ms"], "crystallization must preserve half-life")
 assert(transition["before"] == due, "transition must retain the complete before image")
 
-make state_before := domain["empty_state"]()
-make state_after := domain["add_sticker"](state_before, due)
-make undo := interaction["make_undo_entry"]("archive", state_before, state_after, now_ms)
-assert(undo["toast_expires_ms"] == now_ms + 4000, "undo toast must be visible for four seconds")
-assert(interaction["undo_state"](undo) == state_before, "undo must restore the complete prior state")
+make applied := domain["apply_transition"](state_after, "due-1", "archived", now_ms + 1)
+assert(applied["state"]["stickers"][0]["status"] == "archived", "state transition must update its sticker")
+assert(size(applied["state"]["history"]) == 2, "state transition must append a second history record")
+assert(applied["state"]["history"][1]["before"] == due, "replacement history must retain before-image")
+assert(applied["state"]["history"][1]["after"] == applied["after"], "replacement history must retain after-image")
+
+make archived_back := domain["apply_transition"](applied["state"], "due-1", "active", now_ms + 2)
+assert(archived_back["after"]["archived_ms"] == 0, "reactivation must clear archived timestamp")
+assert(archived_back["after"]["revision"] == due["revision"] + 2, "every transition must increment the entity revision")
+
+# v1 state snapshots migrate without losing their existing data.
+make legacy_v1 := {
+    "schema": "memento.rift.state.v1",
+    "stickers": [due],
+    "links": [],
+    "outbox": [],
+    "revision": 1,
+    "last_sync_ms": now_ms
+}
+make migrated := domain["normalize_state"](legacy_v1)
+assert(migrated["schema"] == "memento.rift.state.v2", "legacy state must migrate to v2")
+assert(migrated["stickers"] == [due], "migration must preserve stickers")
+assert(size(migrated["history"]) == 0, "v1 migration must initialize an honest empty history")
+
+# Undo/redo are full-state operations and refuse stale undo application.
+make undo_entry := interaction["make_undo_entry"]("create", state_before, state_after, now_ms)
+assert(undo_entry["toast_expires_ms"] == now_ms + 4000, "undo toast must be visible for four seconds")
+assert(interaction["undo_state"](undo_entry) == state_before, "undo must restore the complete prior state")
+assert(interaction["apply_undo"](state_after, undo_entry) == state_before, "current after-state must be undoable")
+assert(interaction["redo_state"](undo_entry) == state_after, "redo must restore the complete after-state")
+make changed_after := domain["add_sticker"](state_after, future)
+vary stale_undo_rejected := false
+attempt {
+    interaction["apply_undo"](changed_after, undo_entry)
+} recover failure {
+    change stale_undo_rejected := true
+}
+assert(stale_undo_rejected, "stale undo must not erase newer state")
+
+# Exact tag membership must not match substrings.
+make homework := domain["make_sticker"]("tag-2", "Homework", "contains a similar word only", "task", 2, 0, ["homework"], now_ms)
+make work_only := query["filter_by_tag"]([due, homework], "work")
+assert(size(work_only) == 1 and first(work_only)["id"] == "due-1", "tag search must use exact membership, not substring matching")
+make found_release := query["search_by_text"]([due, future, no_due], "RELEASE")
+assert(size(found_release) == 1 and first(found_release)["id"] == "due-1", "text search must be case-insensitive")
+assert(size(query["filter_by_status"]([due, homework], "active")) == 2, "status filter must return active stickers")
+assert(size(query["filter_by_priority"]([due, future, no_due], 7, 10)) == 1, "priority range must be inclusive")
+
+# Outbox acknowledgement is durable and idempotency keys remain reserved after send.
+make queued := interaction["enqueue_local_delta"](state_before, "delta-0001", "due-1", {"operation": "upsert"}, now_ms)
+assert(interaction["pending_delta_count"](queued) == 1, "new outbox delta must be pending")
+make retried := interaction["record_delta_attempt"](queued, "delta-0001")
+assert(retried["outbox"][0]["attempts"] == 1, "retry attempt must be counted")
+make sent := interaction["acknowledge_delta"](retried, "delta-0001", now_ms + 1)
+assert(sent["outbox"][0]["status"] == "sent", "acknowledgement must preserve a sent receipt")
+assert(sent["outbox"][0]["acknowledged_ms"] == now_ms + 1, "sent receipt must store acknowledgement time")
+assert(interaction["pending_delta_count"](sent) == 0, "sent receipt must not count as pending")
+make sent_again := interaction["acknowledge_delta"](sent, "delta-0001", now_ms + 2)
+assert(sent_again == sent, "duplicate acknowledgement must be idempotent")
+vary duplicate_delta_rejected := false
+attempt {
+    interaction["enqueue_local_delta"](sent, "delta-0001", "due-1", {"operation": "duplicate"}, now_ms + 3)
+} recover failure {
+    change duplicate_delta_rejected := true
+}
+assert(duplicate_delta_rejected, "sent idempotency keys must remain reserved")
 
 make duplicate := domain["duplicate_sticker"](due, "due-2", now_ms + 2, "shared")
 assert(contains(duplicate["tags"], "shared"), "duplicate must retain the shared tag")
 assert(duplicate["mass"] == due["mass"], "duplicate must preserve mass")
 assert(duplicate["half_life_ms"] == due["half_life_ms"], "duplicate must preserve half-life")
+
+# History is bounded independently of the full-state Capsule snapshot history.
+vary many_state := domain["empty_state"]()
+vary history_index := 0
+loop while history_index < 40 {
+    make item := domain["make_sticker"]("history-" ++ text(history_index), "History item", "bounded history fixture", "memo", 1, 0, ["history"], now_ms + history_index)
+    change many_state := domain["add_sticker"](many_state, item)
+    change history_index := history_index + 1
+}
+assert(size(many_state["stickers"]) == 40, "history fixture must retain all stickers")
+assert(size(many_state["history"]) == domain["MAX_HISTORY"], "history must remain bounded at MAX_HISTORY")
 
 assert(interaction["mobile_swipe_action"]("right") == "pin_sticker", "right swipe must pin")
 assert(interaction["mobile_swipe_action"]("left") == "defer_until_next_context_match", "left swipe must defer")
@@ -42,4 +132,4 @@ make desktop := mora["layout_policy"]("desktop", 1440, "MORA Light")
 assert(mobile["canvas_columns"] == 1 and mobile["navigation"] == "bottom_bar", "MORA mobile layout failed")
 assert(desktop["canvas_columns"] == 3 and desktop["navigation"] == "persistent_rail", "MORA desktop layout failed")
 
-emit "MEMENTO_RIFT_CONTRACTS:PASS"
+emit "MEMENTO_RIFT_CONTRACTS_V2:PASS"
