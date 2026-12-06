@@ -1,14 +1,68 @@
-# Capsule round-trip checks. Run with an explicit, fresh --capsule-root.
+# Capsule round-trip, immutable revision and legacy-state migration checks.
 import "../rift/domain.rpr" as domain
 import "../rift/persistence.rpr" as persistence
 
 make initial := domain["empty_state"]()
 make card := domain["make_sticker"]("capsule-1", "Capsule round trip", "JSON-compatible contract", "memo", 1, 0, ["capsule"], 1000)
 make candidate := domain["add_sticker"](initial, card)
-make checkpoint := persistence["save_state"]("memento_rift_ci_capsule_v1", candidate)
+make checkpoint := persistence["save_state"]("memento_rift_ci_capsule_v2", candidate)
 assert(checkpoint["revision"] == 1, "first Capsule revision must be one")
-make restored := persistence["load_state"]("memento_rift_ci_capsule_v1", initial)
-assert(restored == candidate, "Capsule restore must reproduce the complete state")
-make second_checkpoint := persistence["save_state"]("memento_rift_ci_capsule_v1", restored)
-assert(second_checkpoint["revision"] == 2, "second save must create a new revision")
-emit "MEMENTO_RIFT_CAPSULE:PASS"
+make restored := persistence["load_state"]("memento_rift_ci_capsule_v2", initial)
+assert(restored == candidate, "Capsule restore must reproduce the complete v2 state")
+assert(size(restored["history"]) == 1, "Capsule restore must retain sticker history")
+make second_checkpoint := persistence["save_state"]("memento_rift_ci_capsule_v2", restored)
+assert(second_checkpoint["revision"] == 2, "second save must create a new Capsule revision")
+
+# A v1 snapshot is migrated in memory, then persisted as v2 on commit.
+make legacy_delta := {
+    "schema": "memento.rift.delta.v1",
+    "id": "legacy-delta-1",
+    "entity_id": "capsule-1",
+    "payload": {"operation": "upsert"},
+    "created_ms": 1000,
+    "status": "pending",
+    "attempts": 0
+}
+make legacy_sent_delta := {
+    "schema": "memento.rift.delta.v1",
+    "id": "legacy-delta-2",
+    "entity_id": "capsule-1",
+    "payload": {"operation": "upsert"},
+    "created_ms": 1100,
+    "status": "sent",
+    "attempts": 1
+}
+make legacy_sent_zero_ack := {
+    "schema": "memento.rift.delta.v1",
+    "id": "legacy-delta-3",
+    "entity_id": "capsule-1",
+    "payload": {"operation": "upsert"},
+    "created_ms": 1200,
+    "status": "sent",
+    "attempts": 2,
+    "acknowledged_ms": 0
+}
+make legacy_state := {
+    "schema": "memento.rift.state.v1",
+    "stickers": [card],
+    "links": [],
+    "outbox": [legacy_delta, legacy_sent_delta, legacy_sent_zero_ack],
+    "revision": 3,
+    "last_sync_ms": 1000
+}
+make legacy_checkpoint := capsule_save("memento_rift_ci_legacy_v1", legacy_state)
+assert(legacy_checkpoint["revision"] == 1, "legacy fixture must be committed before migration")
+make migrated := persistence["load_state"]("memento_rift_ci_legacy_v1", initial)
+assert(migrated["schema"] == "memento.rift.state.v2", "Capsule load must migrate legacy state v1")
+assert(migrated["stickers"] == [card], "legacy migration must preserve stickers")
+assert(migrated["outbox"][0]["acknowledged_ms"] == 0, "legacy pending delta must gain a zero acknowledgement timestamp")
+assert(migrated["outbox"][1]["status"] == "sent", "legacy sent delta must retain its sent status")
+assert(migrated["outbox"][1]["acknowledged_ms"] == 1100, "legacy sent delta without an acknowledgement must use its creation time")
+assert(migrated["outbox"][2]["acknowledged_ms"] == 1200, "legacy sent delta with an invalid zero acknowledgement must be normalized")
+assert(size(migrated["history"]) == 0, "legacy migration must not invent historical events")
+make migrated_commit := persistence["commit_state"]("memento_rift_ci_legacy_v1", migrated)
+assert(migrated_commit["durable"], "migrated state must be durable after commit")
+assert(migrated_commit["state"]["schema"] == "memento.rift.state.v2", "committed migration must use v2")
+assert(migrated_commit["checkpoint"]["revision"] == 2, "migration commit must create a new Capsule revision")
+
+emit "MEMENTO_RIFT_CAPSULE_V2:PASS"

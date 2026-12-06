@@ -2,6 +2,7 @@
 import "domain.rpr" as domain
 import "notifications.rpr" as notifications
 import "persistence.rpr" as persistence
+import "query.rpr" as query
 
 export craft demo_state(now_ms) {
     assert(kind(now_ms) == "number" and now_ms >= 120000, "demo time is too small")
@@ -28,6 +29,7 @@ export craft demo_state(now_ms) {
         "stickers": state["stickers"],
         "links": state["links"],
         "outbox": state["outbox"],
+        "history": state["history"],
         "revision": state["revision"],
         "last_sync_ms": now_ms
     }
@@ -37,11 +39,14 @@ export craft run_demo(now_ms, capsule_id) {
     make fallback_state := demo_state(now_ms)
     make restored_state := persistence["load_state"](capsule_id, fallback_state)
     domain["validate_state"](restored_state)
-    make alerts := notifications["compute_notifications"](restored_state["stickers"], now_ms)
+    make alerts := notifications["compute_notification_feed"](restored_state["stickers"], now_ms, 120000)
+    make work_items := query["filter_by_tag"](restored_state["stickers"], "work")
     make committed := persistence["commit_state"](capsule_id, restored_state)
     assert(committed["durable"], "state must be durable before it is reported as committed")
     emit "=== MEMENTO · RIFT STICKER CONTRACTS v1 ==="
     emit "Stickers: " ++ text(size(committed["state"]["stickers"]))
+    emit "History entries: " ++ text(size(committed["state"]["history"]))
+    emit "Work-tagged stickers: " ++ text(size(work_items))
     emit "Computed notifications: " ++ text(size(alerts))
     each alert in alerts {
         emit "[" ++ upper(alert["urgency"]) ++ "] " ++ alert["title"] ++ " — " ++ alert["message"]

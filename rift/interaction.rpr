@@ -1,12 +1,25 @@
-# Reversible interaction contracts and a durable local outbox.
+# Reversible interaction contracts and an idempotency-preserving local outbox.
 import "domain.rpr" as domain
 
+export craft validate_undo_entry(entry) {
+    assert(kind(entry) == "map" and get(entry, "schema", "") == "memento.rift.undo.v1", "invalid RIFT undo entry")
+    assert(has_key(entry, "action") and kind(entry["action"]) == "text" and size(trim(entry["action"])) > 0, "undo entry requires an action")
+    assert(has_key(entry, "created_ms") and kind(entry["created_ms"]) == "number" and is_finite(entry["created_ms"]) and entry["created_ms"] >= 0 and to_int(entry["created_ms"]) == entry["created_ms"], "undo time must be a non-negative integer")
+    assert(has_key(entry, "toast_expires_ms") and entry["toast_expires_ms"] == entry["created_ms"] + 4000, "undo toast expiry must be exactly four seconds after creation")
+    assert(has_key(entry, "before_state") and kind(entry["before_state"]) == "map", "undo entry requires a complete before-state")
+    assert(has_key(entry, "after_state") and kind(entry["after_state"]) == "map", "undo entry requires a complete after-state")
+    domain["validate_state"](entry["before_state"])
+    domain["validate_state"](entry["after_state"])
+    assert(entry["after_state"]["revision"] >= entry["before_state"]["revision"], "undo state revision cannot move backwards")
+    yield true
+}
+
 export craft make_undo_entry(action, before_state, after_state, created_ms) {
-    assert(kind(action) == "text" and size(action) > 0, "undo action must be named")
+    assert(kind(action) == "text" and size(trim(action)) > 0, "undo action must be named")
     domain["validate_state"](before_state)
     domain["validate_state"](after_state)
-    assert(kind(created_ms) == "number" and created_ms >= 0 and to_int(created_ms) == created_ms, "undo time must be a non-negative integer")
-    yield {
+    assert(kind(created_ms) == "number" and is_finite(created_ms) and created_ms >= 0 and to_int(created_ms) == created_ms, "undo time must be a non-negative integer")
+    make entry := {
         "schema": "memento.rift.undo.v1",
         "action": action,
         "created_ms": created_ms,
@@ -14,12 +27,26 @@ export craft make_undo_entry(action, before_state, after_state, created_ms) {
         "before_state": before_state,
         "after_state": after_state
     }
+    validate_undo_entry(entry)
+    yield entry
 }
 
 export craft undo_state(entry) {
-    assert(kind(entry) == "map" and get(entry, "schema", "") == "memento.rift.undo.v1", "invalid RIFT undo entry")
-    # Toast expiry affects presentation only. The history record remains usable.
+    validate_undo_entry(entry)
+    # Toast expiry affects presentation only. The recovery record remains usable.
     yield entry["before_state"]
+}
+
+export craft apply_undo(current_state, entry) {
+    domain["validate_state"](current_state)
+    validate_undo_entry(entry)
+    assert(current_state == entry["after_state"], "undo conflict: current state changed after the recorded action")
+    yield entry["before_state"]
+}
+
+export craft redo_state(entry) {
+    validate_undo_entry(entry)
+    yield entry["after_state"]
 }
 
 export craft command_palette() {
@@ -28,7 +55,8 @@ export craft command_palette() {
         {"id": "crystallize", "label": "Кристаллизовать"},
         {"id": "duplicate_shared_tag", "label": "Создать дубликат с общим тегом"},
         {"id": "archive", "label": "Отправить в архив"},
-        {"id": "undo", "label": "Отменить последнее действие", "shortcut": "Ctrl/Cmd+Z"}
+        {"id": "undo", "label": "Отменить последнее действие", "shortcut": "Ctrl/Cmd+Z"},
+        {"id": "redo", "label": "Повторить отменённое действие", "shortcut": "Ctrl/Cmd+Shift+Z"}
     ]
 }
 
@@ -51,9 +79,17 @@ export craft progressive_disclosure_policy() {
     }
 }
 
+export craft pending_delta_count(state) {
+    domain["validate_state"](state)
+    craft is_pending(delta) {
+        yield delta["status"] == "pending"
+    }
+    yield size(state["outbox"] :: keep(is_pending))
+}
+
 export craft connection_indicator(peer_reachable, pending_count) {
     assert(kind(peer_reachable) == "boolean", "peer_reachable must be boolean")
-    assert(kind(pending_count) == "number" and pending_count >= 0, "pending_count must be non-negative")
+    assert(kind(pending_count) == "number" and is_finite(pending_count) and pending_count >= 0 and to_int(pending_count) == pending_count, "pending_count must be a non-negative integer")
     when pending_count > 0 { yield "amber_queued" } otherwise {
         when peer_reachable { yield "green_peer" } otherwise { yield "neutral_offline" }
     }
@@ -65,10 +101,11 @@ export craft delta_id(delta) {
 
 export craft enqueue_local_delta(state, delta_id_value, entity_id, payload, created_ms) {
     domain["validate_state"](state)
-    assert(kind(delta_id_value) == "text" and size(delta_id_value) > 0, "delta id must be non-empty")
-    assert(kind(entity_id) == "text" and size(entity_id) > 0, "entity id must be non-empty")
+    assert(kind(delta_id_value) == "text" and size(trim(delta_id_value)) > 0, "delta id must be non-empty")
+    assert(kind(entity_id) == "text" and size(trim(entity_id)) > 0, "entity id must be non-empty")
     assert(kind(payload) == "map", "delta payload must be a map")
-    assert(kind(created_ms) == "number" and created_ms >= 0 and to_int(created_ms) == created_ms, "delta time must be a non-negative integer")
+    assert(kind(created_ms) == "number" and is_finite(created_ms) and created_ms >= 0 and to_int(created_ms) == created_ms, "delta time must be a non-negative integer")
+    assert(size(state["outbox"]) < domain["MAX_OUTBOX"], "local outbox capacity reached; acknowledge or compact sent deltas before enqueueing")
     make existing_ids := state["outbox"] :: map(delta_id)
     assert(not contains(existing_ids, delta_id_value), "duplicate delta id")
     make delta := {
@@ -78,13 +115,51 @@ export craft enqueue_local_delta(state, delta_id_value, entity_id, payload, crea
         "payload": payload,
         "created_ms": created_ms,
         "status": "pending",
-        "attempts": 0
+        "attempts": 0,
+        "acknowledged_ms": 0
     }
     make candidate := {
         "schema": state["schema"],
         "stickers": state["stickers"],
         "links": state["links"],
         "outbox": push(state["outbox"], delta),
+        "history": state["history"],
+        "revision": state["revision"] + 1,
+        "last_sync_ms": state["last_sync_ms"]
+    }
+    domain["validate_state"](candidate)
+    yield candidate
+}
+
+export craft record_delta_attempt(state, delta_id_value) {
+    domain["validate_state"](state)
+    craft is_target(delta) {
+        yield delta["id"] == delta_id_value
+    }
+    make matches := state["outbox"] :: keep(is_target)
+    assert(size(matches) == 1, "retry target must identify exactly one outbox delta")
+    make target := first(matches)
+    assert(target["status"] == "pending", "sent delta cannot be retried")
+    craft increment_attempts(delta) {
+        when delta["id"] == delta_id_value {
+            yield {
+                "schema": delta["schema"],
+                "id": delta["id"],
+                "entity_id": delta["entity_id"],
+                "payload": delta["payload"],
+                "created_ms": delta["created_ms"],
+                "status": delta["status"],
+                "attempts": delta["attempts"] + 1,
+                "acknowledged_ms": delta["acknowledged_ms"]
+            }
+        } otherwise { yield delta }
+    }
+    make candidate := {
+        "schema": state["schema"],
+        "stickers": state["stickers"],
+        "links": state["links"],
+        "outbox": state["outbox"] :: map(increment_attempts),
+        "history": state["history"],
         "revision": state["revision"] + 1,
         "last_sync_ms": state["last_sync_ms"]
     }
@@ -94,18 +169,42 @@ export craft enqueue_local_delta(state, delta_id_value, entity_id, payload, crea
 
 export craft acknowledge_delta(state, delta_id_value, sync_ms) {
     domain["validate_state"](state)
-    assert(kind(sync_ms) == "number" and sync_ms >= 0 and to_int(sync_ms) == sync_ms, "sync time must be a non-negative integer")
-    craft keep_unacknowledged(delta) {
-        yield delta["id"] != delta_id_value
+    assert(kind(sync_ms) == "number" and is_finite(sync_ms) and sync_ms >= state["last_sync_ms"] and to_int(sync_ms) == sync_ms, "sync time must be a non-decreasing integer")
+    craft is_target(delta) {
+        yield delta["id"] == delta_id_value
     }
-    make candidate := {
-        "schema": state["schema"],
-        "stickers": state["stickers"],
-        "links": state["links"],
-        "outbox": state["outbox"] :: keep(keep_unacknowledged),
-        "revision": state["revision"] + 1,
-        "last_sync_ms": sync_ms
+    make matches := state["outbox"] :: keep(is_target)
+    assert(size(matches) == 1, "acknowledgement target must identify exactly one outbox delta")
+    make target := first(matches)
+    assert(sync_ms >= target["created_ms"], "acknowledgement cannot precede delta creation")
+    when target["status"] == "sent" {
+        assert(sync_ms >= target["acknowledged_ms"], "duplicate acknowledgement time cannot move backwards")
+        yield state
+    } otherwise {
+        craft mark_sent(delta) {
+            when delta["id"] == delta_id_value {
+                yield {
+                    "schema": delta["schema"],
+                    "id": delta["id"],
+                    "entity_id": delta["entity_id"],
+                    "payload": delta["payload"],
+                    "created_ms": delta["created_ms"],
+                    "status": "sent",
+                    "attempts": delta["attempts"],
+                    "acknowledged_ms": sync_ms
+                }
+            } otherwise { yield delta }
+        }
+        make candidate := {
+            "schema": state["schema"],
+            "stickers": state["stickers"],
+            "links": state["links"],
+            "outbox": state["outbox"] :: map(mark_sent),
+            "history": state["history"],
+            "revision": state["revision"] + 1,
+            "last_sync_ms": sync_ms
+        }
+        domain["validate_state"](candidate)
+        yield candidate
     }
-    domain["validate_state"](candidate)
-    yield candidate
 }
