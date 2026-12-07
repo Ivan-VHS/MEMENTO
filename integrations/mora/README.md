@@ -30,3 +30,6 @@ The Mora panel consumes the existing MORA layout policy for desktop, tablet, mob
 - [Adaptive MORA layout policy](../../rift/mora_policy.rpr)
 
 Any future native or browser UI must retain these data, time, recovery and privacy boundaries.
+## Visual reference
+
+The future panel follows the warm boutique/editorial target: linen and ivory content surfaces, espresso/cocoa structure, sand and champagne secondary surfaces, and restrained burgundy/clay accents. Use soft diffuse lighting, matte materials and a calm hierarchy while keeping sticker priority, overdue state and recovery status explicit in text and icons. This is a design target, not a claim that a rendered panel has passed contrast or accessibility validation.
