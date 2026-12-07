@@ -9,7 +9,7 @@ int main(void)
     size_t count = 0u;
     const fa_item *items = fa_registry_items(&count);
     const fa_item *matches[8];
-    char output[128];
+    char output[512];
 
     assert(fa_registry_validate());
     assert(items != NULL);
@@ -27,6 +27,7 @@ int main(void)
     assert(fa_registry_execute("ivh-id-that-does-not-exist", "", output,
                                sizeof(output)) == FA_ACTION_NOT_FOUND);
     assert(strstr(output, "Unknown function ID") != NULL);
+
     assert(fa_registry_execute("sticker-create",
         "task-1|Review native work|Verify C access actions|task|8|100|200|native,test",
         output, sizeof(output)) == FA_ACTION_OK);
@@ -34,5 +35,9 @@ int main(void)
         output, sizeof(output)) == FA_ACTION_OK);
     assert(strstr(output, "task-1") != NULL);
     assert(strstr(output, "overdue") != NULL);
+    assert(fa_registry_execute("sticker-notifications", "-1|1000",
+        output, sizeof(output)) == FA_ACTION_INVALID_ARGUMENT);
+    assert(fa_registry_execute("sticker-notifications",
+        "18446744073709551616|1000", output, sizeof(output)) == FA_ACTION_INVALID_ARGUMENT);
     return 0;
 }
