@@ -134,7 +134,7 @@ fa_action_result fa_project_action(const char *id, const char *request,
 
     if (strcmp(id, "sticker-notifications") == 0) {
         char time_request[128];
-        char *fields[2];
+        char *time_fields[2];
         uint64_t now_ms;
         uint64_t horizon_ms;
         rift_notification notifications[RIFT_MAX_RESULTS];
@@ -146,8 +146,8 @@ fa_action_result fa_project_action(const char *id, const char *request,
             return FA_ACTION_INVALID_ARGUMENT;
         }
         memcpy(time_request, request, strlen(request) + 1u);
-        if (split_fields(time_request, fields, 2u) != 2u ||
-            !parse_u64(fields[0], &now_ms) || !parse_u64(fields[1], &horizon_ms)) {
+        if (split_fields(time_request, time_fields, 2u) != 2u ||
+            !parse_u64(time_fields[0], &now_ms) || !parse_u64(time_fields[1], &horizon_ms)) {
             (void)snprintf(output, output_capacity,
                 "Usage: sticker-notifications now_ms|horizon_ms");
             return FA_ACTION_INVALID_ARGUMENT;
@@ -160,14 +160,14 @@ fa_action_result fa_project_action(const char *id, const char *request,
             return FA_ACTION_FAILED;
         }
         (void)snprintf(output, output_capacity,
-            "Deterministic RIFT notification projection: %zu item(s).\\n"
-            "Time is caller supplied; no clock, polling or platform notification adapter is used.\\n",
+            "Deterministic RIFT notification projection: %zu item(s).\n"
+            "Time is caller supplied; no clock, polling or platform notification adapter is used.\n",
             found);
         for (index = 0u; index < found; ++index) {
             used = strlen(output);
             if (used >= output_capacity) return FA_ACTION_BUFFER_TOO_SMALL;
             (void)snprintf(output + used, output_capacity - used,
-                "%s  %s  due=%" PRIu64 "  %s by %" PRIu64 " ms  urgency=%u\\n",
+                "%s  %s  due=%" PRIu64 "  %s by %" PRIu64 " ms  urgency=%u\n",
                 notifications[index].sticker_id,
                 notifications[index].title,
                 notifications[index].due_epoch_ms,
