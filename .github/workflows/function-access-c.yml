@@ -4,6 +4,8 @@ on:
   push:
     paths:
       - "native/function_access/**"
+      - "native/rift/**"
+      - "CMakeLists.txt"
       - ".github/workflows/function-access-c.yml"
   pull_request:
     paths:
@@ -29,6 +31,12 @@ jobs:
         run: ctest --test-dir build/function-access --output-on-failure
       - name: Smoke-test the registry
         run: build/function-access/function_access check
+      - name: Configure native RIFT core
+        run: cmake -S native/rift -B build/rift -DCMAKE_BUILD_TYPE=Release
+      - name: Build native RIFT core
+        run: cmake --build build/rift --parallel 2
+      - name: Test native RIFT contracts
+        run: ctest --test-dir build/rift --output-on-failure
 
   windows-gui:
     name: Win32 native function browser
