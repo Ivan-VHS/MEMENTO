@@ -22,15 +22,32 @@ int main(void)
     assert(strcmp(fa_status_name(FA_STATUS_C_NATIVE), "c-native") == 0);
     assert(strcmp(fa_route_name(FA_ROUTE_NONE), "none") == 0);
     assert(fa_registry_action_available("sticker-create") == 1);
+    assert(fa_registry_action_available("sticker-save") == 1);
+    assert(fa_registry_action_available("sticker-load") == 1);
     assert(fa_registry_action_available("sticker-notifications") == 1);
     assert(fa_registry_action_available("ivh-id-that-does-not-exist") == 0);
     assert(fa_registry_execute("ivh-id-that-does-not-exist", "", output,
                                sizeof(output)) == FA_ACTION_NOT_FOUND);
     assert(strstr(output, "Unknown function ID") != NULL);
 
+    (void)remove("function-access-capsule.bin");
+    (void)remove("function-access-capsule.bin.tmp");
     assert(fa_registry_execute("sticker-create",
         "task-1|Review native work|Verify C access actions|task|8|100|200|native,test",
         output, sizeof(output)) == FA_ACTION_OK);
+    assert(fa_registry_execute("sticker-save", "function-access-capsule.bin",
+        output, sizeof(output)) == FA_ACTION_OK);
+    assert(strstr(output, "Capsule save: ok") != NULL);
+    assert(fa_registry_execute("sticker-create",
+        "task-2|Temporary second task|Should be removed by reload|memo|5|300|0|temporary",
+        output, sizeof(output)) == FA_ACTION_OK);
+    assert(fa_registry_execute("sticker-load", "function-access-capsule.bin",
+        output, sizeof(output)) == FA_ACTION_OK);
+    assert(fa_registry_execute("sticker-list", "", output, sizeof(output)) == FA_ACTION_OK);
+    assert(strstr(output, "task-1") != NULL);
+    assert(strstr(output, "task-2") == NULL);
+    (void)remove("function-access-capsule.bin");
+    (void)remove("function-access-capsule.bin.tmp");
     assert(fa_registry_execute("sticker-notifications", "300|1000",
         output, sizeof(output)) == FA_ACTION_OK);
     assert(strstr(output, "task-1") != NULL);
