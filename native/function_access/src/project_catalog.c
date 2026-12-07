@@ -15,6 +15,7 @@ const fa_item fa_project_items[] = {
     {"sticker-list", "List current RIFT stickers", "Workspace", FA_STATUS_PARTIAL, FA_ROUTE_C_API, "Function Access → sticker-list", "Lists the current in-memory workspace only."},
     {"sticker-transition", "Change sticker lifecycle", "Lifecycle", FA_STATUS_PARTIAL, FA_ROUTE_C_API, "Function Access → sticker-transition", "Archive/restore/crystallize transitions use the native domain validator; history and full-state undo are not ported."},
     {"sticker-query", "Search RIFT stickers", "Navigation", FA_STATUS_PARTIAL, FA_ROUTE_C_API, "Function Access → sticker-query", "Uses bounded title/body search over the current in-memory session."},
+    {"sticker-notifications", "Project upcoming and overdue RIFT items", "Notifications", FA_STATUS_PARTIAL, FA_ROUTE_C_API, "Function Access → sticker-notifications", "Pure time-injected projection over in-memory stickers; no OS notification delivery or hidden clock."},
     {"function-access-c", "Native C function access registry", "Developer tools", FA_STATUS_C_NATIVE, FA_ROUTE_C_API, "native/function_access", "Searchable C11 inventory with direct dispatch into the bounded RIFT core; Capsule, history, outbox and peer transport remain host-only."},
 };
 const size_t fa_project_item_count = sizeof(fa_project_items) / sizeof(fa_project_items[0]);
