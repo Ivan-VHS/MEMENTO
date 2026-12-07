@@ -33,7 +33,7 @@ jobs:
       - name: Check RIFT source
         run: python -m reaper --check rift/main.rpr
       - name: Run bounded RIFT contract fixture
-        # The trusted fixture exercises 40 history transitions; keep a finite, explicit step ceiling above that workload.
-        run: python -m reaper --steps 3000000 tests/rift_contract_checks.rpr
+        # The trusted fixture performs bounded state/history and idempotency checks; keep a finite, explicit step ceiling above that workload.
+        run: python -m reaper --steps 10000000 tests/rift_contract_checks.rpr
       - name: Verify Capsule save and restore
         run: python -m reaper --capsule-root "$RUNNER_TEMP/memento-rift-capsules" tests/rift_capsule_checks.rpr
