@@ -101,6 +101,8 @@ int fa_project_action_available(const char *id)
 {
     return id != NULL &&
         (strcmp(id, "sticker-create") == 0 ||
+         strcmp(id, "sticker-save") == 0 ||
+         strcmp(id, "sticker-load") == 0 ||
          strcmp(id, "sticker-list") == 0 ||
          strcmp(id, "sticker-transition") == 0 ||
          strcmp(id, "sticker-query") == 0 ||
@@ -120,11 +122,27 @@ fa_action_result fa_project_action(const char *id, const char *request,
     if (!fa_project_action_available(id)) return FA_ACTION_NOT_AVAILABLE;
     ensure_workspace();
 
+    if (strcmp(id, "sticker-save") == 0) {
+        const rift_result result = rift_workspace_save(request, &g_workspace);
+        (void)snprintf(output, output_capacity,
+            "Capsule save: %s; stickers: %zu; revision: %" PRIu64,
+            rift_result_name(result), g_workspace.count, g_workspace.revision);
+        return result == RIFT_OK ? FA_ACTION_OK : FA_ACTION_FAILED;
+    }
+
+    if (strcmp(id, "sticker-load") == 0) {
+        const rift_result result = rift_workspace_load(request, &g_workspace);
+        (void)snprintf(output, output_capacity,
+            "Capsule load: %s; stickers: %zu; revision: %" PRIu64,
+            rift_result_name(result), g_workspace.count, g_workspace.revision);
+        return result == RIFT_OK ? FA_ACTION_OK : FA_ACTION_FAILED;
+    }
+
     if (strcmp(id, "sticker-list") == 0) {
         size_t index;
         size_t used;
         (void)snprintf(output, output_capacity,
-            "MEMENTO RIFT C11 session workspace (volatile; Capsule persistence is not connected).\n"
+            "MEMENTO RIFT C11 workspace (Capsule save/load available).\n"
             "Stickers: %zu | Revision: %" PRIu64 "\n",
             g_workspace.count, g_workspace.revision);
         for (index = 0u; index < g_workspace.count && index < 32u; ++index) {
