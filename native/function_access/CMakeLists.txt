@@ -16,7 +16,13 @@ if(MSVC)
 else()
     target_compile_options(ivh_function_access PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
-target_link_libraries(ivh_function_access PUBLIC memento_rift)
+if(TARGET memento_rift)
+    target_link_libraries(ivh_function_access PUBLIC memento_rift)
+else()
+    # The focused function-access workflow configures this directory alone.
+    # Compile the same C RIFT core into that standalone target.
+    target_sources(ivh_function_access PRIVATE ../rift/src/rift.c)
+endif()
 
 add_executable(function_access src/main.c)
 target_link_libraries(function_access PRIVATE ivh_function_access)
