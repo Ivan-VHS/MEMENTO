@@ -22,9 +22,17 @@ int main(void)
     assert(strcmp(fa_status_name(FA_STATUS_C_NATIVE), "c-native") == 0);
     assert(strcmp(fa_route_name(FA_ROUTE_NONE), "none") == 0);
     assert(fa_registry_action_available("sticker-create") == 1);
+    assert(fa_registry_action_available("sticker-notifications") == 1);
     assert(fa_registry_action_available("ivh-id-that-does-not-exist") == 0);
     assert(fa_registry_execute("ivh-id-that-does-not-exist", "", output,
                                sizeof(output)) == FA_ACTION_NOT_FOUND);
     assert(strstr(output, "Unknown function ID") != NULL);
+    assert(fa_registry_execute("sticker-create",
+        "task-1|Review native work|Verify C access actions|task|8|100|200|native,test",
+        output, sizeof(output)) == FA_ACTION_OK);
+    assert(fa_registry_execute("sticker-notifications", "300|1000",
+        output, sizeof(output)) == FA_ACTION_OK);
+    assert(strstr(output, "task-1") != NULL);
+    assert(strstr(output, "overdue") != NULL);
     return 0;
 }
