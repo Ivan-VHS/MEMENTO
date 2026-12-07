@@ -5,7 +5,7 @@ set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_C_EXTENSIONS OFF)
 
-add_library(memento_rift STATIC src/rift.c include/memento/rift.h)
+add_library(memento_rift STATIC src/rift.c src/capsule.c include/memento/rift.h)
 target_include_directories(memento_rift PUBLIC include)
 if(UNIX)
     target_link_libraries(memento_rift PUBLIC m)
