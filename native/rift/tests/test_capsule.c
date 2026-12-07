@@ -2,6 +2,7 @@
 
 #include <assert.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 static FILE *open_file(const char *path, const char *mode)
@@ -41,38 +42,39 @@ int main(void)
 {
     const char *path = "memento-capsule-test.bin";
     const char *temporary = "memento-capsule-test.bin.tmp";
-    rift_workspace source;
-    rift_workspace loaded;
-    rift_workspace guarded;
+    rift_workspace *source = (rift_workspace *)calloc(1u, sizeof(*source));
+    rift_workspace *loaded = (rift_workspace *)calloc(1u, sizeof(*loaded));
+    rift_workspace *guarded = (rift_workspace *)calloc(1u, sizeof(*guarded));
     rift_sticker first = make_sticker("task-001", "Persisted task");
     rift_sticker sentinel = make_sticker("sentinel", "Keep this workspace");
     FILE *file;
     int byte;
 
+    assert(source != NULL && loaded != NULL && guarded != NULL);
     (void)remove(path);
     (void)remove(temporary);
 
-    rift_workspace_init(&source);
-    assert(rift_workspace_add(&source, &first) == RIFT_OK);
-    source.revision = 17u;
-    source.last_sync_ms = 900u;
-    assert(rift_workspace_save(path, &source) == RIFT_OK);
+    rift_workspace_init(source);
+    assert(rift_workspace_add(source, &first) == RIFT_OK);
+    source->revision = 17u;
+    source->last_sync_ms = 900u;
+    assert(rift_workspace_save(path, source) == RIFT_OK);
 
-    rift_workspace_init(&loaded);
-    assert(rift_workspace_load(path, &loaded) == RIFT_OK);
-    assert(loaded.count == 1u);
-    assert(loaded.revision == 17u);
-    assert(loaded.last_sync_ms == 900u);
-    assert(strcmp(loaded.stickers[0].id, "task-001") == 0);
-    assert(strcmp(loaded.stickers[0].title, "Persisted task") == 0);
-    assert(loaded.stickers[0].mass == 1.25);
-    assert(loaded.stickers[0].position_x == 12.5);
-    assert(loaded.stickers[0].position_y == -4.0);
-    assert(strcmp(loaded.stickers[0].tags[0], "capsule") == 0);
+    rift_workspace_init(loaded);
+    assert(rift_workspace_load(path, loaded) == RIFT_OK);
+    assert(loaded->count == 1u);
+    assert(loaded->revision == 17u);
+    assert(loaded->last_sync_ms == 900u);
+    assert(strcmp(loaded->stickers[0].id, "task-001") == 0);
+    assert(strcmp(loaded->stickers[0].title, "Persisted task") == 0);
+    assert(loaded->stickers[0].mass == 1.25);
+    assert(loaded->stickers[0].position_x == 12.5);
+    assert(loaded->stickers[0].position_y == -4.0);
+    assert(strcmp(loaded->stickers[0].tags[0], "capsule") == 0);
 
-    rift_workspace_init(&guarded);
-    assert(rift_workspace_add(&guarded, &sentinel) == RIFT_OK);
-    guarded.revision = 33u;
+    rift_workspace_init(guarded);
+    assert(rift_workspace_add(guarded, &sentinel) == RIFT_OK);
+    guarded->revision = 33u;
 
     file = open_file(path, "r+b");
     assert(file != NULL);
@@ -83,12 +85,15 @@ int main(void)
     assert(fputc(byte ^ 0x01, file) != EOF);
     assert(fclose(file) == 0);
 
-    assert(rift_workspace_load(path, &guarded) == RIFT_CORRUPT_STORE);
-    assert(guarded.count == 1u);
-    assert(guarded.revision == 33u);
-    assert(strcmp(guarded.stickers[0].id, "sentinel") == 0);
+    assert(rift_workspace_load(path, guarded) == RIFT_CORRUPT_STORE);
+    assert(guarded->count == 1u);
+    assert(guarded->revision == 33u);
+    assert(strcmp(guarded->stickers[0].id, "sentinel") == 0);
 
     (void)remove(path);
     (void)remove(temporary);
+    free(source);
+    free(loaded);
+    free(guarded);
     return 0;
 }
