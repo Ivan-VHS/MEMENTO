@@ -21,7 +21,7 @@ if(TARGET memento_rift)
 else()
     # The focused function-access workflow configures this directory alone.
     # Compile the same C RIFT core into that standalone target.
-    target_sources(ivh_function_access PRIVATE ../rift/src/rift.c)
+    target_sources(ivh_function_access PRIVATE ../rift/src/rift.c ../rift/src/capsule.c)
 endif()
 
 add_executable(function_access src/main.c)
