@@ -49,3 +49,7 @@ See [RIFT v2 architecture](docs/RIFT_V2.md) before treating a native artifact as
 MEMENTO now publishes a specified, panel-only Mora integration contract for the RIFT workspace. It reuses the adaptive layout policy in `rift/mora_policy.rpr` and preserves explicit time injection, local Capsule persistence, deterministic reminder projections, complete recovery snapshots and the idempotent outbox. No executable launcher or network service is claimed.
 
 See [Mora integration](integrations/mora/README.md) and the [machine-readable workbench contract](integrations/mora/workbench.v1.json).
+
+## Ecosystem mesh
+
+This repository participates in the reciprocal [Ivan-VHS eight-repository mesh](docs/IVAN_VHS_EIGHT_REPOSITORY_MESH_V1.md). The local peer profile defines its exports, imports and boundaries; runtime integration is claimed only after pair-level verification.
