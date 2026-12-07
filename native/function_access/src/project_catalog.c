@@ -11,6 +11,6 @@ const fa_item fa_project_items[] = {
     {"capsule-store", "Capsule snapshot persistence", "Persistence", FA_STATUS_HOST_ONLY, FA_ROUTE_CLI, "Reaper Capsule Store", "Current persistence uses reference-runtime backend; native C port is outstanding."},
     {"outbox", "Durable local outbox", "Integration", FA_STATUS_HOST_ONLY, FA_ROUTE_CLI, "RIFT outbox contract", "No BLE/Wi-Fi discovery or remote sync."},
     {"rift-native-c", "MEMENTO RIFT native C11 core", "Workspace", FA_STATUS_C_NATIVE, FA_ROUTE_C_API, "native/rift/include/memento/rift.h", "Bounded in-memory sticker lifecycle, validation, queries and time-injected notification projections; no Capsule, undo history, durable outbox or peer transport."},
-    {"function-access-c", "Native C function access registry", "Developer tools", FA_STATUS_C_NATIVE, FA_ROUTE_C_API, "native/function_access", "Searchable C11 inventory; no RIFT operation is faked."}
+    {"function-access-c", "Native C function access registry", "Developer tools", FA_STATUS_C_NATIVE, FA_ROUTE_C_API, "native/function_access", "Searchable C11 inventory; no RIFT operation is faked."},
 };
 const size_t fa_project_item_count = sizeof(fa_project_items) / sizeof(fa_project_items[0]);
