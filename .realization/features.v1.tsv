@@ -1,0 +1,8 @@
+id	state	implementation	verification	evidence	next_action_or_blocker
+realization-gate	IMPLEMENTED	tools/realization_gate.c	tools/realization_gate.c	.github/workflows/realization-audit.yml	Await green audit CI on this branch before promoting to VERIFIED
+repo-inventory-completeness	BLOCKED	-	-	README.md	Reconcile all RIFT records commands schemas state transitions persistence contracts shell integrations runtime paths and regression tests
+rift-native-value-model	PARTIAL	-	-	README.md	Complete and certify the C17 native value model for all RIFT state and operations; the current backend is explicitly a partial compiler slice
+capsule-native-persistence	BLOCKED	-	-	README.md	Implement and verify native Capsule persistence and migration before treating a native artifact as shippable
+production-shell-time-source	BLOCKED	-	-	README.md	Deliver a trusted shell time provider and verify explicit now_ms injection without granting hidden wall-clock access to Reaper programs
+outbox-peer-transport	DECLARED	-	-	README.md	Implement an explicit authenticated transport and receipt lifecycle; a local idempotent outbox and connection projection do not discover or connect peers
+interactive-shell-performance-qualification	DEFERRED	-	-	README.md	Keep the 60 to 144 FPS figure as an acceptance target until a real interactive shell is measured on a named hardware and software baseline
