@@ -1,6 +1,7 @@
 #include "ivh/function_access.h"
 
 #include <assert.h>
+#include <stdio.h>
 #include <stddef.h>
 #include <string.h>
 
