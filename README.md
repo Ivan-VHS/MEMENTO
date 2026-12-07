@@ -43,3 +43,9 @@ python -m reaper --native build/memento-rift rift/main.rpr --cc gcc --optimizati
 ```
 
 See [RIFT v2 architecture](docs/RIFT_V2.md) before treating a native artifact as shippable. The earlier [RIFT v1 contract](docs/RIFT_V1.md) is retained as a historical reference.
+
+## Mora workbench
+
+MEMENTO now publishes a specified, panel-only Mora integration contract for the RIFT workspace. It reuses the adaptive layout policy in `rift/mora_policy.rpr` and preserves explicit time injection, local Capsule persistence, deterministic reminder projections, complete recovery snapshots and the idempotent outbox. No executable launcher or network service is claimed.
+
+See [Mora integration](integrations/mora/README.md) and the [machine-readable workbench contract](integrations/mora/workbench.v1.json).

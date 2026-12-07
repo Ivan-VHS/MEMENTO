@@ -1,0 +1,52 @@
+{
+  "$schema": "https://github.com/Ivan-VHS/DAK/blob/main/schemas/mora-workbench.v1.schema.json",
+  "schema": "mora.workbench.v1",
+  "version": 1,
+  "id": "memento",
+  "project": "Ivan-VHS/MEMENTO",
+  "repository": "https://github.com/Ivan-VHS/MEMENTO",
+  "display_name": "MEMENTO RIFT",
+  "summary": "Local-first attention workspace for typed stickers, deterministic reminders, history, queries and recovery.",
+  "kind": "attention_workspace",
+  "surface": {
+    "mode": "panel_only",
+    "entrypoint": null,
+    "default_view": "rift_workspace"
+  },
+  "theme": {
+    "theme_environment": "MORA_THEME_MODE",
+    "themes": ["dark", "light"],
+    "inherits_shell_tokens": true,
+    "supports_reduced_motion": true,
+    "visual_reference": "warm_boutique_editorial",
+    "visual_reference_status": "design_target_only"
+  },
+  "policy": {
+    "local_only": true,
+    "network_access": false,
+    "external_process_launch": false,
+    "auto_execute": false,
+    "writes": "transactional_local"
+  },
+  "capabilities": [
+    "sticker-board",
+    "typed-sticker-lifecycle",
+    "deterministic-reminder-projections",
+    "exact-query-navigation",
+    "complete-history-inspection",
+    "stale-safe-undo-redo",
+    "capsule-snapshot-review",
+    "durable-outbox-status"
+  ],
+  "constraints": [
+    "The host must inject trusted now_ms and capsule_id values; no hidden wall clock is permitted.",
+    "Reminder views are pure projections over explicit time inputs and must not introduce polling, push or network access.",
+    "State changes must preserve the bounded history, complete recovery snapshots and idempotency-preserving outbox.",
+    "Stale undo is rejected; recovery records must not expire with the visual toast.",
+    "Unknown or corrupt persisted state fails closed without silently discarding records."
+  ],
+  "maturity": {
+    "status": "specified",
+    "verification_status": "not_run"
+  }
+}
