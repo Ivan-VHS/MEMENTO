@@ -262,6 +262,8 @@ const char *rift_result_name(rift_result result)
     case RIFT_LIMIT_REACHED: return "limit-reached";
     case RIFT_INVALID_TRANSITION: return "invalid-transition";
     case RIFT_BUFFER_TOO_SMALL: return "buffer-too-small";
+    case RIFT_IO_ERROR: return "io-error";
+    case RIFT_CORRUPT_STORE: return "corrupt-store";
     default: return "unknown";
     }
 }
