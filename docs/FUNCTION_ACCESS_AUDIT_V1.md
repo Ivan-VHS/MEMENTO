@@ -4,7 +4,7 @@
 
 ## Current access model
 
-MEMENTO currently has a Reaper reference-runtime demo and domain modules, but no complete desktop/mobile graphical shell. The MORA file defines adaptive layout policy; it does not itself render or bind controls.
+MEMENTO has a Reaper reference-runtime implementation and now also has a bounded native C11 RIFT domain slice under `native/rift/`. It includes typed stickers, validation, in-memory bounded workspace operations, lifecycle transitions, tag/type/priority/text queries and caller-time notification projection. It is not yet a complete C port: graph links, trigger evaluation, before/after history, Undo/Redo, Capsule persistence and durable outbox remain host/reference-runtime work. There is no complete desktop/mobile graphical shell. The MORA file defines adaptive layout policy; it does not itself render or bind controls.
 
 ## Functions that a future shell must expose
 
@@ -23,7 +23,7 @@ MEMENTO currently has a Reaper reference-runtime demo and domain modules, but no
 
 ## Required access reconciliation
 
-1. Build the real shell around the RIFT domain API; do not make a presentation-only sticker board.
+1. Build the real C shell around the native RIFT domain API; do not make a presentation-only sticker board. The current C module is a first vertical slice and must be extended before claiming full schema parity.
 2. Provide a task workspace, detail inspector, timeline/history view, query/filter controls, graph/link view and recovery/outbox panel.
 3. Every create/update/lifecycle action must call the domain validation path and show rejected transitions.
 4. Undo/redo must use the complete snapshot and reject stale state; a toast must not be the recovery mechanism.
