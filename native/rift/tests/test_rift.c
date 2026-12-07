@@ -26,7 +26,7 @@ static rift_sticker make_sticker(const char *id, const char *title,
 
 int main(void)
 {
-    rift_workspace workspace;
+    static rift_workspace workspace;
     rift_sticker first = make_sticker("task-1", "Review release", 200u, 9);
     rift_sticker second = make_sticker("memo-1", "Capture design", 0u, 3);
     const rift_sticker *matches[RIFT_MAX_RESULTS];
