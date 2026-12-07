@@ -36,7 +36,9 @@ typedef enum rift_result {
     RIFT_NOT_FOUND,
     RIFT_LIMIT_REACHED,
     RIFT_INVALID_TRANSITION,
-    RIFT_BUFFER_TOO_SMALL
+    RIFT_BUFFER_TOO_SMALL,
+    RIFT_IO_ERROR,
+    RIFT_CORRUPT_STORE
 } rift_result;
 
 typedef struct rift_sticker {
@@ -104,6 +106,9 @@ size_t rift_workspace_notifications(const rift_workspace *workspace,
                                     uint64_t horizon_ms,
                                     rift_notification *output,
                                     size_t capacity);
+/* Versioned local Capsule persistence. Load is fail-closed and transactional. */
+rift_result rift_workspace_save(const char *path, const rift_workspace *workspace);
+rift_result rift_workspace_load(const char *path, rift_workspace *workspace);
 const char *rift_result_name(rift_result result);
 
 #ifdef __cplusplus
