@@ -1,0 +1,81 @@
+{
+  "schema": "mora.window-profile.v1",
+  "version": 1,
+  "id": "memento",
+  "project": "Ivan-VHS/MEMENTO",
+  "surface_mode": "panel_only",
+  "windowing": {
+    "owner": "mora_panel_host",
+    "window_title": "MEMENTO · RIFT",
+    "placement": "embedded_panel",
+    "multiple_instances": false,
+    "floating_panels": false,
+    "focus": "panel_focus",
+    "drag": "host_panel_reorder",
+    "constrain_to_work_area": true,
+    "close": "hide_panel_preserve_context",
+    "minimize": "not_applicable",
+    "restore": "restore_last_context"
+  },
+  "composition": {
+    "header_context": [
+      "workspace and selected sticker",
+      "priority and lifecycle",
+      "explicit reference time",
+      "outbox status"
+    ],
+    "navigation": [
+      "Sticker Board",
+      "Queries",
+      "History",
+      "Reminders",
+      "Capsules",
+      "Outbox"
+    ],
+    "primary_view": "typed sticker board with deterministic reminder projections and exact query results",
+    "context_panel": "selected sticker details, links, before/after history and complete recovery state",
+    "footer_actions": [
+      "create or edit through validated operation",
+      "undo or redo",
+      "save or inspect Capsule",
+      "review outbox receipt"
+    ],
+    "filter_chips": [
+      "tag",
+      "status",
+      "priority",
+      "upcoming",
+      "overdue"
+    ],
+    "floating_preview": "selected sticker detail; reminders use injected now_ms and never a hidden clock",
+    "dock_actions": [
+      "Board",
+      "Queries",
+      "History",
+      "Capsules",
+      "Outbox"
+    ]
+  },
+  "appearance": {
+    "theme_source": "MORA_THEME_MODE",
+    "inherits_shell_tokens": true,
+    "material_style": "warm_matte",
+    "canvas_reference": "#E6DFD3",
+    "text_reference": "#2B2B2B",
+    "accent_reference": "#A83232",
+    "glass_policy": "avoid_translucency"
+  },
+  "policy": {
+    "local_only": true,
+    "no_hidden_polling": true,
+    "no_auto_execution": true,
+    "privileged_operations": false,
+    "confirmation": "required_for_each_mutation",
+    "writes": "transactional_local",
+    "data_owner": "MEMENTO RIFT state, history, Capsule, recovery and outbox contracts"
+  },
+  "maturity": {
+    "status": "specified",
+    "verification_status": "not_run"
+  }
+}
