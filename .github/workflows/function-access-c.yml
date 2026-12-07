@@ -10,6 +10,8 @@ on:
   pull_request:
     paths:
       - "native/function_access/**"
+      - "native/rift/**"
+      - "CMakeLists.txt"
       - ".github/workflows/function-access-c.yml"
   workflow_dispatch:
 
