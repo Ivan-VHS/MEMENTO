@@ -4,6 +4,7 @@
 
 #include "memento/rift.h"
 
+#include <float.h>
 #include <limits.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -22,7 +23,9 @@
 #define RIFT_STORE_VERSION 1u
 #define RIFT_STORE_PATH_CAP 512u
 
-typedef char rift_double_must_be_64_bits[(sizeof(double) == sizeof(uint64_t)) ? 1 : -1];
+typedef char rift_double_must_be_binary64[
+    (sizeof(double) == sizeof(uint64_t) && FLT_RADIX == 2 && DBL_MANT_DIG == 53) ? 1 : -1
+];
 
 static uint16_t read_u16_le(const uint8_t *bytes)
 {
@@ -301,6 +304,7 @@ rift_result rift_workspace_save(const char *path, const rift_workspace *workspac
     if (file == NULL) return RIFT_IO_ERROR;
     make_header(header, (uint32_t)workspace->count,
                 workspace->revision, workspace->last_sync_ms, 0u);
+    crc = crc32_update(crc, header, RIFT_STORE_HEADER_BYTES - sizeof(uint32_t));
     if (fwrite(header, 1u, sizeof(header), file) != sizeof(header)) failed = 1;
 
     for (index = 0u; !failed && index < workspace->count; ++index) {
@@ -342,7 +346,8 @@ rift_result rift_workspace_load(const char *path, rift_workspace *workspace)
     int trailing;
     rift_result result = RIFT_CORRUPT_STORE;
 
-    if (path == NULL || workspace == NULL || path[0] == '\0') {
+    if (path == NULL || workspace == NULL || path[0] == '\0' ||
+        strlen(path) >= RIFT_STORE_PATH_CAP) {
         return RIFT_INVALID_ARGUMENT;
     }
     file = open_read(path);
@@ -365,6 +370,7 @@ rift_result rift_workspace_load(const char *path, rift_workspace *workspace)
     revision = read_u64_le(header + 12u);
     last_sync_ms = read_u64_le(header + 20u);
     expected_crc = read_u32_le(header + 28u);
+    crc = crc32_update(crc, header, RIFT_STORE_HEADER_BYTES - sizeof(uint32_t));
     if (count > RIFT_MAX_STICKERS) {
         (void)fclose(file);
         return RIFT_CORRUPT_STORE;
