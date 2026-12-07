@@ -345,8 +345,9 @@ rift_result rift_workspace_load(const char *path, rift_workspace *workspace)
     if (file == NULL) return RIFT_IO_ERROR;
 
     if (fread(header, 1u, sizeof(header), file) != sizeof(header)) {
+        const int read_error = ferror(file);
         (void)fclose(file);
-        return ferror(file) ? RIFT_IO_ERROR : RIFT_CORRUPT_STORE;
+        return read_error ? RIFT_IO_ERROR : RIFT_CORRUPT_STORE;
     }
     if (header[0] != (uint8_t)'M' || header[1] != (uint8_t)'R' ||
         header[2] != (uint8_t)'T' || header[3] != (uint8_t)'F' ||
