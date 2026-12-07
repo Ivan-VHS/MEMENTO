@@ -50,6 +50,7 @@ int main(void)
     FILE *file;
     int byte;
 
+    fprintf(stderr, "Capsule test stage 0: allocated workspaces\\n");
     assert(source != NULL && loaded != NULL && guarded != NULL);
     (void)remove(path);
     (void)remove(temporary);
@@ -58,10 +59,13 @@ int main(void)
     assert(rift_workspace_add(source, &first) == RIFT_OK);
     source->revision = 17u;
     source->last_sync_ms = 900u;
+    fprintf(stderr, "Capsule test stage 1: source initialized\\n");
     assert(rift_workspace_save(path, source) == RIFT_OK);
+    fprintf(stderr, "Capsule test stage 2: save completed\\n");
 
     rift_workspace_init(loaded);
     assert(rift_workspace_load(path, loaded) == RIFT_OK);
+    fprintf(stderr, "Capsule test stage 3: roundtrip loaded\\n");
     assert(loaded->count == 1u);
     assert(loaded->revision == 17u);
     assert(loaded->last_sync_ms == 900u);
@@ -85,7 +89,9 @@ int main(void)
     assert(fputc(byte ^ 0x01, file) != EOF);
     assert(fclose(file) == 0);
 
+    fprintf(stderr, "Capsule test stage 4: file corrupted\\n");
     assert(rift_workspace_load(path, guarded) == RIFT_CORRUPT_STORE);
+    fprintf(stderr, "Capsule test stage 5: corruption rejected\\n");
     assert(guarded->count == 1u);
     assert(guarded->revision == 33u);
     assert(strcmp(guarded->stickers[0].id, "sentinel") == 0);
