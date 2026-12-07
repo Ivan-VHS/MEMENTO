@@ -1,6 +1,7 @@
 #include "memento/rift.h"
 
 #include <assert.h>
+#include <stdio.h>
 #include <string.h>
 
 static rift_sticker make_sticker(const char *id, const char *title,
