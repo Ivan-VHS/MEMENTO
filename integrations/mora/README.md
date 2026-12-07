@@ -33,3 +33,7 @@ Any future native or browser UI must retain these data, time, recovery and priva
 ## Visual reference
 
 The future panel follows the warm boutique/editorial target: linen and ivory content surfaces, espresso/cocoa structure, sand and champagne secondary surfaces, and restrained burgundy/clay accents. Use soft diffuse lighting, matte materials and a calm hierarchy while keeping sticker priority, overdue state and recovery status explicit in text and icons. This is a design target, not a claim that a rendered panel has passed contrast or accessibility validation.
+
+## Mora window profile
+
+See [window-profile.v1.json](window-profile.v1.json). The panel maps the window sample to the RIFT task: a sticker board is primary, while selected-sticker details, complete history, recovery state and outbox receipts remain in the context area. Filters cover tags, status, priority and deterministic upcoming/overdue projections. The host supplies explicit `now_ms`; the panel must not add a hidden clock or polling loop. Mutations stay transactional and undo remains stale-safe. The profile remains **specified, not activated**.
