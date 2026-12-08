@@ -6,6 +6,12 @@
 
 **MEMENTO** is a local-first attention workspace. Its first functional slice is **RIFT — Stickers as Living Contracts**: typed and versioned sticker records, bounded change history, deterministic reminder projections, exact queries, atomic Capsule snapshots, stale-safe undo/redo, a durable idempotency-preserving outbox, and a shared MORA layout policy.
 
+## Workspace visual preview
+
+<p align="center"><img src="assets/readme/screenshots/workbench-preview.jpg" alt="MEMENTO local-first attention workspace concept with Today view, focus cards, timeline and connections" width="100%"></p>
+
+<sub>Visual design concept only. Task content, cards, reminders and status examples shown in the mockup are illustrative, not live personal records or measured activity.</sub>
+
 ## RIFT v2
 
 - Stickers retain the `memento.rift.sticker.v1` contract; the workspace aggregate is `memento.rift.state.v2`.
