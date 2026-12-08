@@ -32,6 +32,7 @@ The checked-in entry point uses a fixed timestamp fixture. A production shell mu
 - **Capsule snapshots:** state is persisted atomically with revision metadata.
 - **Safe recovery:** stale undo is rejected and recovery records remain separate from toast lifetimes.
 - **Durable outbox:** sent receipts and idempotency keys are retained; capacity overflow fails closed.
+- **Language bridge:** Reaper runs the RIFT domain; OPL/YNI evidence and K3 mathematical artifacts use bounded, provenance-linked imports.
 - **MORA layout policy:** one adaptive layout contract spans desktop, tablet, mobile and web shells.
 
 ## RIFT usage and verification
@@ -72,6 +73,7 @@ RIFT is local-first. Reminder calculations use an injected time value; no hidden
 ## Explore MEMENTO
 
 - [RIFT v2 architecture](docs/RIFT_V2.md) · [RIFT v1 historical contract](docs/RIFT_V1.md)
+- [Multi-language bridge v1](docs/MULTI_LANGUAGE_BRIDGE_V1.md) · [Language registry](integrations/languages/registry.v1.json)
 - [MORA integration](integrations/mora/README.md)
 - [Machine-readable workbench contract](integrations/mora/workbench.v1.json)
 
