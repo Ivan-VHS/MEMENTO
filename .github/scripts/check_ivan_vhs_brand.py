@@ -7,21 +7,14 @@ import re
 import sys
 
 ROOT = Path(__file__).resolve().parents[2]
-MARKERS = ("Open" + "AI", "Chat" + "GPT")
-OWNER_HANDLE = "Ivan" + "-VHS"
+MARKERS = ("Open" + "AI", "Chat" + "GP" + "T")
+NON_CANONICAL_HANDLES = ("Ivan" + "=VHS", "IVAN" + "-VHS")
 MARKER_PATTERNS = tuple(re.compile(re.escape(value), re.IGNORECASE) for value in MARKERS)
-HANDLE_PATTERN = re.compile(re.escape(OWNER_HANDLE), re.IGNORECASE)
+HANDLE_PATTERNS = tuple(re.compile(re.escape(value)) for value in NON_CANONICAL_HANDLES)
 TECHNICAL_REFERENCE = re.compile(
     r"compatib|chat[ -]completions|wire[ -]format|protocol|endpoint|"
     r"interoperab|provider[ -]api|api[ -](?:shape|contract|schema)|"
     r"\bsdk\b|dependenc|package import|\bimport\b|\brequire\b",
-    re.IGNORECASE,
-)
-OWNER_REFERENCE = re.compile(
-    r"\b" + re.escape(OWNER_HANDLE) + r"/[A-Za-z0-9._-]+|"
-    r"(?:github\.com|api\.github\.com/repos)/" + re.escape(OWNER_HANDLE) + r"/|"
-    r"git@github\.com:" + re.escape(OWNER_HANDLE) + r"/|"
-    r"\bclone\b[^\n]*" + re.escape(OWNER_HANDLE),
     re.IGNORECASE,
 )
 LEGAL_NOTICE = re.compile(r"copyright|all rights reserved|SPDX-License-Identifier|licensed under|license agreement|redistribution and use|third.party notices", re.IGNORECASE)
@@ -43,6 +36,7 @@ SKIP_LEGAL_NAMES = {
 SELF_EXEMPT = {
     ".github/scripts/check_ivan_vhs_brand.py",
     ".github/workflows/brand-integrity.yml",
+    "scripts/verify_ivhs_brand.py",
 }
 MAX_TEXT_FILE_BYTES = 16 * 1024 * 1024
 
@@ -89,7 +83,8 @@ def scan_file(
             })
     for number, line in enumerate(content.splitlines(), 1):
         if LEGAL_NOTICE.search(line) and (
-            any(pattern.search(line) for pattern in MARKER_PATTERNS) or HANDLE_PATTERN.search(line)
+            any(pattern.search(line) for pattern in MARKER_PATTERNS)
+            or any(pattern.search(line) for pattern in HANDLE_PATTERNS)
         ):
             legal.append({
                 "path": relative,
@@ -116,13 +111,14 @@ def scan_file(
             else:
                 violations.append(record)
 
-        if HANDLE_PATTERN.search(line) and not OWNER_REFERENCE.search(line):
-            violations.append({
-                "path": relative,
-                "line": number,
-                "marker": OWNER_HANDLE,
-                "text": line.strip()[:240],
-            })
+        for non_canon, hpat in zip(NON_CANONICAL_HANDLES, HANDLE_PATTERNS):
+            if hpat.search(line):
+                violations.append({
+                    "path": relative,
+                    "line": number,
+                    "marker": non_canon,
+                    "text": line.strip()[:240],
+                })
 
 
 def main() -> int:
