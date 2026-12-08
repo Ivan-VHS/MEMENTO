@@ -23,6 +23,7 @@ make LANGUAGE_PROFILES := [
         "repository_commit": "b37f43c013b49a0db6df1f0712619261392d175d",
         "authority_path": "docs/REAPER_SEMANTIC_CORE_V1.md",
         "report_provider": "reaper-reference-runtime",
+        "provider_commit": "829f318fea5c40f202c4a4e929e417c4d1dbd07b",
         "report_contract": "memento.reaper.runtime-report.v1",
         "execution_mode": "reference_runtime",
         "memento_status": "integrated_reference_runtime",
@@ -40,6 +41,7 @@ make LANGUAGE_PROFILES := [
         "repository_commit": "1802f74b80f49c66f2170f6e1f15b3588fa5c12e",
         "authority_path": "docs/OPL_LANGUAGE_V1.md",
         "report_provider": "oplague-cli",
+        "provider_commit": "1802f74b80f49c66f2170f6e1f15b3588fa5c12e",
         "report_contract": "memento.opl.inspection-report.v1",
         "execution_mode": "external_cli_opt_in",
         "memento_status": "bounded_report_import",
@@ -57,6 +59,7 @@ make LANGUAGE_PROFILES := [
         "repository_commit": "dbc850707d7f3c9c96eeddd41a6d68d4bc35fc71a4c38b72d9fb627edb012d09",
         "authority_path": "docs/yni_language_v1.md",
         "report_provider": "ynifed-native-c11",
+        "provider_commit": "dbc850707d7f3c9c96eeddd41a6d68d4bc35fc71a4c38b72d9fb627edb012d09",
         "report_contract": "memento.yni.manifest-report.v1",
         "execution_mode": "external_cli_opt_in",
         "memento_status": "bounded_manifest_import",
@@ -74,6 +77,7 @@ make LANGUAGE_PROFILES := [
         "repository_commit": "4b5ef856bce5be9769aec74a8dead455b3371054",
         "authority_path": "docs/K3_CANONICAL_SYNTAX.md",
         "report_provider": "pytyliki-k3-cli",
+        "provider_commit": "c9849cea77c22b21c70c81c86cee9cec466c4106",
         "report_contract": "memento.k3.computation-evidence.v1",
         "execution_mode": "artifact_only",
         "memento_status": "mathematical_artifact_only",
@@ -164,6 +168,7 @@ export craft validate_profile(profile) {
     assert(has_key(profile, "repository") and kind(profile["repository"]) == "text" and size(profile["repository"]) > 0, "language owner repository is required")
     assert(has_key(profile, "repository_commit") and kind(profile["repository_commit"]) == "text" and (size(profile["repository_commit"]) == 40 or size(profile["repository_commit"]) == 64), "language contract must be pinned to a full commit")
     assert(has_key(profile, "report_provider") and kind(profile["report_provider"]) == "text" and size(profile["report_provider"]) > 0, "report provider is required")
+    assert(has_key(profile, "provider_commit") and kind(profile["provider_commit"]) == "text" and (size(profile["provider_commit"]) == 40 or size(profile["provider_commit"]) == 64), "report provider must be pinned to a full commit")
     assert(has_key(profile, "report_contract") and kind(profile["report_contract"]) == "text" and size(profile["report_contract"]) > 0, "report contract is required")
     assert(has_key(profile, "execution_mode") and contains(["reference_runtime", "external_cli_opt_in", "artifact_only"], profile["execution_mode"]), "unsupported language execution mode")
     assert(has_key(profile, "memento_status") and kind(profile["memento_status"]) == "text", "MEMENTO integration status is required")
@@ -264,6 +269,7 @@ export craft validate_language_report(report) {
     make profile := profile_by_id(get(report, "language_id", ""))
     assert(get(report, "provider_id", "") == profile["report_provider"], "report provider does not match language profile")
     assert(get(report, "provider_contract", "") == profile["report_contract"], "report provider contract mismatch")
+    assert(get(report, "provider_commit", "") == "local" or report["provider_commit"] == profile["provider_commit"], "report provider commit does not match the pinned provider")
     assert(has_key(report, "artifact_id") and kind(report["artifact_id"]) == "text" and size(trim(report["artifact_id"])) > 0, "report artifact id is required")
     assert(has_key(report, "source_sha256") and kind(report["source_sha256"]) == "text" and size(report["source_sha256"]) == 64, "report source digest is invalid")
     assert(has_key(report, "provider_commit") and kind(report["provider_commit"]) == "text" and (report["provider_commit"] == "local" or size(report["provider_commit"]) == 40 or size(report["provider_commit"]) == 64), "provider commit must be pinned or local")
@@ -310,6 +316,7 @@ export craft validate_import_receipt(receipt) {
     assert(receipt["language_id"] == receipt["artifact"]["language_id"] and receipt["report"]["language_id"] == receipt["language_id"], "import receipt language mismatch")
     assert(receipt["report"]["artifact_id"] == receipt["artifact_id"], "report refers to a different artifact")
     assert(receipt["artifact"]["source_sha256"] == receipt["report"]["source_sha256"], "report source digest does not match artifact")
+    assert(receipt["source_sha256"] == receipt["artifact"]["source_sha256"], "receipt source digest does not match artifact")
     vary expected_status := "review_required"
     when receipt["report"]["result"] == "passed" {
         change expected_status := "accepted"
