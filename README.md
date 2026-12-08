@@ -1,5 +1,10 @@
 # MEMENTO — local-first RIFT task and context contracts
 
+<p align="center">
+  <img src="assets/ivan-vhs-brand.svg" alt="Ivan-VHS brand identity" width="100%">
+</p>
+
+
 MEMENTO is a local-first attention and context model built around RIFT — typed, versioned records for tasks, memos and alerts. Its current implementation defines bounded history, exact queries, deterministic notification projections, Capsule snapshots, stale-safe recovery and an idempotent local outbox; the repository does not yet provide a production desktop interface.
 
 [![RIFT verification](https://github.com/Ivan-VHS/MEMENTO/actions/workflows/rift.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/MEMENTO/actions/workflows/rift.yml)
