@@ -1,0 +1,331 @@
+# MEMENTO language integration registry and bounded evidence bridge.
+# Reaper remains the only language executed by the current RIFT runtime.
+
+make LANGUAGE_REGISTRY_SCHEMA := "memento.language.registry.v1"
+make LANGUAGE_ARTIFACT_SCHEMA := "memento.language.artifact.v1"
+make LANGUAGE_REPORT_SCHEMA := "memento.language.report.v1"
+make LANGUAGE_IMPORT_SCHEMA := "memento.language.import.v1"
+make MAX_LANGUAGE_SOURCE_BYTES := 1048576
+make MAX_LANGUAGE_REPORT_BYTES := 1048576
+make MAX_LANGUAGE_ARTIFACT_ID_BYTES := 128
+make MAX_LANGUAGE_PATH_BYTES := 512
+make REPORT_RESULTS := ["passed", "failed", "partial", "not_run"]
+
+make LANGUAGE_PROFILES := [
+    {
+        "id": "reaper",
+        "display_name": "Reaper",
+        "category": "general_purpose_language",
+        "contract_version": "reaper.semantic-core/v1",
+        "source_formats": [".rpr"],
+        "repository": "Ivan-VHS/Reaper",
+        "repository_url": "https://github.com/Ivan-VHS/Reaper",
+        "repository_commit": "b37f43c013b49a0db6df1f0712619261392d175d",
+        "authority_path": "docs/REAPER_SEMANTIC_CORE_V1.md",
+        "report_provider": "reaper-reference-runtime",
+        "report_contract": "memento.reaper.runtime-report.v1",
+        "execution_mode": "reference_runtime",
+        "memento_status": "integrated_reference_runtime",
+        "allowed_effects": ["read_only", "bounded_json", "capsule_store_explicit"],
+        "notes": "Primary executable language for MEMENTO RIFT domain and workflow modules. The current workflow uses the Reaper reference runtime."
+    },
+    {
+        "id": "opl",
+        "display_name": "OPL",
+        "category": "declarative_inspection_dsl",
+        "contract_version": "OPL Language v1",
+        "source_formats": [".opl"],
+        "repository": "Ivan-VHS/OPlague",
+        "repository_url": "https://github.com/Ivan-VHS/OPlague",
+        "repository_commit": "1802f74b80f49c66f2170f6e1f15b3588fa5c12e",
+        "authority_path": "docs/OPL_LANGUAGE_V1.md",
+        "report_provider": "oplague-cli",
+        "report_contract": "memento.opl.inspection-report.v1",
+        "execution_mode": "external_cli_opt_in",
+        "memento_status": "bounded_report_import",
+        "allowed_effects": ["read_only", "bounded_json"],
+        "notes": "OPL remains owned by OPlague. MEMENTO imports bounded inspection evidence; it does not launch OPL or inspect artifacts implicitly."
+    },
+    {
+        "id": "yni",
+        "display_name": "YNI",
+        "category": "declarative_federation_dsl",
+        "contract_version": "YNI v1",
+        "source_formats": [".yni"],
+        "repository": "Ivan-VHS/Ynifed",
+        "repository_url": "https://github.com/Ivan-VHS/Ynifed",
+        "repository_commit": "dbc850707d7f3c9c96eeddd41a6d68d4bc35fc71a4c38b72d9fb627edb012d09",
+        "authority_path": "docs/yni_language_v1.md",
+        "report_provider": "ynifed-native-c11",
+        "report_contract": "memento.yni.manifest-report.v1",
+        "execution_mode": "external_cli_opt_in",
+        "memento_status": "bounded_manifest_import",
+        "allowed_effects": ["read_only", "bounded_json", "artifact_only"],
+        "notes": "YNI describes repository topology and bounded read-only reachability. It does not fetch repositories, authenticate, execute peer code or mutate GitHub."
+    },
+    {
+        "id": "k3",
+        "display_name": "K3",
+        "category": "mathematical_notation",
+        "contract_version": "K3 canonical syntax v0.4.0",
+        "source_formats": ["k3-canonical-text", "k3-structural-text"],
+        "repository": "Ivan-VHS/Kaskad",
+        "repository_url": "https://github.com/Ivan-VHS/Kaskad",
+        "repository_commit": "4b5ef856bce5be9769aec74a8dead455b3371054",
+        "authority_path": "docs/K3_CANONICAL_SYNTAX.md",
+        "report_provider": "pytyliki-k3-cli",
+        "report_contract": "memento.k3.computation-evidence.v1",
+        "execution_mode": "artifact_only",
+        "memento_status": "mathematical_artifact_only",
+        "allowed_effects": ["read_only", "artifact_only"],
+        "base": 1000,
+        "group_separator": "k",
+        "comparison_modes": ["value", "structure"],
+        "notes": "K3 is mathematical notation, not a general-purpose programming language. Its specification does not declare a canonical source-file extension."
+    }
+]
+
+make TOOL_PROVIDERS := [
+    {
+        "id": "oplague-cli",
+        "repository": "Ivan-VHS/OPlague",
+        "repository_commit": "1802f74b80f49c66f2170f6e1f15b3588fa5c12e",
+        "interface": "python -m oplague.lang",
+        "memento_status": "external_opt_in_not_invoked",
+        "effect": "read_only"
+    },
+    {
+        "id": "ynifed-native-c11",
+        "repository": "Ivan-VHS/Ynifed",
+        "repository_commit": "dbc850707d7f3c9c96eeddd41a6d68d4bc35fc71a4c38b72d9fb627edb012d09",
+        "interface": "native/build/ynifed-native",
+        "memento_status": "external_opt_in_not_invoked",
+        "effect": "read_only"
+    },
+    {
+        "id": "pytyliki-c11",
+        "repository": "Ivan-VHS/Pytyliki",
+        "repository_commit": "c9849cea77c22b21c70c81c86cee9cec466c4106",
+        "interface": "pytyliki.c-abi.v1",
+        "memento_status": "provider_contract_only",
+        "effect": "native_ffi_opt_in",
+        "requires_trusted_library_path": true,
+        "requires_version_negotiation": true
+    },
+    {
+        "id": "pytyliki-k3-cli",
+        "repository": "Ivan-VHS/Pytyliki",
+        "repository_commit": "c9849cea77c22b21c70c81c86cee9cec466c4106",
+        "interface": "pytyliki-k3 parse|add",
+        "memento_status": "external_evidence_provider_not_invoked",
+        "effect": "artifact_only"
+    }
+]
+
+export craft profile_id(profile) {
+    yield profile["id"]
+}
+
+export craft provider_id(provider) {
+    yield provider["id"]
+}
+
+export craft get_registry() {
+    yield {
+        "schema": LANGUAGE_REGISTRY_SCHEMA,
+        "version": 1,
+        "languages": LANGUAGE_PROFILES,
+        "tool_providers": TOOL_PROVIDERS,
+        "limits": {
+            "max_source_bytes": MAX_LANGUAGE_SOURCE_BYTES,
+            "max_report_bytes": MAX_LANGUAGE_REPORT_BYTES,
+            "max_artifact_id_bytes": MAX_LANGUAGE_ARTIFACT_ID_BYTES,
+            "max_source_path_bytes": MAX_LANGUAGE_PATH_BYTES
+        }
+    }
+}
+
+export craft profile_by_id(language_id) {
+    assert(kind(language_id) == "text" and size(trim(language_id)) > 0, "language id must be non-empty text")
+    craft is_target(profile) {
+        yield profile["id"] == language_id
+    }
+    make matches := LANGUAGE_PROFILES :: keep(is_target)
+    assert(size(matches) == 1, "unknown or duplicate MEMENTO language profile")
+    yield first(matches)
+}
+
+export craft validate_profile(profile) {
+    assert(kind(profile) == "map", "language profile must be a map")
+    assert(has_key(profile, "id") and kind(profile["id"]) == "text" and size(trim(profile["id"])) > 0, "language profile requires an id")
+    assert(has_key(profile, "category") and contains(["general_purpose_language", "declarative_inspection_dsl", "declarative_federation_dsl", "mathematical_notation"], profile["category"]), "unsupported language category")
+    assert(has_key(profile, "contract_version") and kind(profile["contract_version"]) == "text" and size(profile["contract_version"]) > 0, "language contract version is required")
+    assert(has_key(profile, "source_formats") and kind(profile["source_formats"]) == "list" and size(profile["source_formats"]) > 0, "language source formats are required")
+    assert(has_key(profile, "repository") and kind(profile["repository"]) == "text" and size(profile["repository"]) > 0, "language owner repository is required")
+    assert(has_key(profile, "repository_commit") and kind(profile["repository_commit"]) == "text" and (size(profile["repository_commit"]) == 40 or size(profile["repository_commit"]) == 64), "language contract must be pinned to a full commit")
+    assert(has_key(profile, "report_provider") and kind(profile["report_provider"]) == "text" and size(profile["report_provider"]) > 0, "report provider is required")
+    assert(has_key(profile, "report_contract") and kind(profile["report_contract"]) == "text" and size(profile["report_contract"]) > 0, "report contract is required")
+    assert(has_key(profile, "execution_mode") and contains(["reference_runtime", "external_cli_opt_in", "artifact_only"], profile["execution_mode"]), "unsupported language execution mode")
+    assert(has_key(profile, "memento_status") and kind(profile["memento_status"]) == "text", "MEMENTO integration status is required")
+    assert(has_key(profile, "allowed_effects") and kind(profile["allowed_effects"]) == "list" and size(profile["allowed_effects"]) > 0, "language effect allowlist is required")
+    each effect in profile["allowed_effects"] {
+        assert(contains(["read_only", "bounded_json", "capsule_store_explicit", "artifact_only"], effect), "language profile contains a forbidden effect")
+    }
+    yield true
+}
+
+export craft validate_registry() {
+    each profile in LANGUAGE_PROFILES {
+        validate_profile(profile)
+    }
+    make ids := LANGUAGE_PROFILES :: map(profile_id)
+    make provider_ids := TOOL_PROVIDERS :: map(provider_id)
+    assert(size(ids) == 4, "unexpected MEMENTO language profile count")
+    assert(size(unique(ids)) == size(ids), "language profile ids must be unique")
+    assert(contains(ids, "reaper") and contains(ids, "opl") and contains(ids, "yni") and contains(ids, "k3"), "required internal language profile is missing")
+    assert(size(unique(provider_ids)) == size(provider_ids), "tool provider ids must be unique")
+    yield {
+        "schema": LANGUAGE_REGISTRY_SCHEMA,
+        "profile_count": size(ids),
+        "provider_count": size(provider_ids),
+        "validated": true
+    }
+}
+
+export craft validate_language_artifact(artifact) {
+    assert(kind(artifact) == "map", "language artifact must be a map")
+    assert(get(artifact, "schema", "") == LANGUAGE_ARTIFACT_SCHEMA, "unsupported language artifact schema")
+    assert(has_key(artifact, "id") and kind(artifact["id"]) == "text" and size(trim(artifact["id"])) > 0 and size(artifact["id"]) <= MAX_LANGUAGE_ARTIFACT_ID_BYTES, "language artifact id is invalid")
+    make profile := profile_by_id(get(artifact, "language_id", ""))
+    assert(get(artifact, "contract_version", "") == profile["contract_version"], "language contract version mismatch")
+    assert(has_key(artifact, "source_format") and contains(profile["source_formats"], artifact["source_format"]), "source format does not match the language profile")
+    assert(has_key(artifact, "source_path") and kind(artifact["source_path"]) == "text" and size(trim(artifact["source_path"])) > 0 and size(artifact["source_path"]) <= MAX_LANGUAGE_PATH_BYTES, "source path is invalid")
+    assert(has_key(artifact, "source_sha256") and kind(artifact["source_sha256"]) == "text" and size(artifact["source_sha256"]) == 64, "source SHA-256 must contain 64 characters")
+    assert(has_key(artifact, "source_repository") and kind(artifact["source_repository"]) == "text" and size(artifact["source_repository"]) > 0, "source repository provenance is required")
+    assert(has_key(artifact, "source_commit") and kind(artifact["source_commit"]) == "text" and (artifact["source_commit"] == "local" or size(artifact["source_commit"]) == 40 or size(artifact["source_commit"]) == 64), "source commit must be a full revision or local")
+    assert(has_key(artifact, "source_bytes") and kind(artifact["source_bytes"]) == "number" and is_finite(artifact["source_bytes"]) and artifact["source_bytes"] >= 0 and to_int(artifact["source_bytes"]) == artifact["source_bytes"] and artifact["source_bytes"] <= MAX_LANGUAGE_SOURCE_BYTES, "language source exceeds the bounded import limit")
+    assert(has_key(artifact, "captured_ms") and kind(artifact["captured_ms"]) == "number" and is_finite(artifact["captured_ms"]) and artifact["captured_ms"] >= 0 and to_int(artifact["captured_ms"]) == artifact["captured_ms"], "capture timestamp must be a non-negative integer")
+    assert(has_key(artifact, "linked_entity_id") and kind(artifact["linked_entity_id"]) == "text" and size(artifact["linked_entity_id"]) <= MAX_LANGUAGE_ARTIFACT_ID_BYTES, "linked entity id is invalid")
+    assert(get(artifact, "digest_verification", "") == "shape_only", "artifact digest verification boundary is missing")
+    yield true
+}
+
+export craft make_language_artifact(language_id, artifact_id, title, source_format, source_path, source_sha256, source_repository, source_commit, source_bytes, captured_ms, linked_entity_id) {
+    make profile := profile_by_id(language_id)
+    make artifact := {
+        "schema": LANGUAGE_ARTIFACT_SCHEMA,
+        "id": artifact_id,
+        "language_id": profile["id"],
+        "contract_version": profile["contract_version"],
+        "language_repository": profile["repository"],
+        "language_commit": profile["repository_commit"],
+        "title": title,
+        "source_format": source_format,
+        "source_path": source_path,
+        "source_sha256": source_sha256,
+        "source_repository": source_repository,
+        "source_commit": source_commit,
+        "source_bytes": source_bytes,
+        "captured_ms": captured_ms,
+        "linked_entity_id": linked_entity_id,
+        "execution_mode": profile["execution_mode"],
+        "memento_status": profile["memento_status"],
+        "digest_verification": "shape_only"
+    }
+    assert(kind(title) == "text" and size(trim(title)) > 0 and size(title) <= 256, "language artifact title is invalid")
+    validate_language_artifact(artifact)
+    yield artifact
+}
+
+export craft validate_language_report(report) {
+    assert(kind(report) == "map", "language report must be a map")
+    assert(get(report, "schema", "") == LANGUAGE_REPORT_SCHEMA, "unsupported language report schema")
+    make profile := profile_by_id(get(report, "language_id", ""))
+    assert(get(report, "provider_id", "") == profile["report_provider"], "report provider does not match language profile")
+    assert(get(report, "provider_contract", "") == profile["report_contract"], "report provider contract mismatch")
+    assert(has_key(report, "artifact_id") and kind(report["artifact_id"]) == "text" and size(trim(report["artifact_id"])) > 0, "report artifact id is required")
+    assert(has_key(report, "source_sha256") and kind(report["source_sha256"]) == "text" and size(report["source_sha256"]) == 64, "report source digest is invalid")
+    assert(has_key(report, "provider_commit") and kind(report["provider_commit"]) == "text" and (report["provider_commit"] == "local" or size(report["provider_commit"]) == 40 or size(report["provider_commit"]) == 64), "provider commit must be pinned or local")
+    assert(has_key(report, "result") and contains(REPORT_RESULTS, report["result"]), "unsupported language report result")
+    assert(has_key(report, "effect") and contains(profile["allowed_effects"], report["effect"]), "report effect exceeds the language allowlist")
+    assert(has_key(report, "payload_sha256") and kind(report["payload_sha256"]) == "text" and size(report["payload_sha256"]) == 64, "report payload digest is invalid")
+    assert(has_key(report, "payload_bytes") and kind(report["payload_bytes"]) == "number" and is_finite(report["payload_bytes"]) and report["payload_bytes"] >= 0 and to_int(report["payload_bytes"]) == report["payload_bytes"] and report["payload_bytes"] <= MAX_LANGUAGE_REPORT_BYTES, "language report exceeds the bounded import limit")
+    assert(has_key(report, "payload") and kind(report["payload"]) == "map", "normalized report payload must be an object")
+    assert(has_key(report, "produced_ms") and kind(report["produced_ms"]) == "number" and is_finite(report["produced_ms"]) and report["produced_ms"] >= 0 and to_int(report["produced_ms"]) == report["produced_ms"], "report timestamp must be a non-negative integer")
+    assert(get(report, "digest_verification", "") == "shape_only", "report digest verification boundary is missing")
+    yield true
+}
+
+export craft make_language_report(artifact, result, provider_commit, effect, payload_sha256, payload_bytes, payload, produced_ms) {
+    validate_language_artifact(artifact)
+    make profile := profile_by_id(artifact["language_id"])
+    make report := {
+        "schema": LANGUAGE_REPORT_SCHEMA,
+        "artifact_id": artifact["id"],
+        "language_id": artifact["language_id"],
+        "source_sha256": artifact["source_sha256"],
+        "provider_id": profile["report_provider"],
+        "provider_contract": profile["report_contract"],
+        "provider_commit": provider_commit,
+        "result": result,
+        "effect": effect,
+        "payload_sha256": payload_sha256,
+        "payload_bytes": payload_bytes,
+        "payload": payload,
+        "produced_ms": produced_ms,
+        "digest_verification": "shape_only"
+    }
+    validate_language_report(report)
+    yield report
+}
+
+export craft validate_import_receipt(receipt) {
+    assert(kind(receipt) == "map", "language import receipt must be a map")
+    assert(get(receipt, "schema", "") == LANGUAGE_IMPORT_SCHEMA, "unsupported language import schema")
+    assert(has_key(receipt, "artifact") and has_key(receipt, "report"), "import receipt requires artifact and report")
+    validate_language_artifact(receipt["artifact"])
+    validate_language_report(receipt["report"])
+    assert(receipt["artifact_id"] == receipt["artifact"]["id"], "import receipt artifact identity mismatch")
+    assert(receipt["language_id"] == receipt["artifact"]["language_id"] and receipt["report"]["language_id"] == receipt["language_id"], "import receipt language mismatch")
+    assert(receipt["report"]["artifact_id"] == receipt["artifact_id"], "report refers to a different artifact")
+    assert(receipt["artifact"]["source_sha256"] == receipt["report"]["source_sha256"], "report source digest does not match artifact")
+    assert(receipt["status"] == (when receipt["report"]["result"] == "passed" { "accepted" } otherwise { "review_required" }), "import receipt status is inconsistent with report result")
+    assert(has_key(receipt, "imported_ms") and kind(receipt["imported_ms"]) == "number" and is_finite(receipt["imported_ms"]) and receipt["imported_ms"] >= 0 and to_int(receipt["imported_ms"]) == receipt["imported_ms"], "import timestamp must be a non-negative integer")
+    assert(get(receipt, "digest_verification", "") == "shape_only", "import receipt must retain the digest verification boundary")
+    yield true
+}
+
+export craft make_import_receipt(artifact, report, imported_ms) {
+    validate_language_artifact(artifact)
+    validate_language_report(report)
+    assert(report["artifact_id"] == artifact["id"], "cannot import a report for another artifact")
+    assert(report["language_id"] == artifact["language_id"], "cannot import a report for another language")
+    assert(report["source_sha256"] == artifact["source_sha256"], "cannot import a report for a different source revision")
+    make receipt := {
+        "schema": LANGUAGE_IMPORT_SCHEMA,
+        "artifact_id": artifact["id"],
+        "language_id": artifact["language_id"],
+        "source_sha256": artifact["source_sha256"],
+        "artifact": artifact,
+        "report": report,
+        "status": when report["result"] == "passed" { "accepted" } otherwise { "review_required" },
+        "imported_ms": imported_ms,
+        "digest_verification": "shape_only"
+    }
+    validate_import_receipt(receipt)
+    yield receipt
+}
+
+export craft execution_policy(language_id) {
+    make profile := profile_by_id(language_id)
+    yield {
+        "language_id": profile["id"],
+        "execution_mode": profile["execution_mode"],
+        "may_execute_inside_memento": profile["execution_mode"] == "reference_runtime",
+        "external_execution_by_default": false,
+        "requires_explicit_adapter_selection": profile["execution_mode"] == "external_cli_opt_in",
+        "network_access": false,
+        "repository_write": false,
+        "device_mutation": false
+    }
+}
