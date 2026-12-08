@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "memento.language.report.v1",
+  "title": "MEMENTO Language Report v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "artifact_id",
+    "language_id",
+    "source_sha256",
+    "provider_id",
+    "provider_contract",
+    "provider_commit",
+    "result",
+    "effect",
+    "payload_sha256",
+    "payload_bytes",
+    "payload",
+    "produced_ms",
+    "digest_verification"
+  ],
+  "properties": {
+    "schema": {
+      "const": "memento.language.report.v1"
+    },
+    "artifact_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "language_id": {
+      "enum": [
+        "reaper",
+        "opl",
+        "yni",
+        "k3"
+      ]
+    },
+    "source_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "provider_id": {
+      "enum": [
+        "reaper-reference-runtime",
+        "oplague-cli",
+        "ynifed-native-c11",
+        "pytyliki-k3-cli"
+      ]
+    },
+    "provider_contract": {
+      "type": "string",
+      "minLength": 1
+    },
+    "provider_commit": {
+      "type": "string",
+      "pattern": "^(?:local|[0-9a-f]{40}|[0-9a-f]{64})$"
+    },
+    "result": {
+      "enum": [
+        "passed",
+        "failed",
+        "partial",
+        "not_run"
+      ]
+    },
+    "effect": {
+      "enum": [
+        "read_only",
+        "bounded_json",
+        "capsule_store_explicit",
+        "artifact_only"
+      ]
+    },
+    "payload_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "payload_bytes": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1048576
+    },
+    "payload": {
+      "type": "object"
+    },
+    "produced_ms": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "digest_verification": {
+      "const": "shape_only"
+    }
+  }
+}
