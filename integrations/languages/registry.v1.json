@@ -34,7 +34,8 @@
         "bounded_json",
         "capsule_store_explicit"
       ],
-      "notes": "Primary executable language for MEMENTO RIFT domain and workflow modules. Current workflow uses the Reaper reference runtime."
+      "notes": "Primary executable language for MEMENTO RIFT domain and workflow modules. Current workflow uses the Reaper reference runtime.",
+      "provider_commit": "829f318fea5c40f202c4a4e929e417c4d1dbd07b"
     },
     {
       "id": "opl",
@@ -56,7 +57,8 @@
         "read_only",
         "bounded_json"
       ],
-      "notes": "OPL remains owned by OPlague. MEMENTO imports bounded inspection evidence; it does not launch OPL or inspect artifacts implicitly."
+      "notes": "OPL remains owned by OPlague. MEMENTO imports bounded inspection evidence; it does not launch OPL or inspect artifacts implicitly.",
+      "provider_commit": "1802f74b80f49c66f2170f6e1f15b3588fa5c12e"
     },
     {
       "id": "yni",
@@ -79,7 +81,8 @@
         "bounded_json",
         "artifact_only"
       ],
-      "notes": "YNI describes repository topology and bounded read-only reachability. It does not fetch repositories, authenticate, execute peer code or mutate GitHub."
+      "notes": "YNI describes repository topology and bounded read-only reachability. It does not fetch repositories, authenticate, execute peer code or mutate GitHub.",
+      "provider_commit": "dbc850707d7f3c9c96eeddd41a6d68d4bc35fc71a4c38b72d9fb627edb012d09"
     },
     {
       "id": "k3",
@@ -108,7 +111,8 @@
         "value",
         "structure"
       ],
-      "notes": "K3 is mathematical notation, not a general-purpose programming language. Its specification does not declare a canonical source-file extension."
+      "notes": "K3 is mathematical notation, not a general-purpose programming language. Its specification does not declare a canonical source-file extension.",
+      "provider_commit": "c9849cea77c22b21c70c81c86cee9cec466c4106"
     }
   ],
   "tool_providers": [
