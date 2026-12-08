@@ -23,6 +23,8 @@ jobs:
     env:
       IVHS_C_STANDARD: "11"
     steps:
+      - name: Configure Git SHA-256 object format
+        run: git config --global init.defaultObjectFormat sha256
       - name: Check out source
         uses: actions/checkout@v4
 
@@ -60,6 +62,8 @@ jobs:
     name: Swift 6, SwiftPM and C ABI interoperability
     runs-on: macos-latest
     steps:
+      - name: Configure Git SHA-256 object format
+        run: git config --global init.defaultObjectFormat sha256
       - name: Check out source
         uses: actions/checkout@v4
 
