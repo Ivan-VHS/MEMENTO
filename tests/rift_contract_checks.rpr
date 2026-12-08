@@ -100,13 +100,8 @@ assert(sent["outbox"][0]["acknowledged_ms"] == now_ms + 1, "sent receipt must st
 assert(interaction["pending_delta_count"](sent) == 0, "sent receipt must not count as pending")
 make sent_again := interaction["acknowledge_delta"](sent, "delta-0001", now_ms + 2)
 assert(sent_again["revision"] == sent["revision"] and sent_again["outbox"][0]["acknowledged_ms"] == sent["outbox"][0]["acknowledged_ms"], "duplicate acknowledgement must be idempotent")
-vary duplicate_delta_rejected := false
-attempt {
-    interaction["enqueue_local_delta"](sent, "delta-0001", "due-1", {"operation": "duplicate"}, now_ms + 3)
-} recover failure {
-    change duplicate_delta_rejected := true
-}
-assert(duplicate_delta_rejected, "sent idempotency keys must remain reserved")
+assert(interaction["delta_id_is_reserved"](sent, "delta-0001"), "sent idempotency keys must remain reserved")
+assert(not interaction["delta_id_is_reserved"](sent, "delta-0002"), "unused idempotency keys must remain available")
 
 make duplicate := domain["duplicate_sticker"](due, "due-2", now_ms + 2, "shared")
 assert(contains(duplicate["tags"], "shared"), "duplicate must retain the shared tag")

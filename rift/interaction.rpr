@@ -99,6 +99,13 @@ export craft delta_id(delta) {
     yield delta["id"]
 }
 
+export craft delta_id_is_reserved(state, delta_id_value) {
+    domain["validate_state"](state)
+    assert(kind(delta_id_value) == "text" and size(trim(delta_id_value)) > 0, "delta id must be non-empty")
+    make existing_ids := state["outbox"] :: map(delta_id)
+    yield contains(existing_ids, delta_id_value)
+}
+
 export craft enqueue_local_delta(state, delta_id_value, entity_id, payload, created_ms) {
     domain["validate_state"](state)
     assert(kind(delta_id_value) == "text" and size(trim(delta_id_value)) > 0, "delta id must be non-empty")
@@ -106,8 +113,7 @@ export craft enqueue_local_delta(state, delta_id_value, entity_id, payload, crea
     assert(kind(payload) == "map", "delta payload must be a map")
     assert(kind(created_ms) == "number" and is_finite(created_ms) and created_ms >= 0 and to_int(created_ms) == created_ms, "delta time must be a non-negative integer")
     assert(size(state["outbox"]) < domain["MAX_OUTBOX"], "local outbox capacity reached; acknowledge or compact sent deltas before enqueueing")
-    make existing_ids := state["outbox"] :: map(delta_id)
-    assert(not contains(existing_ids, delta_id_value), "duplicate delta id")
+    assert(not delta_id_is_reserved(state, delta_id_value), "duplicate delta id")
     make delta := {
         "schema": "memento.rift.delta.v1",
         "id": delta_id_value,
