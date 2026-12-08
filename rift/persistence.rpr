@@ -1,5 +1,6 @@
 # Capsule adapter. Host storage is enabled only through an explicit Reaper capsule root.
 import "domain.rpr" as domain
+import "language_bridge.rpr" as language_bridge
 
 export craft load_state(capsule_id, fallback_state) {
     make normalized_fallback := domain["normalize_state"](fallback_state)
@@ -36,6 +37,24 @@ export craft commit_state(capsule_id, candidate_state) {
     assert(verified == normalized, "post-commit restore does not match the candidate state")
     yield {
         "state": verified,
+        "checkpoint": checkpoint,
+        "durable": true
+    }
+}
+
+
+# Persist a validated cross-language receipt in its own immutable Capsule.
+export craft commit_language_import(capsule_id, receipt) {
+    assert(kind(capsule_id) == "text" and size(trim(capsule_id)) > 0 and size(capsule_id) <= 128, "language Capsule id is invalid")
+    language_bridge["validate_import_receipt"](receipt)
+    make checkpoint := capsule_save(capsule_id, receipt)
+    assert(has_key(checkpoint, "revision") and checkpoint["revision"] > 0, "Capsule Store did not return a committed language revision")
+    assert(has_key(checkpoint, "filename") and kind(checkpoint["filename"]) == "text" and size(checkpoint["filename"]) > 0, "Capsule Store did not return language snapshot metadata")
+    make restored := capsule_restore(capsule_id)
+    language_bridge["validate_import_receipt"](restored)
+    assert(restored == receipt, "language Capsule restore does not match the committed receipt")
+    yield {
+        "record": restored,
         "checkpoint": checkpoint,
         "durable": true
     }
