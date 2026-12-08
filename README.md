@@ -1,7 +1,7 @@
 # MEMENTO
 <p align="center"><img src="assets/ivan-vhs-brand.svg" alt="Ivan=VHS engineering portfolio — MEMENTO" width="100%"></p>
 
-[ Ivan=VHS brand standard ](https://github.com/Ivan-VHS/Reaper/blob/brand/ivan-vhs-identity-2026-12-08/docs/IVAN_VHS_BRAND_STANDARD_V1.md)
+[Ivan=VHS brand standard](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVAN_VHS_BRAND_STANDARD_V1.md)
 
 **MEMENTO** is a local-first attention workspace. Its first functional slice is **RIFT — Stickers as Living Contracts**: typed and versioned sticker records, bounded change history, deterministic reminder projections, exact queries, atomic Capsule snapshots, stale-safe undo/redo, a durable idempotency-preserving outbox, and a shared MORA layout policy.
 
