@@ -152,4 +152,4 @@ sticker schemas → validated workspace state
 
 ## Contributing and license
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md) and the RIFT architecture before changing persistence, notification semantics, recovery or data schemas. Preserve explicit time injection, bounded state and fail-closed behavior. See [LICENSE](LICENSE) for redistribution terms.
+Preserve the RIFT architecture when changing persistence, notification semantics, recovery or data schemas. Keep explicit time injection, bounded state and fail-closed behavior. See [LICENSE](LICENSE) for redistribution terms.
