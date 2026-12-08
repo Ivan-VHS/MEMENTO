@@ -153,3 +153,8 @@ sticker schemas → validated workspace state
 ## Contributing and license
 
 Preserve the RIFT architecture when changing persistence, notification semantics, recovery or data schemas. Keep explicit time injection, bounded state and fail-closed behavior. See [LICENSE](LICENSE) for redistribution terms.
+
+
+## Native RIFT reminder projection
+
+[`native-rift/`](native-rift/README.md) adds a C11 projection kernel and Swift 6 facade for deterministic reminder selection and urgency. `nowMS` and the horizon are injected by the caller; no hidden clock, polling, scheduler, push service or network access is introduced. Run `swift test --package-path native-rift`.
