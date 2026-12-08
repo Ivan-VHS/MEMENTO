@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "memento.language.import.v1",
+  "title": "MEMENTO Language Import Receipt v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "artifact_id",
+    "language_id",
+    "source_sha256",
+    "artifact",
+    "report",
+    "status",
+    "imported_ms",
+    "digest_verification"
+  ],
+  "properties": {
+    "schema": {
+      "const": "memento.language.import.v1"
+    },
+    "artifact_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "language_id": {
+      "enum": [
+        "reaper",
+        "opl",
+        "yni",
+        "k3"
+      ]
+    },
+    "source_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "artifact": {
+      "$ref": "memento.language.artifact.v1"
+    },
+    "report": {
+      "$ref": "memento.language.report.v1"
+    },
+    "status": {
+      "enum": [
+        "accepted",
+        "review_required"
+      ]
+    },
+    "imported_ms": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "digest_verification": {
+      "const": "shape_only"
+    }
+  }
+}
