@@ -37,10 +37,10 @@
       "pattern": "^[0-9a-f]{64}$"
     },
     "artifact": {
-      "$ref": "memento.language.artifact.v1"
+      "$ref": "artifact.schema.v1.json"
     },
     "report": {
-      "$ref": "memento.language.report.v1"
+      "$ref": "report.schema.v1.json"
     },
     "status": {
       "enum": [
