@@ -174,9 +174,25 @@ export craft validate_profile(profile) {
     yield true
 }
 
+export craft validate_tool_provider(provider) {
+    assert(kind(provider) == "map", "tool provider must be a map")
+    assert(has_key(provider, "id") and kind(provider["id"]) == "text" and size(trim(provider["id"])) > 0, "tool provider id is required")
+    assert(has_key(provider, "repository") and kind(provider["repository"]) == "text" and size(provider["repository"]) > 0, "tool provider repository is required")
+    assert(has_key(provider, "repository_commit") and kind(provider["repository_commit"]) == "text" and (size(provider["repository_commit"]) == 40 or size(provider["repository_commit"]) == 64), "tool provider must be pinned to a full commit")
+    assert(has_key(provider, "interface") and kind(provider["interface"]) == "text" and size(provider["interface"]) > 0, "tool provider interface is required")
+    assert(has_key(provider, "effect") and contains(["read_only", "native_ffi_opt_in", "artifact_only"], provider["effect"]), "tool provider effect is not allowed")
+    when provider["effect"] == "native_ffi_opt_in" {
+        assert(get(provider, "requires_trusted_library_path", false) and get(provider, "requires_version_negotiation", false), "native FFI requires a trusted path and version negotiation")
+    }
+    yield true
+}
+
 export craft validate_registry() {
     each profile in LANGUAGE_PROFILES {
         validate_profile(profile)
+    }
+    each provider in TOOL_PROVIDERS {
+        validate_tool_provider(provider)
     }
     make ids := LANGUAGE_PROFILES :: map(profile_id)
     make provider_ids := TOOL_PROVIDERS :: map(provider_id)
@@ -198,6 +214,11 @@ export craft validate_language_artifact(artifact) {
     assert(has_key(artifact, "id") and kind(artifact["id"]) == "text" and size(trim(artifact["id"])) > 0 and size(artifact["id"]) <= MAX_LANGUAGE_ARTIFACT_ID_BYTES, "language artifact id is invalid")
     make profile := profile_by_id(get(artifact, "language_id", ""))
     assert(get(artifact, "contract_version", "") == profile["contract_version"], "language contract version mismatch")
+    assert(get(artifact, "language_repository", "") == profile["repository"], "language repository provenance mismatch")
+    assert(get(artifact, "language_commit", "") == profile["repository_commit"], "language contract commit mismatch")
+    assert(has_key(artifact, "title") and kind(artifact["title"]) == "text" and size(trim(artifact["title"])) > 0 and size(artifact["title"]) <= 256, "language artifact title is invalid")
+    assert(get(artifact, "execution_mode", "") == profile["execution_mode"], "artifact execution mode does not match language profile")
+    assert(get(artifact, "memento_status", "") == profile["memento_status"], "artifact integration status does not match language profile")
     assert(has_key(artifact, "source_format") and contains(profile["source_formats"], artifact["source_format"]), "source format does not match the language profile")
     assert(has_key(artifact, "source_path") and kind(artifact["source_path"]) == "text" and size(trim(artifact["source_path"])) > 0 and size(artifact["source_path"]) <= MAX_LANGUAGE_PATH_BYTES, "source path is invalid")
     assert(has_key(artifact, "source_sha256") and kind(artifact["source_sha256"]) == "text" and size(artifact["source_sha256"]) == 64, "source SHA-256 must contain 64 characters")
@@ -289,7 +310,11 @@ export craft validate_import_receipt(receipt) {
     assert(receipt["language_id"] == receipt["artifact"]["language_id"] and receipt["report"]["language_id"] == receipt["language_id"], "import receipt language mismatch")
     assert(receipt["report"]["artifact_id"] == receipt["artifact_id"], "report refers to a different artifact")
     assert(receipt["artifact"]["source_sha256"] == receipt["report"]["source_sha256"], "report source digest does not match artifact")
-    assert(receipt["status"] == (when receipt["report"]["result"] == "passed" { "accepted" } otherwise { "review_required" }), "import receipt status is inconsistent with report result")
+    vary expected_status := "review_required"
+    when receipt["report"]["result"] == "passed" {
+        change expected_status := "accepted"
+    }
+    assert(receipt["status"] == expected_status, "import receipt status is inconsistent with report result")
     assert(has_key(receipt, "imported_ms") and kind(receipt["imported_ms"]) == "number" and is_finite(receipt["imported_ms"]) and receipt["imported_ms"] >= 0 and to_int(receipt["imported_ms"]) == receipt["imported_ms"], "import timestamp must be a non-negative integer")
     assert(get(receipt, "digest_verification", "") == "shape_only", "import receipt must retain the digest verification boundary")
     yield true
@@ -301,6 +326,10 @@ export craft make_import_receipt(artifact, report, imported_ms) {
     assert(report["artifact_id"] == artifact["id"], "cannot import a report for another artifact")
     assert(report["language_id"] == artifact["language_id"], "cannot import a report for another language")
     assert(report["source_sha256"] == artifact["source_sha256"], "cannot import a report for a different source revision")
+    vary import_status := "review_required"
+    when report["result"] == "passed" {
+        change import_status := "accepted"
+    }
     make receipt := {
         "schema": LANGUAGE_IMPORT_SCHEMA,
         "artifact_id": artifact["id"],
@@ -308,7 +337,7 @@ export craft make_import_receipt(artifact, report, imported_ms) {
         "source_sha256": artifact["source_sha256"],
         "artifact": artifact,
         "report": report,
-        "status": when report["result"] == "passed" { "accepted" } otherwise { "review_required" },
+        "status": import_status,
         "imported_ms": imported_ms,
         "digest_verification": "shape_only"
     }
