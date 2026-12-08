@@ -8,7 +8,7 @@
 
 ## Workspace visual preview
 
-<p align="center"><img src="assets/readme/screenshots/workbench-preview.jpg" alt="MEMENTO local-first attention workspace concept with Today view, focus cards, timeline and connections" width="100%"></p>
+<p align="center"><img src="assets/readme/screenshots/workbench-preview.svg" alt="MEMENTO vector workspace preview with larger Today, focus, timeline and connections typography" width="100%"></p>
 
 <sub>Visual design concept only. Task content, cards, reminders and status examples shown in the mockup are illustrative, not live personal records or measured activity.</sub>
 
