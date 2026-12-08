@@ -13,12 +13,10 @@ MEMENTO is a local-first attention and context workspace. Its first functional p
 
 ## Quick Start
 
-**Requirements:** Python 3.10+ and the Reaper reference runtime from [Ivan-VHS/Reaper](https://github.com/Ivan-VHS/Reaper).
-
-From a Reaper source checkout, install the package in editable mode, then run the deterministic RIFT fixture:
+**Requirements:** Python 3.10+ and Git. Install the Reaper reference runtime, then run the deterministic RIFT fixture from the MEMENTO repository root:
 
 ~~~sh
-python -m pip install -e .
+python -m pip install git+https://github.com/Ivan-VHS/Reaper.git
 python -m reaper --check rift/main.rpr
 python -m reaper --capsule-root .memento/capsules rift/main.rpr
 ~~~
