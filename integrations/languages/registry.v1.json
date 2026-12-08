@@ -1,0 +1,150 @@
+{
+  "schema": "memento.language.registry.v1",
+  "version": 1,
+  "generated_on": "2026-12-08",
+  "policy": {
+    "primary_executable_language": "reaper",
+    "do_not_merge_grammars": true,
+    "default_external_execution": false,
+    "network_access": false,
+    "github_repository_write": false,
+    "maximum_source_bytes": 1048576,
+    "maximum_report_bytes": 1048576,
+    "source_and_report_digests": "shape-validated by Reaper bridge; byte-level recomputation/authenticity must be performed by a trusted host adapter"
+  },
+  "languages": [
+    {
+      "id": "reaper",
+      "display_name": "Reaper",
+      "category": "general_purpose_language",
+      "contract_version": "reaper.semantic-core/v1",
+      "source_formats": [
+        ".rpr"
+      ],
+      "repository": "Ivan-VHS/Reaper",
+      "repository_url": "https://github.com/Ivan-VHS/Reaper",
+      "repository_commit": "b37f43c013b49a0db6df1f0712619261392d175d",
+      "authority_path": "docs/REAPER_SEMANTIC_CORE_V1.md",
+      "report_provider": "reaper-reference-runtime",
+      "report_contract": "memento.reaper.runtime-report.v1",
+      "execution_mode": "reference_runtime",
+      "memento_status": "integrated_reference_runtime",
+      "allowed_effects": [
+        "read_only",
+        "bounded_json",
+        "capsule_store_explicit"
+      ],
+      "notes": "Primary executable language for MEMENTO RIFT domain and workflow modules. Current workflow uses the Reaper reference runtime."
+    },
+    {
+      "id": "opl",
+      "display_name": "OPL",
+      "category": "declarative_inspection_dsl",
+      "contract_version": "OPL Language v1",
+      "source_formats": [
+        ".opl"
+      ],
+      "repository": "Ivan-VHS/OPlague",
+      "repository_url": "https://github.com/Ivan-VHS/OPlague",
+      "repository_commit": "1802f74b80f49c66f2170f6e1f15b3588fa5c12e",
+      "authority_path": "docs/OPL_LANGUAGE_V1.md",
+      "report_provider": "oplague-cli",
+      "report_contract": "memento.opl.inspection-report.v1",
+      "execution_mode": "external_cli_opt_in",
+      "memento_status": "bounded_report_import",
+      "allowed_effects": [
+        "read_only",
+        "bounded_json"
+      ],
+      "notes": "OPL remains owned by OPlague. MEMENTO imports bounded inspection evidence; it does not launch OPL or inspect artifacts implicitly."
+    },
+    {
+      "id": "yni",
+      "display_name": "YNI",
+      "category": "declarative_federation_dsl",
+      "contract_version": "YNI v1",
+      "source_formats": [
+        ".yni"
+      ],
+      "repository": "Ivan-VHS/Ynifed",
+      "repository_url": "https://github.com/Ivan-VHS/Ynifed",
+      "repository_commit": "dbc850707d7f3c9c96eeddd41a6d68d4bc35fc71a4c38b72d9fb627edb012d09",
+      "authority_path": "docs/yni_language_v1.md",
+      "report_provider": "ynifed-native-c11",
+      "report_contract": "memento.yni.manifest-report.v1",
+      "execution_mode": "external_cli_opt_in",
+      "memento_status": "bounded_manifest_import",
+      "allowed_effects": [
+        "read_only",
+        "bounded_json",
+        "artifact_only"
+      ],
+      "notes": "YNI describes repository topology and bounded read-only reachability. It does not fetch repositories, authenticate, execute peer code or mutate GitHub."
+    },
+    {
+      "id": "k3",
+      "display_name": "K3",
+      "category": "mathematical_notation",
+      "contract_version": "K3 canonical syntax v0.4.0",
+      "source_formats": [
+        "k3-canonical-text",
+        "k3-structural-text"
+      ],
+      "repository": "Ivan-VHS/Kaskad",
+      "repository_url": "https://github.com/Ivan-VHS/Kaskad",
+      "repository_commit": "4b5ef856bce5be9769aec74a8dead455b3371054",
+      "authority_path": "docs/K3_CANONICAL_SYNTAX.md",
+      "report_provider": "pytyliki-k3-cli",
+      "report_contract": "memento.k3.computation-evidence.v1",
+      "execution_mode": "artifact_only",
+      "memento_status": "mathematical_artifact_only",
+      "allowed_effects": [
+        "read_only",
+        "artifact_only"
+      ],
+      "base": 1000,
+      "group_separator": "k",
+      "comparison_modes": [
+        "value",
+        "structure"
+      ],
+      "notes": "K3 is mathematical notation, not a general-purpose programming language. Its specification does not declare a canonical source-file extension."
+    }
+  ],
+  "tool_providers": [
+    {
+      "id": "oplague-cli",
+      "repository": "Ivan-VHS/OPlague",
+      "repository_commit": "1802f74b80f49c66f2170f6e1f15b3588fa5c12e",
+      "interface": "python -m oplague.lang",
+      "memento_status": "external_opt_in_not_invoked",
+      "effect": "read_only"
+    },
+    {
+      "id": "ynifed-native-c11",
+      "repository": "Ivan-VHS/Ynifed",
+      "repository_commit": "dbc850707d7f3c9c96eeddd41a6d68d4bc35fc71a4c38b72d9fb627edb012d09",
+      "interface": "native/build/ynifed-native",
+      "memento_status": "external_opt_in_not_invoked",
+      "effect": "read_only"
+    },
+    {
+      "id": "pytyliki-c11",
+      "repository": "Ivan-VHS/Pytyliki",
+      "repository_commit": "c9849cea77c22b21c70c81c86cee9cec466c4106",
+      "interface": "pytyliki.c-abi.v1",
+      "memento_status": "provider_contract_only",
+      "effect": "native_ffi_opt_in",
+      "requires_trusted_library_path": true,
+      "requires_version_negotiation": true
+    },
+    {
+      "id": "pytyliki-k3-cli",
+      "repository": "Ivan-VHS/Pytyliki",
+      "repository_commit": "c9849cea77c22b21c70c81c86cee9cec466c4106",
+      "interface": "pytyliki-k3 parse|add",
+      "memento_status": "external_evidence_provider_not_invoked",
+      "effect": "artifact_only"
+    }
+  ]
+}
