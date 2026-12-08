@@ -1,6 +1,6 @@
 # MEMENTO
 
-<p align="center"><img src="assets/ivan-vhs-brand.svg" alt="Ivan=VHS — MEMENTO" width="100%"></p>
+<p align="center"><img src="assets/ivan-vhs-brand.svg" alt="Ivan-VHS — MEMENTO" width="100%"></p>
 
 **MEMENTO** is a local-first attention workspace. Its first functional slice is **RIFT — Stickers as Living Contracts**: typed and versioned sticker records, bounded change history, deterministic reminder projections, exact queries, atomic Capsule snapshots, stale-safe undo/redo, a durable idempotency-preserving outbox, and a shared MORA layout policy.
 
