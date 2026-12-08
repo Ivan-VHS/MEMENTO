@@ -1,0 +1,114 @@
+# MEMENTO language registry, artifact, report and provenance checks.
+import "../rift/language_bridge.rpr" as bridge
+
+make now_ms := 1800000000000
+make registry_status := bridge["validate_registry"]()
+assert(registry_status["validated"], "language registry must validate")
+assert(registry_status["profile_count"] == 4, "four upstream language/notation profiles are required")
+assert(registry_status["provider_count"] == 4, "tool provider registry must remain bounded")
+
+make reaper_profile := bridge["profile_by_id"]("reaper")
+make opl_profile := bridge["profile_by_id"]("opl")
+make yni_profile := bridge["profile_by_id"]("yni")
+make k3_profile := bridge["profile_by_id"]("k3")
+assert(reaper_profile["category"] == "general_purpose_language", "Reaper must remain the primary programming language")
+assert(opl_profile["category"] == "declarative_inspection_dsl", "OPL must remain an inspection DSL")
+assert(yni_profile["category"] == "declarative_federation_dsl", "YNI must remain a federation DSL")
+assert(k3_profile["category"] == "mathematical_notation", "K3 must not be misclassified as a general-purpose language")
+
+make reaper_policy := bridge["execution_policy"]("reaper")
+make opl_policy := bridge["execution_policy"]("opl")
+make yni_policy := bridge["execution_policy"]("yni")
+make k3_policy := bridge["execution_policy"]("k3")
+assert(reaper_policy["may_execute_inside_memento"], "Reaper is the current in-process language")
+assert(not opl_policy["may_execute_inside_memento"], "OPL must not be launched implicitly")
+assert(not yni_policy["may_execute_inside_memento"], "YNI must not be launched implicitly")
+assert(not k3_policy["may_execute_inside_memento"], "K3 notation must remain artifact-only")
+assert(not opl_policy["network_access"] and not yni_policy["repository_write"], "external language adapters must remain read-only")
+
+make reaper_artifact := bridge["make_language_artifact"](
+    "reaper", "rpr-artifact-001", "RIFT language bridge",
+    ".rpr", "rift/language_bridge.rpr",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "Ivan-VHS/MEMENTO", "local", 8192, now_ms, "sticker-language-001"
+)
+make opl_artifact := bridge["make_language_artifact"](
+    "opl", "opl-artifact-001", "Read-only inspection program",
+    ".opl", "audit/memento-review.opl",
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "Ivan-VHS/MEMENTO", "local", 256, now_ms, ""
+)
+make yni_artifact := bridge["make_language_artifact"](
+    "yni", "yni-artifact-001", "Repository federation manifest",
+    ".yni", "federation/memento.yni",
+    "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "Ivan-VHS/MEMENTO", "local", 4096, now_ms, ""
+)
+make k3_artifact := bridge["make_language_artifact"](
+    "k3", "k3-artifact-001", "Canonical K3 evidence",
+    "k3-canonical-text", "evidence/k3-expression.txt",
+    "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "Ivan-VHS/MEMENTO", "local", 32, now_ms, "sticker-math-001"
+)
+assert(bridge["validate_language_artifact"](reaper_artifact), "Reaper source artifact must validate")
+assert(bridge["validate_language_artifact"](opl_artifact), "OPL source artifact must validate")
+assert(bridge["validate_language_artifact"](yni_artifact), "YNI manifest artifact must validate")
+assert(bridge["validate_language_artifact"](k3_artifact), "K3 notation artifact must validate")
+
+make opl_report := bridge["make_language_report"](
+    opl_artifact, "passed", "local", "read_only",
+    "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    128, {"provider": "fixture", "inspection": "read_only"}, now_ms + 1
+)
+make opl_receipt := bridge["make_import_receipt"](opl_artifact, opl_report, now_ms + 2)
+assert(opl_receipt["status"] == "accepted", "passed report must produce an accepted import receipt")
+assert(opl_receipt["digest_verification"] == "shape_only", "receipt must not overclaim cryptographic verification")
+assert(bridge["validate_import_receipt"](opl_receipt), "language import receipt must validate")
+
+make yni_report := bridge["make_language_report"](
+    yni_artifact, "partial", "local", "read_only",
+    "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    64, {"provider": "fixture", "trace": "partial"}, now_ms + 1
+)
+make yni_receipt := bridge["make_import_receipt"](yni_artifact, yni_report, now_ms + 2)
+assert(yni_receipt["status"] == "review_required", "partial evidence must not be promoted to accepted")
+
+make k3_report := bridge["make_language_report"](
+    k3_artifact, "passed", "local", "artifact_only",
+    "1111111111111111111111111111111111111111111111111111111111111111",
+    48, {"base": 1000, "comparison": "value"}, now_ms + 1
+)
+assert(bridge["validate_language_report"](k3_report), "K3 computation evidence must validate")
+
+# A report for a different source artifact must be rejected.
+make wrong_source_rejected := false
+attempt {
+    bridge["make_import_receipt"](opl_artifact, yni_report, now_ms + 3)
+} recover failure {
+    change wrong_source_rejected := true
+}
+assert(wrong_source_rejected, "cross-language or cross-artifact report substitution must fail")
+
+# Oversized report must fail closed.
+make oversized_rejected := false
+attempt {
+    bridge["make_language_report"](
+        opl_artifact, "passed", "local", "read_only",
+        "2222222222222222222222222222222222222222222222222222222222222222",
+        1048577, {"provider": "fixture"}, now_ms + 1
+    )
+} recover failure {
+    change oversized_rejected := true
+}
+assert(oversized_rejected, "report larger than 1 MiB must be rejected")
+
+# Unknown languages must not be silently accepted.
+make unknown_language_rejected := false
+attempt {
+    bridge["profile_by_id"]("unknown-language")
+} recover failure {
+    change unknown_language_rejected := true
+}
+assert(unknown_language_rejected, "unknown language profile must fail closed")
+
+emit "MEMENTO_LANGUAGE_BRIDGE:PASS"
