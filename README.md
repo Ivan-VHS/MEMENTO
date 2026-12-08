@@ -4,6 +4,11 @@
   <img src="assets/ivan-vhs-brand.svg" alt="Ivan-VHS brand identity" width="100%">
 </p>
 
+## Ivan-VHS brand standard
+
+This repository follows the canonical Ivan-VHS portfolio identity. Preserve the exact `Ivan-VHS` wordmark and the black, white and yellow visual system in project documentation and first-party assets.
+
+
 
 MEMENTO is a local-first attention and context model built around RIFT — typed, versioned records for tasks, memos and alerts. Its current implementation defines bounded history, exact queries, deterministic notification projections, Capsule snapshots, stale-safe recovery and an idempotent local outbox; the repository does not yet provide a production desktop interface.
 
