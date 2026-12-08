@@ -1,65 +1,86 @@
-# MEMENTO
+# MEMENTO — local-first attention workspace and RIFT sticker contracts
 
-<p align="center"><img src="assets/ivan-vhs-brand.svg" alt="Ivan-VHS — MEMENTO" width="100%"></p>
+> A privacy-first desktop attention workspace that turns tasks, reminders and contextual notes into typed, versioned records with deterministic projections and recoverable state.
 
-[Ivan-VHS brand standard](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVAN_VHS_BRAND_STANDARD_V1.md)
+[![RIFT verification](https://github.com/Ivan-VHS/MEMENTO/actions/workflows/rift.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/MEMENTO/actions/workflows/rift.yml)
+[![Native C function access](https://github.com/Ivan-VHS/MEMENTO/actions/workflows/function-access-c.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/MEMENTO/actions/workflows/function-access-c.yml)
 
-**MEMENTO** is a local-first attention workspace. Its first functional slice is **RIFT — Stickers as Living Contracts**: typed and versioned sticker records, bounded change history, deterministic reminder projections, exact queries, atomic Capsule snapshots, stale-safe undo/redo, a durable idempotency-preserving outbox, and a shared MORA layout policy.
+MEMENTO is a local-first attention and context workspace. Its first functional product slice is **RIFT — Stickers as Living Contracts**: typed task, memo and alert records with bounded history, explicit links, deterministic reminder projections, atomic Capsule snapshots and stale-safe recovery operations.
 
-## Workspace visual preview
+<p align="center"><img src="assets/readme/screenshots/workbench-preview.svg" alt="MEMENTO RIFT workspace design concept showing Today cards, focus items, timeline and local connections" width="100%"></p>
 
-<p align="center"><img src="assets/readme/screenshots/workbench-preview.svg" alt="MEMENTO vector workspace preview with larger Today, focus, timeline and connections typography" width="100%"></p>
+<sub>Interface concept only. Cards, reminders, timeline events and values are illustrative; they are not live personal records or measured activity.</sub>
 
-<sub>Visual design concept only. Task content, cards, reminders and status examples shown in the mockup are illustrative, not live personal records or measured activity.</sub>
+## Quick Start
 
-## RIFT v2
+**Requirements:** Python 3.10+ and the Reaper reference runtime from [Ivan-VHS/Reaper](https://github.com/Ivan-VHS/Reaper).
 
-- Stickers retain the `memento.rift.sticker.v1` contract; the workspace aggregate is `memento.rift.state.v2`.
-- Each sticker create/replacement appends a complete before/after history event. The domain history is bounded to 32 entries and is separate from Capsule snapshot history.
-- State v1 snapshots migrate without dropping stickers, links or outbox records. Unknown or corrupt state fails closed.
-- Notifications are pure projections over explicit `now_ms` and `horizon_ms`; upcoming and overdue events are deterministic and do not hide a clock, polling loop, push operation or network call.
-- Queries support exact tag membership, case-insensitive title/body search, type/status filters and priority ranges.
-- Undo entries retain complete state snapshots; stale undo is rejected. The four-second toast lifetime does not expire the recovery record.
-- The local outbox preserves sent receipts and idempotency keys after acknowledgement. It is bounded and fails closed at capacity rather than dropping queued work.
-- MORA provides one adaptive layout policy for desktop, tablet, mobile and web shells.
+From a Reaper source checkout, install the package in editable mode, then run the deterministic RIFT fixture:
 
-## Run
-
-Install the Reaper reference runtime from the [Reaper repository](https://github.com/Ivan-VHS/Reaper), then run:
-
-```sh
+~~~sh
+python -m pip install -e .
 python -m reaper --check rift/main.rpr
 python -m reaper --capsule-root .memento/capsules rift/main.rpr
-```
+~~~
 
-The checked-in entry point uses a fixed timestamp fixture so the demo is deterministic. A production shell must inject a trusted current epoch in milliseconds into `run_demo(now_ms, capsule_id)`; Reaper does not silently grant wall-clock access to a program.
+The checked-in entry point uses a fixed timestamp fixture. A production shell must inject a trusted current epoch in milliseconds; programs do not silently receive wall-clock access.
 
-## Verify
+## Core capabilities
 
-```sh
+- **Typed sticker records:** tasks, memos and alerts use versioned schemas.
+- **Bounded history:** each create or replacement records before/after state; domain history is capped.
+- **Deterministic reminders:** notification feeds are pure projections over explicit now_ms and horizon_ms.
+- **Exact local queries:** search and filters cover tags, text, type, status and priority.
+- **Capsule snapshots:** state is persisted atomically with revision metadata.
+- **Safe recovery:** stale undo is rejected and recovery records remain separate from toast lifetimes.
+- **Durable outbox:** sent receipts and idempotency keys are retained; capacity overflow fails closed.
+- **MORA layout policy:** one adaptive layout contract spans desktop, tablet, mobile and web shells.
+
+## RIFT usage and verification
+
+Run the reference contract checks:
+
+~~~sh
 python -m reaper --check rift/main.rpr
 python -m reaper tests/rift_contract_checks.rpr
 python -m reaper --capsule-root .memento/test-capsules tests/rift_capsule_checks.rpr
-```
+~~~
 
-The GitHub Actions workflow pins the Reaper source dependency to a specific commit and runs these reference-runtime checks.
+The GitHub Actions RIFT verification workflow pins the Reaper source dependency and runs the contract checks. Its latest checked mainline run on 2026-12-08 passed. The native C Function Access workflow also passed in its latest checked run.
 
-## Native path
+## Architecture and safety boundaries
 
-The Reaper CLI exposes `--emit-c` and `--native`, but its C17 backend is a partial compiler slice. Capsule persistence and the complete RIFT value model are not currently certified for native execution. The native command is therefore an eligibility probe, not a release guarantee:
+~~~text
+Sticker schema → domain state → queries and reminder projections
+                         │
+                         ├─ bounded change history
+                         ├─ Capsule snapshot persistence
+                         ├─ stale-safe undo/redo
+                         └─ idempotent local outbox
+~~~
 
-```sh
-python -m reaper --native build/memento-rift rift/main.rpr --cc gcc --optimization 2 --cache-dir .rift_cache
-```
+RIFT is local-first. Reminder calculations use an injected time value; no hidden polling loop, background network service or push delivery is implied. The Reaper C17 backend is a partial compiler slice: Capsule persistence and the complete RIFT value model are not certified for native execution. A native command is an eligibility probe, not a release guarantee.
 
-See [RIFT v2 architecture](docs/RIFT_V2.md) before treating a native artifact as shippable. The earlier [RIFT v1 contract](docs/RIFT_V1.md) is retained as a historical reference.
+## Roadmap
 
-## Mora workbench
+- [x] Versioned sticker and workspace state contracts.
+- [x] Deterministic notification projections and exact queries.
+- [x] Bounded history, snapshots, stale-safe recovery and idempotent outbox.
+- [x] Reaper reference-runtime verification workflow.
+- [ ] Native parity for the complete RIFT value model and Capsule persistence.
+- [ ] Production desktop shell and explicit platform integrations.
+- [ ] Optional synchronization only with a separately reviewed privacy and security contract.
 
-MEMENTO now publishes a specified, panel-only Mora integration contract for the RIFT workspace. It reuses the adaptive layout policy in `rift/mora_policy.rpr` and preserves explicit time injection, local Capsule persistence, deterministic reminder projections, complete recovery snapshots and the idempotent outbox. No executable launcher or network service is claimed.
+## Explore MEMENTO
 
-See [Mora integration](integrations/mora/README.md) and the [machine-readable workbench contract](integrations/mora/workbench.v1.json).
+- [RIFT v2 architecture](docs/RIFT_V2.md) · [RIFT v1 historical contract](docs/RIFT_V1.md)
+- [MORA integration](integrations/mora/README.md)
+- [Machine-readable workbench contract](integrations/mora/workbench.v1.json)
 
-## Ecosystem mesh
+## Contributing
 
-This repository participates in the reciprocal [Ivan-VHS eight-repository mesh](docs/IVAN_VHS_EIGHT_REPOSITORY_MESH_V1.md). The local peer profile defines its exports, imports and boundaries; runtime integration is claimed only after pair-level verification.
+Read [CONTRIBUTING.md](CONTRIBUTING.md) and the RIFT architecture before changing persistence, notification semantics, recovery or data contracts. Preserve explicit time injection and fail-closed behavior.
+
+## License
+
+See [LICENSE](LICENSE) for the project license and redistribution terms.
