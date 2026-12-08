@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "memento.language.artifact.v1",
+  "title": "MEMENTO Language Artifact v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "language_id",
+    "contract_version",
+    "language_repository",
+    "language_commit",
+    "title",
+    "source_format",
+    "source_path",
+    "source_sha256",
+    "source_repository",
+    "source_commit",
+    "source_bytes",
+    "captured_ms",
+    "linked_entity_id",
+    "execution_mode",
+    "memento_status",
+    "digest_verification"
+  ],
+  "properties": {
+    "schema": {
+      "const": "memento.language.artifact.v1"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "language_id": {
+      "enum": [
+        "reaper",
+        "opl",
+        "yni",
+        "k3"
+      ]
+    },
+    "contract_version": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "language_repository": {
+      "type": "string",
+      "minLength": 1
+    },
+    "language_commit": {
+      "type": "string",
+      "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "source_format": {
+      "enum": [
+        ".rpr",
+        ".opl",
+        ".yni",
+        "k3-canonical-text",
+        "k3-structural-text"
+      ]
+    },
+    "source_path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    },
+    "source_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "source_repository": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_commit": {
+      "type": "string",
+      "pattern": "^(?:local|[0-9a-f]{40}|[0-9a-f]{64})$"
+    },
+    "source_bytes": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1048576
+    },
+    "captured_ms": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "linked_entity_id": {
+      "type": "string",
+      "maxLength": 128
+    },
+    "execution_mode": {
+      "enum": [
+        "reference_runtime",
+        "external_cli_opt_in",
+        "artifact_only"
+      ]
+    },
+    "memento_status": {
+      "type": "string",
+      "minLength": 1
+    },
+    "digest_verification": {
+      "const": "shape_only"
+    }
+  }
+}
