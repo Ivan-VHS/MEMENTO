@@ -1,0 +1,24 @@
+# Language evidence Capsule Store round-trip.
+import "../rift/language_bridge.rpr" as bridge
+import "../rift/persistence.rpr" as persistence
+
+make now_ms := 1800000000000
+make artifact := bridge["make_language_artifact"](
+    "opl", "capsule-opl-artifact-001", "Capsule OPL artifact",
+    ".opl", "audit/capsule.opl",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "Ivan-VHS/MEMENTO", "local", 128, now_ms, ""
+)
+make report := bridge["make_language_report"](
+    artifact, "passed", "local", "read_only",
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    64, {"provider": "fixture", "read_only": true}, now_ms + 1
+)
+make receipt := bridge["make_import_receipt"](artifact, report, now_ms + 2)
+make committed := persistence["commit_language_import"](
+    "memento_language_import_capsule_test_v1", receipt
+)
+assert(committed["durable"], "language import must be durable only after Capsule round-trip")
+assert(committed["record"] == receipt, "restored language import must equal committed receipt")
+assert(committed["record"]["schema"] == "memento.language.import.v1", "Capsule must retain the import schema")
+emit "MEMENTO_LANGUAGE_CAPSULE:PASS"
