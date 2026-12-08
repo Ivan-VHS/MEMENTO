@@ -37,3 +37,17 @@ jobs:
         run: python -m reaper --steps 10000000 tests/rift_contract_checks.rpr
       - name: Verify Capsule save and restore
         run: python -m reaper --capsule-root "$RUNNER_TEMP/memento-rift-capsules" tests/rift_capsule_checks.rpr
+      - name: Check language bridge source
+        run: python -m reaper --check rift/language_bridge.rpr
+      - name: Run bounded language bridge contract checks
+        run: python -m reaper --steps 10000000 tests/language_bridge_checks.rpr
+      - name: Verify language evidence Capsule round-trip
+        run: python -m reaper --capsule-root "$RUNNER_TEMP/memento-language-capsules" tests/language_bridge_capsule_checks.rpr
+      - name: Validate language registry and schemas
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m json.tool integrations/languages/registry.v1.json > /dev/null
+          python -m json.tool integrations/languages/artifact.schema.v1.json > /dev/null
+          python -m json.tool integrations/languages/report.schema.v1.json > /dev/null
+          python -m json.tool integrations/languages/import.schema.v1.json > /dev/null
