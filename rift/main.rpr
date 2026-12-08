@@ -3,6 +3,7 @@ import "domain.rpr" as domain
 import "notifications.rpr" as notifications
 import "persistence.rpr" as persistence
 import "query.rpr" as query
+import "language_bridge.rpr" as language_bridge
 
 export craft demo_state(now_ms) {
     assert(kind(now_ms) == "number" and now_ms >= 120000, "demo time is too small")
@@ -39,6 +40,7 @@ export craft run_demo(now_ms, capsule_id) {
     make fallback_state := demo_state(now_ms)
     make restored_state := persistence["load_state"](capsule_id, fallback_state)
     domain["validate_state"](restored_state)
+    make language_registry_status := language_bridge["validate_registry"]()
     make alerts := notifications["compute_notification_feed"](restored_state["stickers"], now_ms, 120000)
     make work_items := query["filter_by_tag"](restored_state["stickers"], "work")
     make committed := persistence["commit_state"](capsule_id, restored_state)
@@ -48,13 +50,14 @@ export craft run_demo(now_ms, capsule_id) {
     emit "History entries: " ++ text(size(committed["state"]["history"]))
     emit "Work-tagged stickers: " ++ text(size(work_items))
     emit "Computed notifications: " ++ text(size(alerts))
+    emit "Language profiles: " ++ text(language_registry_status["profile_count"])
     each alert in alerts {
         emit "[" ++ upper(alert["urgency"]) ++ "] " ++ alert["title"] ++ " — " ++ alert["message"]
     }
     emit "Capsule revision: " ++ text(committed["checkpoint"]["revision"])
     emit "Capsule snapshot: " ++ committed["checkpoint"]["filename"]
     emit "MEMENTO_RIFT:PASS"
-    yield {"state": committed["state"], "notifications": alerts, "checkpoint": committed["checkpoint"]}
+    yield {"state": committed["state"], "notifications": alerts, "checkpoint": committed["checkpoint"], "language_registry": language_registry_status}
 }
 
 # Fixed fixture time keeps the command-line demo deterministic.
