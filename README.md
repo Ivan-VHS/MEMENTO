@@ -152,6 +152,7 @@ validated workspace state
 - [RIFT v1 contract](docs/RIFT_V1.md)
 - [MORA integration contract](integrations/mora/README.md)
 - [RIFT source entry point](rift/main.rpr)
+- [Documentation index](docs/README.md) — technical contracts, architecture and integration references.
 
 Preserve explicit time injection, bounded state and fail-closed behavior. See [LICENSE](LICENSE) for redistribution terms.
 
