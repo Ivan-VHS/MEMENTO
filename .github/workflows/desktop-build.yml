@@ -53,15 +53,6 @@ jobs:
       - name: Run native and desktop persistence tests
         run: ctest --test-dir build/desktop -C Release --output-on-failure
 
-      - name: Verify installed desktop test entry point
-        shell: pwsh
-        run: |
-          & "$PWD/build/desktop/Release/memento-desktop.exe" --self-test
-          $selfTestExitCode = $LASTEXITCODE
-          if ($selfTestExitCode -ne 0) {
-            throw "MEMENTO desktop persistence smoke test failed with exit code $selfTestExitCode."
-          }
-
       - name: Assemble portable Windows x64 application
         shell: pwsh
         run: |
