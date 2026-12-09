@@ -1,5 +1,11 @@
 # MEMENTO
 
+![Ivan-VHS brand standard](assets/ivan-vhs-brand.svg)
+
+## Ivan-VHS portfolio identity (mandatory)
+
+This repository uses the canonical Ivan-VHS brand standard lockup above. Preserve the asset reference and exact parent portfolio spelling in visible identity; product-specific technical names remain independent.
+
 **Local-first task and context contracts built around RIFT.**
 
 MEMENTO models tasks, memos and alerts as typed, versioned records. Its implementation focuses on bounded state, deterministic projections, explicit persistence and safe recovery. The repository currently provides data contracts, reference-runtime examples and native C11 libraries; it does not provide a production desktop application.
