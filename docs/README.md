@@ -1,5 +1,9 @@
 # MEMENTO documentation
 
+## Shared ecosystem architecture
+
+- [Ivan-VHS ecosystem architecture v1](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVAN_VHS_ECOSYSTEM_ARCHITECTURE_V1.md) — shared ownership, module boundaries, versioned contracts, compatibility and CI rules across the eight repositories.
+
 ## Start here
 
 - [Project overview](../README.md) — product scope, requirements, current desktop boundary and build entry points.
