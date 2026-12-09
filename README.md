@@ -60,6 +60,7 @@ The current contract includes:
 
 - Exact tag, type, status and priority-range filters.
 - Case-insensitive title/body search without mutating source records.
+- One canonical query_stickers(stickers, criteria) call combines tag, status, type, priority-range and text predicates in one pass. The earlier filter names remain compatibility wrappers over the shared query engine.
 - Atomic Capsule snapshots with revision metadata.
 - Stale-safe undo/redo using complete snapshots.
 - Bounded, idempotent outbox records with fail-closed capacity behavior.
