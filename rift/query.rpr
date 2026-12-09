@@ -1,54 +1,84 @@
-# Exact, bounded query projections for the RIFT sticker collection.
+# Unified, exact and bounded query execution for the RIFT sticker collection.
 import "domain.rpr" as domain
 
-export craft filter_by_tag(stickers, tag) {
+# The canonical query API combines all selected predicates in one pass.
+# Supported criteria: tag, status, type, minimum_priority, maximum_priority, text.
+export craft query_stickers(stickers, criteria) {
     assert(kind(stickers) == "list", "query input must be a sticker list")
-    assert(kind(tag) == "text" and size(trim(tag)) > 0, "tag query must be non-empty text")
-    craft has_exact_tag(sticker) {
-        domain["validate_sticker"](sticker)
-        yield contains(sticker["tags"], trim(tag))
+    assert(kind(criteria) == "map", "query criteria must be a map")
+    assert(size(criteria) <= 5, "query criteria contains too many fields")
+
+    vary recognized_fields := 0
+    when has_key(criteria, "tag") {
+        change recognized_fields := recognized_fields + 1
+        assert(kind(criteria["tag"]) == "text" and size(trim(criteria["tag"])) > 0, "tag query must be non-empty text")
     }
-    yield stickers :: keep(has_exact_tag)
+    when has_key(criteria, "status") {
+        change recognized_fields := recognized_fields + 1
+        assert(contains(["active", "archived", "crystallized"], criteria["status"]), "unsupported sticker status filter")
+    }
+    when has_key(criteria, "type") {
+        change recognized_fields := recognized_fields + 1
+        assert(contains(["task", "memo", "alert"], criteria["type"]), "unsupported sticker type filter")
+    }
+    when has_key(criteria, "minimum_priority") {
+        change recognized_fields := recognized_fields + 1
+        assert(kind(criteria["minimum_priority"]) == "number" and is_finite(criteria["minimum_priority"]) and criteria["minimum_priority"] >= 0 and criteria["minimum_priority"] <= 10 and to_int(criteria["minimum_priority"]) == criteria["minimum_priority"], "minimum priority must be an integer from 0 through 10")
+    }
+    when has_key(criteria, "maximum_priority") {
+        change recognized_fields := recognized_fields + 1
+        assert(kind(criteria["maximum_priority"]) == "number" and is_finite(criteria["maximum_priority"]) and criteria["maximum_priority"] >= 0 and criteria["maximum_priority"] <= 10 and to_int(criteria["maximum_priority"]) == criteria["maximum_priority"], "maximum priority must be an integer from 0 through 10")
+    }
+    when has_key(criteria, "text") {
+        change recognized_fields := recognized_fields + 1
+        assert(kind(criteria["text"]) == "text" and size(trim(criteria["text"])) > 0, "text query must be non-empty")
+    }
+    assert(recognized_fields == size(criteria), "query contains an unsupported criterion")
+    make minimum_priority := get(criteria, "minimum_priority", 0)
+    make maximum_priority := get(criteria, "maximum_priority", 10)
+    assert(maximum_priority >= minimum_priority, "maximum priority must not be below minimum priority")
+    make needle := lower(trim(get(criteria, "text", "")))
+
+    craft matches(sticker) {
+        domain["validate_sticker"](sticker)
+        vary selected := true
+        when has_key(criteria, "tag") {
+            change selected := selected and contains(sticker["tags"], trim(criteria["tag"]))
+        }
+        when has_key(criteria, "status") {
+            change selected := selected and sticker["status"] == criteria["status"]
+        }
+        when has_key(criteria, "type") {
+            change selected := selected and sticker["type"] == criteria["type"]
+        }
+        when has_key(criteria, "minimum_priority") or has_key(criteria, "maximum_priority") {
+            change selected := selected and sticker["priority"] >= minimum_priority and sticker["priority"] <= maximum_priority
+        }
+        when has_key(criteria, "text") {
+            change selected := selected and (contains(lower(sticker["title"]), needle) or contains(lower(sticker["body"]), needle))
+        }
+        yield selected
+    }
+    yield stickers :: keep(matches)
+}
+
+# Compatibility entry points delegate to the single predicate engine.
+export craft filter_by_tag(stickers, tag) {
+    yield query_stickers(stickers, {"tag": tag})
 }
 
 export craft filter_by_status(stickers, status) {
-    assert(kind(stickers) == "list", "query input must be a sticker list")
-    assert(contains(["active", "archived", "crystallized"], status), "unsupported sticker status filter")
-    craft has_status(sticker) {
-        domain["validate_sticker"](sticker)
-        yield sticker["status"] == status
-    }
-    yield stickers :: keep(has_status)
+    yield query_stickers(stickers, {"status": status})
 }
 
 export craft filter_by_type(stickers, sticker_type) {
-    assert(kind(stickers) == "list", "query input must be a sticker list")
-    assert(contains(["task", "memo", "alert"], sticker_type), "unsupported sticker type filter")
-    craft has_type(sticker) {
-        domain["validate_sticker"](sticker)
-        yield sticker["type"] == sticker_type
-    }
-    yield stickers :: keep(has_type)
+    yield query_stickers(stickers, {"type": sticker_type})
 }
 
 export craft filter_by_priority(stickers, minimum_priority, maximum_priority) {
-    assert(kind(stickers) == "list", "query input must be a sticker list")
-    assert(kind(minimum_priority) == "number" and is_finite(minimum_priority) and minimum_priority >= 0 and minimum_priority <= 10 and to_int(minimum_priority) == minimum_priority, "minimum priority must be an integer from 0 through 10")
-    assert(kind(maximum_priority) == "number" and is_finite(maximum_priority) and maximum_priority >= minimum_priority and maximum_priority <= 10 and to_int(maximum_priority) == maximum_priority, "maximum priority must be an integer not below the minimum and no greater than 10")
-    craft matches_priority(sticker) {
-        domain["validate_sticker"](sticker)
-        yield sticker["priority"] >= minimum_priority and sticker["priority"] <= maximum_priority
-    }
-    yield stickers :: keep(matches_priority)
+    yield query_stickers(stickers, {"minimum_priority": minimum_priority, "maximum_priority": maximum_priority})
 }
 
 export craft search_by_text(stickers, query) {
-    assert(kind(stickers) == "list", "query input must be a sticker list")
-    assert(kind(query) == "text" and size(trim(query)) > 0, "search query must be non-empty text")
-    make needle := lower(trim(query))
-    craft matches_text(sticker) {
-        domain["validate_sticker"](sticker)
-        yield contains(lower(sticker["title"]), needle) or contains(lower(sticker["body"]), needle)
-    }
-    yield stickers :: keep(matches_text)
+    yield query_stickers(stickers, {"text": query})
 }
