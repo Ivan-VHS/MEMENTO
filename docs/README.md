@@ -27,6 +27,8 @@
 
 ## Documentation maintenance
 
+- [Ivan-VHS unified documentation standard](https://github.com/Ivan-VHS/DAK/blob/main/docs/UNIFIED_DOCUMENTATION_STANDARD.md) — shared maturity, evidence, localization and lossless-compaction rules.
+
 - [Documentation compression and integrity standard](DOCUMENTATION_COMPRESSION_STANDARD.md) — remove repetition without losing contracts, limits, diagnostics, recovery or evidence.
 - [Documentation control](DOCUMENTATION_CONTROL.md) — MEMENTO-specific rules for RIFT schemas, time units, state revisions and lifecycle semantics.
 
