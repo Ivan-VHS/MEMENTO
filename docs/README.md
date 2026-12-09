@@ -9,8 +9,6 @@
 
 ## RIFT and application contracts
 
-- [RIFT v2](RIFT_V2.md) — current schema and runtime boundary.
-- [RIFT v1](RIFT_V1.md) — retained compatibility reference.
 - [Function-access audit](FUNCTION_ACCESS_AUDIT_V1.md) — bounded native function-access contract and audit scope.
 - [MORA integration](../integrations/mora/README.md) — host-surface adapter contract; not proof of an activated MORA desktop shell.
 
