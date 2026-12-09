@@ -44,6 +44,41 @@ int main(void)
     assert(rift_workspace_add(&workspace, &second) == RIFT_OK);
     assert(workspace.revision == 2u);
 
+    {
+        rift_sticker replacement = second;
+        rift_sticker invalid;
+        const rift_sticker *stored;
+
+        replacement.updated_ms = 150u;
+        (void)snprintf(replacement.title, sizeof(replacement.title), "%s",
+                       "Capture design — updated");
+        assert(rift_workspace_replace(&workspace, &replacement) == RIFT_OK);
+        assert(workspace.revision == 3u);
+
+        invalid = replacement;
+        invalid.updated_ms = 149u;
+        (void)snprintf(invalid.title, sizeof(invalid.title), "%s",
+                       "Backdated replacement");
+        assert(rift_workspace_replace(&workspace, &invalid) ==
+               RIFT_INVALID_ARGUMENT);
+        stored = rift_workspace_find(&workspace, "memo-1");
+        assert(stored != NULL);
+        assert(stored->updated_ms == 150u);
+        assert(strcmp(stored->title, "Capture design — updated") == 0);
+        assert(workspace.revision == 3u);
+
+        invalid = replacement;
+        invalid.created_ms = 101u;
+        invalid.updated_ms = 160u;
+        assert(rift_workspace_replace(&workspace, &invalid) ==
+               RIFT_INVALID_ARGUMENT);
+        stored = rift_workspace_find(&workspace, "memo-1");
+        assert(stored != NULL);
+        assert(stored->created_ms == 100u);
+        assert(stored->updated_ms == 150u);
+        assert(workspace.revision == 3u);
+    }
+
     count = rift_workspace_query(&workspace, &query, matches, RIFT_MAX_RESULTS);
     assert(count == 1u);
     assert(strcmp(matches[0]->id, "task-1") == 0);
