@@ -19,7 +19,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: memento-desktop-\${{ github.ref }}
+  group: memento-desktop-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
