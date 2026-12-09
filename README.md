@@ -75,6 +75,7 @@ The current contract includes:
 - The memento.mora.layout.v1 layout contract for a future host surface.
 
 The MORA panel integration is specified but not activated. It is an adapter contract, not a running desktop shell or native launcher.
+The native Qt Workbench also exposes the existing RIFT query contract through type, lifecycle-state and exact-priority filters, combined with case-insensitive title/body/tag search. Filters are projections over the in-memory workspace and do not rewrite stored records.
 
 ## Run the Reaper reference-runtime example
 
