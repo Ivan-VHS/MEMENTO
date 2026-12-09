@@ -298,6 +298,14 @@ rift_result rift_workspace_save(const char *path, const rift_workspace *workspac
         return RIFT_INVALID_ARGUMENT;
     }
 
+    for (index = 0u; index < workspace->count; ++index) {
+        const rift_sticker *sticker = &workspace->stickers[index];
+        if (rift_sticker_validate(sticker) != RIFT_OK ||
+            rift_workspace_find(workspace, sticker->id) != sticker) {
+            return RIFT_INVALID_STICKER;
+        }
+    }
+
     for (attempt = 0u; attempt < 100u; ++attempt) {
         const int name_length = snprintf(
             temporary, sizeof(temporary), "%s.tmp.%lu.%u",
@@ -310,14 +318,6 @@ rift_result rift_workspace_save(const char *path, const rift_workspace *workspac
         if (file != NULL) break;
     }
     if (file == NULL) return RIFT_IO_ERROR;
-
-    for (index = 0u; index < workspace->count; ++index) {
-        const rift_sticker *sticker = &workspace->stickers[index];
-        if (rift_sticker_validate(sticker) != RIFT_OK ||
-            rift_workspace_find(workspace, sticker->id) != sticker) {
-            return RIFT_INVALID_STICKER;
-        }
-    }
 
     make_header(header, (uint32_t)workspace->count,
                 workspace->revision, workspace->last_sync_ms, 0u);
