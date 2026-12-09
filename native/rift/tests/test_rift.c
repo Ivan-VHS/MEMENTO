@@ -51,7 +51,7 @@ int main(void)
 
         replacement.updated_ms = 150u;
         (void)snprintf(replacement.title, sizeof(replacement.title), "%s",
-                       "Capture design — updated");
+                       "Capture design - updated");
         assert(rift_workspace_replace(&workspace, &replacement) == RIFT_OK);
         assert(workspace.revision == 3u);
 
@@ -64,7 +64,7 @@ int main(void)
         stored = rift_workspace_find(&workspace, "memo-1");
         assert(stored != NULL);
         assert(stored->updated_ms == 150u);
-        assert(strcmp(stored->title, "Capture design — updated") == 0);
+        assert(strcmp(stored->title, "Capture design - updated") == 0);
         assert(workspace.revision == 3u);
 
         invalid = replacement;
