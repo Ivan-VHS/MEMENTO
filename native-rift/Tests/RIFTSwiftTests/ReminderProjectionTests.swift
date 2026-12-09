@@ -47,13 +47,13 @@ final class ReminderProjectionTests: XCTestCase {
     }
 
     func testUnknownNativePhaseIsRejected() {
-        XCTAssertThrowsError(try ReminderProjection.phase(fromNativeValue: 2)) {
+        XCTAssertThrowsError(try ReminderProjection.decodePhase(2)) {
             XCTAssertEqual($0 as? ReminderProjectionError, .nativeProjectionRejected)
         }
     }
 
     func testUnknownNativeUrgencyIsRejected() {
-        XCTAssertThrowsError(try ReminderProjection.urgency(fromNativeValue: 4)) {
+        XCTAssertThrowsError(try ReminderProjection.decodeUrgency(4)) {
             XCTAssertEqual($0 as? ReminderProjectionError, .nativeProjectionRejected)
         }
     }
