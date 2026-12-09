@@ -9,6 +9,13 @@
 #include <stdlib.h>
 #include <string.h>
 
+#ifdef _WIN32
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#else
+#include <unistd.h>
+#endif
+
 static FILE *open_file(const char *path, const char *mode)
 {
 #ifdef _MSC_VER
@@ -45,7 +52,12 @@ static rift_sticker make_sticker(const char *id, const char *title)
 int main(void)
 {
     const char *path = "memento-capsule-test.bin";
-    const char *temporary = "memento-capsule-test.bin.tmp";
+    char temporary[RIFT_STORE_PATH_CAP];
+#ifdef _WIN32
+    const unsigned long process_id = (unsigned long)GetCurrentProcessId();
+#else
+    const unsigned long process_id = (unsigned long)getpid();
+#endif
     rift_workspace *source = (rift_workspace *)calloc(1u, sizeof(*source));
     rift_workspace *loaded = (rift_workspace *)calloc(1u, sizeof(*loaded));
     rift_workspace *guarded = (rift_workspace *)calloc(1u, sizeof(*guarded));
@@ -56,6 +68,12 @@ int main(void)
 
     fprintf(stderr, "Capsule test stage 0: allocated workspaces\\n");
     assert(source != NULL && loaded != NULL && guarded != NULL);
+    {
+        const int name_length = snprintf(
+            temporary, sizeof(temporary), "%s.tmp.%lu.0", path, process_id
+        );
+        assert(name_length >= 0 && (size_t)name_length < sizeof(temporary));
+    }
     (void)remove(path);
     (void)remove(temporary);
 
@@ -72,6 +90,16 @@ int main(void)
     assert(fwrite("orphan", 1u, 6u, file) == 6u);
     assert(fclose(file) == 0);
     assert(rift_workspace_save(path, source) == RIFT_OK);
+
+    /* The current process already owns candidate .0; save must retry .1. */
+    file = open_file(temporary, "rb");
+    assert(file != NULL);
+    {
+        char orphan[7] = {0};
+        assert(fread(orphan, 1u, 6u, file) == 6u);
+        assert(strcmp(orphan, "orphan") == 0);
+    }
+    assert(fclose(file) == 0);
     assert(remove(temporary) == 0);
 
     rift_workspace_init(loaded);
