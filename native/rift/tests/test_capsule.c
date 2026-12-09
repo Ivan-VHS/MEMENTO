@@ -67,6 +67,13 @@ int main(void)
     assert(rift_workspace_save(path, source) == RIFT_OK);
     fprintf(stderr, "Capsule test stage 2: save completed\\n");
 
+    file = open_file(temporary, "wb");
+    assert(file != NULL);
+    assert(fwrite("orphan", 1u, 6u, file) == 6u);
+    assert(fclose(file) == 0);
+    assert(rift_workspace_save(path, source) == RIFT_OK);
+    assert(remove(temporary) == 0);
+
     rift_workspace_init(loaded);
     assert(rift_workspace_load(path, loaded) == RIFT_OK);
     fprintf(stderr, "Capsule test stage 3: roundtrip loaded\\n");
