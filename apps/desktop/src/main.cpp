@@ -1,5 +1,6 @@
 #include "memento/rift.h"
 
+#include <algorithm>
 #include <QApplication>
 #include <QByteArray>
 #include <QCheckBox>
