@@ -59,3 +59,7 @@ Use **Ivan-VHS** as the exact visible parent-brand wordmark on first-party repos
 - Do not add third-party logos, vendor marks, promotional attribution banners, assistant/provider names, or external product branding as this project's identity. Provider interoperability, wire-format, SDK, dependency, model and service references may remain only where technically necessary and must be described neutrally and accurately.
 - Do not alter third-party licenses, copyrights, upstream notices, trademarks, SDK ownership, provenance records, or copied/vendor assets.
 - For visual changes, read the central [Ivan-VHS Portfolio Brand Standard v1](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVAN_VHS_BRAND_STANDARD_V1.md), verify local asset references, and retain product-specific design tokens. The README must show the local parent lockup near the project heading and link to the standard.
+
+## Every user message is a repository implementation task (mandatory)
+
+Treat each user request about this repository as an implementation task: inspect the current source and contracts first, implement the requested behavior completely within the owned scope, add executable tests, and report only verification that actually ran. Preserve repository architecture, data compatibility, safety limits and separation from other workstreams.
