@@ -185,13 +185,28 @@ public:
         const auto *list = findChild<QListWidget *>(QStringLiteral("recordList"));
         const auto *save = findChild<QPushButton *>(QStringLiteral("saveRecordButton"));
         const auto *newRecord = findChild<QPushButton *>(QStringLiteral("newRecordButton"));
-        if (!search || !list || !save || !newRecord) return fail(QStringLiteral("A named primary control is missing."));
-        if (search->accessibleName().isEmpty() || list->accessibleName().isEmpty())
-            return fail(QStringLiteral("Search and timeline need accessible names."));
-        if (search->minimumHeight() < 44 || save->minimumHeight() < 44 || newRecord->minimumHeight() < 44)
-            return fail(QStringLiteral("Primary controls must retain 44px minimum targets."));
-        if (search->focusPolicy() != Qt::StrongFocus || save->focusPolicy() != Qt::StrongFocus)
-            return fail(QStringLiteral("Primary controls must remain keyboard-focusable."));
+        const auto *title = findChild<QLineEdit *>(QStringLiteral("recordTitle"));
+        const auto *type = findChild<QComboBox *>(QStringLiteral("recordType"));
+        const auto *dueEnabled = findChild<QCheckBox *>(QStringLiteral("dueDateEnabled"));
+        const auto *dueDate = findChild<QDateTimeEdit *>(QStringLiteral("recordDueDate"));
+        if (!search || !list || !save || !newRecord || !title || !type || !dueEnabled || !dueDate)
+            return fail(QStringLiteral("A named primary control is missing."));
+        if (search->accessibleName().isEmpty() || list->accessibleName().isEmpty()
+            || title->accessibleName().isEmpty() || type->accessibleName().isEmpty()
+            || dueEnabled->accessibleName().isEmpty() || dueDate->accessibleName().isEmpty())
+            return fail(QStringLiteral("Primary input and timeline controls need accessible names."));
+        for (const QWidget *control : {static_cast<const QWidget *>(search),
+                                       static_cast<const QWidget *>(save),
+                                       static_cast<const QWidget *>(newRecord),
+                                       static_cast<const QWidget *>(title),
+                                       static_cast<const QWidget *>(type),
+                                       static_cast<const QWidget *>(dueEnabled),
+                                       static_cast<const QWidget *>(dueDate)}) {
+            if (control->minimumHeight() < 44)
+                return fail(QStringLiteral("Interactive controls must retain 44px minimum targets."));
+            if (control->focusPolicy() != Qt::StrongFocus)
+                return fail(QStringLiteral("Interactive controls must remain keyboard-focusable."));
+        }
         if (!findChild<QShortcut *>(QStringLiteral("newRecordShortcut")) ||
             !findChild<QShortcut *>(QStringLiteral("saveRecordShortcut")) ||
             !findChild<QShortcut *>(QStringLiteral("findRecordShortcut")))
@@ -282,6 +297,7 @@ private:
         tags_->setObjectName(QStringLiteral("recordTags"));
         tags_->setAccessibleName(QStringLiteral("Record tags, separated by commas"));
         due_enabled_ = new QCheckBox(QStringLiteral("Due date"), page);
+        due_enabled_->setObjectName(QStringLiteral("dueDateEnabled"));
         due_enabled_->setAccessibleName(QStringLiteral("Enable due date"));
         due_date_ = new QDateTimeEdit(QDateTime::currentDateTime(), page);
         due_date_->setObjectName(QStringLiteral("recordDueDate"));
@@ -349,6 +365,27 @@ private:
             button->setFocusPolicy(Qt::StrongFocus);
             if (button->accessibleName().isEmpty()) button->setAccessibleName(button->text());
         }
+        for (auto *edit : findChildren<QLineEdit *>()) {
+            edit->setMinimumHeight(std::max(edit->minimumHeight(), 44));
+            edit->setFocusPolicy(Qt::StrongFocus);
+            if (edit->accessibleName().isEmpty()) edit->setAccessibleName(edit->placeholderText());
+        }
+        for (auto *combo : findChildren<QComboBox *>()) {
+            combo->setMinimumHeight(std::max(combo->minimumHeight(), 44));
+            combo->setFocusPolicy(Qt::StrongFocus);
+            if (combo->accessibleName().isEmpty()) combo->setAccessibleName(combo->currentText());
+        }
+        for (auto *date : findChildren<QDateTimeEdit *>()) {
+            date->setMinimumHeight(std::max(date->minimumHeight(), 44));
+            date->setFocusPolicy(Qt::StrongFocus);
+        }
+        for (auto *check : findChildren<QCheckBox *>()) {
+            check->setMinimumHeight(std::max(check->minimumHeight(), 44));
+            check->setFocusPolicy(Qt::StrongFocus);
+        }
+        body_->setFocusPolicy(Qt::StrongFocus);
+        list_->setFocusPolicy(Qt::StrongFocus);
+        list_->setMinimumHeight(std::max(list_->minimumHeight(), 160));
         const auto addShortcut = [this](const QKeySequence &sequence, const QString &name,
                                         const std::function<void()> &action) {
             auto *shortcut = new QShortcut(sequence, this);
