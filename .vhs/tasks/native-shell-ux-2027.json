@@ -4,9 +4,9 @@
   "repository": "Ivan-VHS/MEMENTO",
   "task_kind": "code",
   "primary_workstream": "domain-integration-engineering",
-  "primary_language": "c++",
+  "primary_language": "cpp17",
   "selected_languages": [
-    "c++"
+    "cpp17"
   ],
-  "rationale": "The existing Qt6 host workspace gets accessible controls, shortcuts and an offscreen UI smoke test; the C11 RIFT persistence contract is preserved."
+  "rationale": "The existing Qt6/C++17 desktop host owns the changed UI controls and smoke test; the C11 RIFT persistence contract remains unchanged."
 }
