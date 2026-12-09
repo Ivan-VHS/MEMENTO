@@ -30,4 +30,10 @@ endif()
 if(BUILD_TESTING)
     add_test(NAME memento-desktop-rift-persistence-smoke
              COMMAND memento-desktop --self-test)
+    add_test(NAME memento-desktop-ui-smoke
+             COMMAND memento-desktop --ui-smoke-test)
+    set_tests_properties(memento-desktop-ui-smoke PROPERTIES
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
+        TIMEOUT 15
+    )
 endif()
