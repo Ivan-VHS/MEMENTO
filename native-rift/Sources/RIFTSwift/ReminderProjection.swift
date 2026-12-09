@@ -55,7 +55,7 @@ public enum ReminderProjectionError: Error, Equatable {
 
 public enum ReminderProjection {
     /// Convert the versioned C ABI enum explicitly; unknown values must not become an upcoming reminder.
-    static func phase(fromNativeValue value: UInt8) throws -> ReminderPhase {
+    static func decodePhase(_ value: UInt8) throws -> ReminderPhase {
         switch value {
         case 0: return .upcoming
         case 1: return .overdue
@@ -63,7 +63,7 @@ public enum ReminderProjection {
         }
     }
 
-    static func urgency(fromNativeValue value: UInt8) throws -> ReminderUrgency {
+    static func decodeUrgency(_ value: UInt8) throws -> ReminderUrgency {
         switch value {
         case 0: return .scheduled
         case 1: return .normal
@@ -108,8 +108,8 @@ public enum ReminderProjection {
             guard status >= 0 else { throw ReminderProjectionError.nativeProjectionRejected }
             guard status == 1 else { continue }
 
-            let phase = try phase(fromNativeValue: native.phase)
-            let urgency = try urgency(fromNativeValue: native.urgency)
+            let phase = try decodePhase(native.phase)
+            let urgency = try decodeUrgency(native.urgency)
             let message = phase == .overdue
                 ? "Overdue: \(sticker.title)"
                 : "Due soon: \(sticker.title)"
