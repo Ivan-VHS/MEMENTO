@@ -52,7 +52,7 @@ static rift_sticker make_sticker(const char *id, const char *title)
 int main(void)
 {
     const char *path = "memento-capsule-test.bin";
-    char temporary[RIFT_STORE_PATH_CAP];
+    char temporary[128];
 #ifdef _WIN32
     const unsigned long process_id = (unsigned long)GetCurrentProcessId();
 #else
