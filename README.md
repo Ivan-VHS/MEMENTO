@@ -158,3 +158,7 @@ Preserve explicit time injection, bounded state and fail-closed behavior. See [L
 ## Shared visual system
 
 This repository follows the [IVHS Triad 22 color system](design-system/IVHS_COLOR_SYSTEM_V1.md). Validate the canonical 22-color token contract with `python design-system/validate_palette.py`.
+
+## Governance: approvals, amounts and language choice
+
+See [the approval, amounts and language policy](docs/APPROVAL_BUDGET_LANGUAGE_POLICY_V1.md) and [its machine-readable profile](governance/approval-policy.v1.json). C, C++ and C# are accepted according to module ownership and target constraints; no blanket migration is required. Non-zero spending is blocked until currency, budget and approval bands are configured. RIFT record/state contracts and native C11 libraries remain authoritative; new C++/C# adapters must preserve the versioned RIFT and persistence boundaries. Policy files do not replace active GitHub Rulesets or CI enforcement.
