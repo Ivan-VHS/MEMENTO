@@ -110,7 +110,8 @@ rift_result rift_workspace_replace(rift_workspace *workspace,
 {
     size_t index;
     rift_result validation;
-    if (workspace == NULL || sticker == NULL) return RIFT_INVALID_ARGUMENT;
+    if (workspace == NULL || sticker == NULL ||
+        workspace->count > RIFT_MAX_STICKERS) return RIFT_INVALID_ARGUMENT;
     validation = rift_sticker_validate(sticker);
     if (validation != RIFT_OK) return validation;
     for (index = 0u; index < workspace->count; ++index) {
