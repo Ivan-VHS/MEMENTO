@@ -62,12 +62,12 @@ QString nativeThemeStyle(int index)
         " background:%3; color:%2; border:1px solid %4; border-radius:8px; padding:8px;"
         " selection-background-color:%9; selection-color:%2; }"
         "QPushButton { background:%3; color:%2; border:1px solid %4; border-radius:8px; padding:8px 12px; }"
-        "QPushButton:hover { border-color:%5; }"
+        "QPushButton:hover { border-color:%7; }"
         "QPushButton#primaryAction { background:%5; color:%6; border-color:%5; font-weight:700; }"
         "QPushButton#primaryAction:hover { background:%7; }"
         "QLabel#mutedText { color:%8; }"
         "QStatusBar { background:%1; color:%8; border-top:1px solid %4; }"
-        "QComboBox:focus, QLineEdit:focus, QTextEdit:focus { border:2px solid %5; }"
+        "QComboBox:focus, QLineEdit:focus, QTextEdit:focus { border:2px solid %7; }"
     ).arg(QString::fromLatin1(p.page), QString::fromLatin1(p.text),
           QString::fromLatin1(p.surface), QString::fromLatin1(p.border),
           QString::fromLatin1(p.cta), QString::fromLatin1(p.onCta),
