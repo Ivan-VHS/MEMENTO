@@ -146,6 +146,10 @@ validated workspace state
      stale-safe recovery
 ~~~
 
+## Folder Command Deck
+
+See [apps/desktop/COMMAND_DECK.md](../apps/desktop/COMMAND_DECK.md) for the app-specific Capability Index, Context Workbench and Live State / Schema / Execution Log contract. The deck preserves the current implementation and adapter boundaries.
+
 ## Documentation and license
 
 - [RIFT v2 architecture](docs/RIFT_V2.md)
