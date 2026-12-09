@@ -505,6 +505,19 @@ private:
 int main(int argc, char **argv)
 {
     QApplication application(argc, argv);
+    application.setStyleSheet(QStringLiteral(
+        "QMainWindow, QWidget { background:#050505; color:#FFFFFF; }"
+        "QMenuBar, QMenu, QStatusBar { background:#141414; color:#F5EED6; border-color:#4A4A4A; }"
+        "QGroupBox, QListWidget, QTextEdit, QLineEdit, QDateTimeEdit, QComboBox {"
+        " background:#141414; color:#FFFFFF; border:1px solid #4A4A4A; border-radius:6px; padding:6px; }"
+        "QPushButton { background:#1F1F1F; color:#FFFFFF; border:1px solid #4A4A4A; border-radius:6px; padding:8px 12px; }"
+        "QPushButton:hover { border-color:#FFE600; color:#FFE600; }"
+        "QPushButton:pressed { background:#2E2E2E; }"
+        "QLineEdit:focus, QTextEdit:focus, QDateTimeEdit:focus, QComboBox:focus { border:2px solid #F7FF00; }"
+        "QListWidget::item:selected { background:#2E2E2E; color:#FFE600; }"
+        "QScrollBar:vertical { background:#141414; width:11px; margin:2px; }"
+        "QScrollBar::handle:vertical { background:#4A4A4A; min-height:24px; border-radius:5px; }"
+    ));
     QCoreApplication::setOrganizationName(QStringLiteral("Ivan-VHS"));
     QCoreApplication::setApplicationName(QStringLiteral("MEMENTO"));
     if (application.arguments().contains(QStringLiteral("--self-test"))) {
