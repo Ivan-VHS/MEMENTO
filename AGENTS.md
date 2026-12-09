@@ -1,5 +1,11 @@
 # MEMENTO repository engineering agreement
 
+## Ivan-VHS portfolio identity (mandatory)
+
+- Preserve the canonical parent brand lockup at `assets/ivan-vhs-brand.svg` in README.
+- Use the exact visible portfolio spelling `Ivan-VHS`.
+- Keep the MEMENTO and RIFT product names distinct from the parent portfolio identity.
+
 MEMENTO is a local-first attention workspace. RIFT is its first functional slice and owns the typed sticker contract, lifecycle, deterministic notification projections, Capsule persistence, Undo behavior, local outbox model and MORA layout policy.
 
 ## Domain rules
