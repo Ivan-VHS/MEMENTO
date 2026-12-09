@@ -552,12 +552,17 @@ private:
 
 int main(int argc, char **argv)
 {
+    // Persistence smoke tests need Qt Core only. Run before QApplication so
+    // headless CI does not initialize or tear down a platform GUI plugin.
+    for (int index = 1; index < argc; ++index) {
+        if (std::strcmp(argv[index], "--self-test") == 0) {
+            return self_test();
+        }
+    }
+
     QApplication application(argc, argv);
     QCoreApplication::setOrganizationName(QStringLiteral("Ivan-VHS"));
     QCoreApplication::setApplicationName(QStringLiteral("MEMENTO"));
-    if (application.arguments().contains(QStringLiteral("--self-test"))) {
-        return self_test();
-    }
     MainWindow window;
     window.show();
     return application.exec();
