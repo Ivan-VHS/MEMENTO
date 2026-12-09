@@ -163,3 +163,7 @@ sticker schemas → validated workspace state
 ## Contributing and license
 
 Preserve the RIFT architecture when changing persistence, notification semantics, recovery or data schemas. Keep explicit time injection, bounded state and fail-closed behavior. See [LICENSE](LICENSE) for redistribution terms.
+
+## Sovereign repository operations
+
+See [Sovereign repository operations](.ivhs/README.md) for origin auditing, verified offline Git bundles, guarded internal mirroring, and Forgejo migration procedures.
