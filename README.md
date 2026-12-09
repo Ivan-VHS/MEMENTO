@@ -13,6 +13,19 @@ MEMENTO models tasks, memos and alerts as typed, versioned records. Its implemen
 [![RIFT verification](https://github.com/Ivan-VHS/MEMENTO/actions/workflows/rift.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/MEMENTO/actions/workflows/rift.yml)
 [![Native function access](https://github.com/Ivan-VHS/MEMENTO/actions/workflows/function-access-c.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/MEMENTO/actions/workflows/function-access-c.yml)
 
+## Desktop application
+
+[**Download MEMENTO RIFT Workbench — Windows x64**](https://github.com/Ivan-VHS/MEMENTO/releases)
+
+The Qt 6 desktop app creates and edits task, memo and alert records through the native C11 RIFT API, saves a local Capsule/RIFT workspace, supports lifecycle transitions and projects upcoming due records. Version tags (v*) attach MEMENTO-Desktop-windows-x64.zip to the GitHub Release. This remains a host application, not a kernel session or cloud-sync client.
+
+Build locally with CMake 3.21+, Qt 6 Widgets and a C11/C++17 toolchain: `cmake -S apps/desktop -B build/desktop`, then `cmake --build build/desktop --config Release`.
+
+
+## Unified sticker query API
+
+`query_stickers(stickers, criteria)` combines tag, status, type, minimum/maximum priority and case-insensitive title/body text predicates in one pass. Criteria are validated and unknown keys are rejected; the older named filter functions remain compatibility wrappers.
+
 ## RIFT record model
 
 A RIFT sticker is a typed data contract, not an unstructured note. The current sticker schema is memento.rift.sticker.v1; workspace state uses memento.rift.state.v2.
@@ -66,7 +79,6 @@ The current contract includes:
 
 - Exact tag, type, status and priority-range filters.
 - Case-insensitive title/body search without mutating source records.
-- One canonical query_stickers(stickers, criteria) call combines tag, status, type, priority-range and text predicates in one pass. The earlier filter names remain compatibility wrappers over the shared query engine.
 - Atomic Capsule snapshots with revision metadata.
 - Stale-safe undo/redo using complete snapshots.
 - Bounded, idempotent outbox records with fail-closed capacity behavior.
