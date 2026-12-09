@@ -1,5 +1,9 @@
 # MEMENTO
 
+![Ivan-VHS portfolio lockup for MEMENTO](assets/ivan-vhs-brand.svg)
+
+[**Ivan-VHS brand standard**](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVAN_VHS_BRAND_STANDARD_V1.md)
+
 **Local-first task and context contracts built around RIFT.**
 
 MEMENTO models tasks, memos and alerts as typed, versioned records. Its implementation focuses on bounded state, deterministic projections, explicit persistence and safe recovery. The repository currently provides data contracts, reference-runtime examples and native C11 libraries; it does not provide a production desktop application.
