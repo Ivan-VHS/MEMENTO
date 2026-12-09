@@ -29,10 +29,12 @@
 #include <QStringList>
 #include <QUuid>
 
+#include <algorithm>
 #include <array>
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
+#include <functional>
 #include <memory>
 #include <utility>
 
@@ -593,7 +595,7 @@ int ui_smoke_test()
     QApplication::processEvents();
     QString error;
     if (!window.ui_smoke_check(&error)) {
-        std::fprintf(stderr, "MEMENTO_UI_SMOKE: %s\\n", error.toUtf8().constData());
+        std::fprintf(stderr, "MEMENTO_UI_SMOKE: %s\n", error.toUtf8().constData());
         return 2;
     }
     if (!window.isVisible()) return 3;
