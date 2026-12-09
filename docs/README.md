@@ -18,7 +18,6 @@ MEMENTO documents typed task, memo and alert records, RIFT lifecycle/state contr
 - [Native polyglot toolchain](NATIVE_POLYGLOT_TOOLCHAIN_V1.md) — native toolchain boundaries and qualification gates.
 - [MORA integration](../integrations/mora/README.md) — specified host-panel adapter; not a running desktop shell.
 - [Native function access](../native/function_access/README.md) — C API and build/test scope.
-- [Native subsystem overview](../native/README.md) — native source and library layout.
 - [Native language examples](../examples/native-languages/README.md) — illustrative examples and their implementation limits.
 
 ## Platform and maintenance
