@@ -9,6 +9,7 @@
 #include <QDateTimeEdit>
 #include <QDir>
 #include <QFileInfo>
+#include <QFont>
 #include <QFormLayout>
 #include <QHBoxLayout>
 #include <QLabel>
@@ -69,7 +70,7 @@ bool copy_text(char *target, std::size_t capacity, const QString &value,
     if (static_cast<std::size_t>(bytes.size()) >= capacity) {
         if (error != nullptr) {
             *error = QStringLiteral("%1 is longer than its %2-byte UTF-8 field.")
-                         .arg(field).arg(capacity - 1u);
+                         .arg(field).arg(static_cast<qulonglong>(capacity - 1u));
         }
         return false;
     }
@@ -299,7 +300,7 @@ private:
             return false;
         }
         status_->setText(QStringLiteral("Saved locally · workspace revision %1")
-                             .arg(workspace_->revision));
+                             .arg(static_cast<qulonglong>(workspace_->revision)));
         return true;
     }
 
