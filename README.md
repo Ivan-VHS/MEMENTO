@@ -154,3 +154,7 @@ validated workspace state
 - [RIFT source entry point](rift/main.rpr)
 
 Preserve explicit time injection, bounded state and fail-closed behavior. See [LICENSE](LICENSE) for redistribution terms.
+
+## Shared visual system
+
+This repository follows the [IVHS Triad 22 color system](design-system/IVHS_COLOR_SYSTEM_V1.md). Validate the canonical 22-color token contract with `python design-system/validate_palette.py`.
