@@ -298,9 +298,9 @@ private:
         statusBar()->showMessage(QStringLiteral("RIFT v1 · native C11 storage"));
 
         connect(search_, &QLineEdit::textChanged, this, [this] { refresh_list(); });
-        connect(filter_type_, &QComboBox::currentIndexChanged, this, [this] { refresh_list(); });
-        connect(filter_status_, &QComboBox::currentIndexChanged, this, [this] { refresh_list(); });
-        connect(filter_priority_, &QComboBox::currentIndexChanged, this, [this] { refresh_list(); });
+        connect(filter_type_, &QComboBox::currentTextChanged, this, [this](const QString &) { refresh_list(); });
+        connect(filter_status_, &QComboBox::currentTextChanged, this, [this](const QString &) { refresh_list(); });
+        connect(filter_priority_, &QComboBox::currentTextChanged, this, [this](const QString &) { refresh_list(); });
         connect(list_, &QListWidget::currentRowChanged,
                 this, [this](int) { load_selected(); });
         connect(new_record, &QPushButton::clicked, this, [this] { clear_form(); });
