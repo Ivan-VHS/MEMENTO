@@ -89,6 +89,8 @@ void rift_workspace_init(rift_workspace *workspace);
 rift_result rift_sticker_validate(const rift_sticker *sticker);
 rift_result rift_workspace_add(rift_workspace *workspace,
                                const rift_sticker *sticker);
+/* Replace preserves created_ms and rejects an updated_ms earlier than the
+ * stored record. Rejected replacements leave the workspace unchanged. */
 rift_result rift_workspace_replace(rift_workspace *workspace,
                                    const rift_sticker *sticker);
 rift_result rift_workspace_transition(rift_workspace *workspace,
