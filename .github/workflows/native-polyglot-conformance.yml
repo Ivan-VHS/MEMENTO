@@ -23,8 +23,11 @@ jobs:
     env:
       IVHS_C_STANDARD: "11"
     steps:
-      - name: Check out source
-        uses: actions/checkout@v4
+      - name: Fetch exact source archive (SHA-256 Git object compatible)
+        run: |
+          curl --fail --location --silent --show-error \
+            "https://codeload.github.com/${{ github.repository }}/tar.gz/${{ github.sha }}" \
+            | tar -xz --strip-components=1
 
       - name: Install native toolchain
         run: |
@@ -60,8 +63,11 @@ jobs:
     name: Swift 6, SwiftPM and C ABI interoperability
     runs-on: macos-latest
     steps:
-      - name: Check out source
-        uses: actions/checkout@v4
+      - name: Fetch exact source archive (SHA-256 Git object compatible)
+        run: |
+          curl --fail --location --silent --show-error \
+            "https://codeload.github.com/${{ github.repository }}/tar.gz/${{ github.sha }}" \
+            | tar -xz --strip-components=1
 
       - name: Report Swift toolchain
         run: swift --version
