@@ -6,7 +6,7 @@ import "domain.rpr" as domain
 export craft query_stickers(stickers, criteria) {
     assert(kind(stickers) == "list", "query input must be a sticker list")
     assert(kind(criteria) == "map", "query criteria must be a map")
-    assert(size(criteria) <= 5, "query criteria contains too many fields")
+    assert(size(criteria) <= 6, "query criteria contains too many fields")
 
     vary recognized_fields := 0
     when has_key(criteria, "tag") {
