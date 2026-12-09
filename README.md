@@ -8,6 +8,8 @@
 
 This repository follows the canonical Ivan-VHS portfolio identity. Preserve the exact `Ivan-VHS` wordmark and the black, white and yellow visual system in project documentation and first-party assets.
 
+The optional Imperial Noir & Glass material layer is documented in [the Editorial Shell UX Standard](docs/EDITORIAL_SHELL_UX_STANDARD_V1.md). It is a future-host presentation contract only; MEMENTO does not currently ship a production desktop shell. Typed RIFT records, local-first persistence, notification projections and undo state remain the source of truth.
+
 
 
 MEMENTO is a local-first attention and context model built around RIFT — typed, versioned records for tasks, memos and alerts. Its current implementation defines bounded history, exact queries, deterministic notification projections, Capsule snapshots, stale-safe recovery and an idempotent local outbox; the repository does not yet provide a production desktop interface.
