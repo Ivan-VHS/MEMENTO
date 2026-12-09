@@ -1,0 +1,10 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "rift-update-time-monotonicity-v1",
+  "repository": "Ivan-VHS/MEMENTO",
+  "task_kind": "code",
+  "primary_workstream": "domain-integration-engineering",
+  "primary_language": "reaper",
+  "selected_languages": ["c", "reaper"],
+  "rationale": "Reaper owns the RIFT domain contract and native C11 is the existing bounded compatibility implementation being hardened; the public native ABI remains unchanged."
+}
