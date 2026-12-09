@@ -145,3 +145,7 @@ validated workspace state
 - [RIFT source entry point](rift/main.rpr)
 
 Preserve explicit time injection, bounded state and fail-closed behavior. See [LICENSE](LICENSE) for redistribution terms.
+
+## Sovereign repository operations
+
+See [Sovereign repository operations](.ivhs/README.md) for origin auditing, verified offline Git bundles, guarded internal mirroring, and Forgejo migration procedures.
