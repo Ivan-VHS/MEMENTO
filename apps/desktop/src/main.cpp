@@ -17,6 +17,8 @@
 #include <QListWidget>
 #include <QMainWindow>
 #include <QMessageBox>
+#include <QKeySequence>
+#include <QShortcut>
 #include <QPushButton>
 #include <QStandardPaths>
 #include <QStatusBar>
@@ -32,6 +34,7 @@
 #include <cstdio>
 #include <cstring>
 #include <memory>
+#include <utility>
 
 namespace {
 
@@ -157,9 +160,9 @@ int self_test()
 
 class MainWindow final : public QMainWindow {
 public:
-    MainWindow()
+    explicit MainWindow(QString workspacePath = QString())
         : workspace_(std::make_unique<rift_workspace>()),
-          path_(store_path())
+          path_(workspacePath.isEmpty() ? store_path() : std::move(workspacePath))
     {
         setWindowTitle(QStringLiteral("MEMENTO · RIFT Workbench"));
         resize(1160, 780);
@@ -168,6 +171,30 @@ public:
         load_store();
         build_ui();
         refresh_list();
+    }
+
+    bool ui_smoke_check(QString *error) const
+    {
+        const auto fail = [error](const QString &message) {
+            if (error) *error = message;
+            return false;
+        };
+        const auto *search = findChild<QLineEdit *>(QStringLiteral("recordSearch"));
+        const auto *list = findChild<QListWidget *>(QStringLiteral("recordList"));
+        const auto *save = findChild<QPushButton *>(QStringLiteral("saveRecordButton"));
+        const auto *newRecord = findChild<QPushButton *>(QStringLiteral("newRecordButton"));
+        if (!search || !list || !save || !newRecord) return fail(QStringLiteral("A named primary control is missing."));
+        if (search->accessibleName().isEmpty() || list->accessibleName().isEmpty())
+            return fail(QStringLiteral("Search and timeline need accessible names."));
+        if (search->minimumHeight() < 44 || save->minimumHeight() < 44 || newRecord->minimumHeight() < 44)
+            return fail(QStringLiteral("Primary controls must retain 44px minimum targets."));
+        if (search->focusPolicy() != Qt::StrongFocus || save->focusPolicy() != Qt::StrongFocus)
+            return fail(QStringLiteral("Primary controls must remain keyboard-focusable."));
+        if (!findChild<QShortcut *>(QStringLiteral("newRecordShortcut")) ||
+            !findChild<QShortcut *>(QStringLiteral("saveRecordShortcut")) ||
+            !findChild<QShortcut *>(QStringLiteral("findRecordShortcut")))
+            return fail(QStringLiteral("The New, Save and Find shortcuts are incomplete."));
+        return true;
     }
 
 private:
@@ -202,6 +229,8 @@ private:
         header->addWidget(new QLabel(QStringLiteral("LOCAL-FIRST · RIFT WORKSPACE"), page));
         header->addStretch(1);
         auto *upcoming = new QPushButton(QStringLiteral("Upcoming"), page);
+        upcoming->setObjectName(QStringLiteral("upcomingButton"));
+        upcoming->setAccessibleName(QStringLiteral("Show upcoming due records"));
         header->addWidget(upcoming);
         outer->addLayout(header);
 
@@ -213,9 +242,17 @@ private:
         auto *left = new QVBoxLayout();
         left->addWidget(new QLabel(QStringLiteral("RECORDS"), page));
         search_ = new QLineEdit(page);
+        search_->setObjectName(QStringLiteral("recordSearch"));
         search_->setPlaceholderText(QStringLiteral("Search title, body or tag…"));
+        search_->setAccessibleName(QStringLiteral("Search records"));
+        search_->setAccessibleDescription(QStringLiteral("Filter records by title, body or tag. Ctrl+F focuses this field."));
+        search_->setMinimumHeight(44);
+        search_->setFocusPolicy(Qt::StrongFocus);
         left->addWidget(search_);
         list_ = new QListWidget(page);
+        list_->setObjectName(QStringLiteral("recordList"));
+        list_->setAccessibleName(QStringLiteral("Record timeline"));
+        list_->setAccessibleDescription(QStringLiteral("Select a record to inspect and edit its RIFT fields."));
         list_->setMinimumWidth(330);
         left->addWidget(list_, 1);
         columns->addLayout(left, 1);
@@ -223,17 +260,31 @@ private:
         auto *right = new QVBoxLayout();
         auto *form = new QFormLayout();
         title_ = new QLineEdit(page);
+        title_->setObjectName(QStringLiteral("recordTitle"));
+        title_->setAccessibleName(QStringLiteral("Record title"));
         body_ = new QTextEdit(page);
+        body_->setObjectName(QStringLiteral("recordBody"));
+        body_->setAccessibleName(QStringLiteral("Record body"));
         body_->setMinimumHeight(170);
         type_ = new QComboBox(page);
+        type_->setObjectName(QStringLiteral("recordType"));
+        type_->setAccessibleName(QStringLiteral("Record type"));
         type_->addItem(QStringLiteral("Task"), RIFT_TYPE_TASK);
         type_->addItem(QStringLiteral("Memo"), RIFT_TYPE_MEMO);
         type_->addItem(QStringLiteral("Alert"), RIFT_TYPE_ALERT);
         priority_ = new QComboBox(page);
+        priority_->setObjectName(QStringLiteral("recordPriority"));
+        priority_->setAccessibleName(QStringLiteral("Record priority from zero to ten"));
         for (int i = 0; i <= 10; ++i) priority_->addItem(QString::number(i), i);
         tags_ = new QLineEdit(page);
+        tags_->setObjectName(QStringLiteral("recordTags"));
+        tags_->setAccessibleName(QStringLiteral("Record tags, separated by commas"));
         due_enabled_ = new QCheckBox(QStringLiteral("Due date"), page);
+        due_enabled_->setAccessibleName(QStringLiteral("Enable due date"));
         due_date_ = new QDateTimeEdit(QDateTime::currentDateTime(), page);
+        due_date_->setObjectName(QStringLiteral("recordDueDate"));
+        due_date_->setAccessibleName(QStringLiteral("Record due date and time"));
+        due_date_->setMinimumHeight(44);
         due_date_->setCalendarPopup(true);
         due_date_->setDisplayFormat(QStringLiteral("yyyy-MM-dd HH:mm"));
         form->addRow(QStringLiteral("Title"), title_);
@@ -242,14 +293,22 @@ private:
         form->addRow(QStringLiteral("Priority"), priority_);
         form->addRow(QStringLiteral("Tags"), tags_);
         form->addRow(due_enabled_, due_date_);
+        form->setFieldGrowthPolicy(QFormLayout::AllNonFixedFieldsGrow);
         right->addLayout(form);
 
         auto *buttons = new QHBoxLayout();
         auto *new_record = new QPushButton(QStringLiteral("New"), page);
+        new_record->setObjectName(QStringLiteral("newRecordButton"));
+        new_record->setAccessibleName(QStringLiteral("Create a new record"));
         auto *save = new QPushButton(QStringLiteral("Save record"), page);
+        save->setObjectName(QStringLiteral("saveRecordButton"));
+        save->setAccessibleName(QStringLiteral("Save the current record"));
         auto *archive = new QPushButton(QStringLiteral("Archive"), page);
+        archive->setAccessibleName(QStringLiteral("Archive the selected record"));
         auto *restore = new QPushButton(QStringLiteral("Reactivate"), page);
+        restore->setAccessibleName(QStringLiteral("Reactivate the selected record"));
         auto *crystallize = new QPushButton(QStringLiteral("Crystallize"), page);
+        crystallize->setAccessibleName(QStringLiteral("Crystallize the selected record — terminal lifecycle transition"));
         buttons->addWidget(new_record);
         buttons->addWidget(save);
         buttons->addWidget(archive);
@@ -260,6 +319,8 @@ private:
         outer->addLayout(columns, 1);
 
         status_ = new QLabel(QStringLiteral("Ready · data stays on this device"), page);
+        status_->setObjectName(QStringLiteral("workspaceStatus"));
+        status_->setAccessibleName(QStringLiteral("Workspace status"));
         outer->addWidget(status_);
         setCentralWidget(page);
         statusBar()->showMessage(QStringLiteral("RIFT v1 · native C11 storage"));
@@ -280,7 +341,30 @@ private:
             if (answer == QMessageBox::Yes) change_status(RIFT_STATUS_CRYSTALLIZED);
         });
         connect(upcoming, &QPushButton::clicked, this, [this] { show_upcoming(); });
+
+        for (auto *button : findChildren<QPushButton *>()) {
+            button->setMinimumHeight(std::max(button->minimumHeight(), 44));
+            button->setFocusPolicy(Qt::StrongFocus);
+            if (button->accessibleName().isEmpty()) button->setAccessibleName(button->text());
+        }
+        const auto addShortcut = [this](const QKeySequence &sequence, const QString &name,
+                                        const std::function<void()> &action) {
+            auto *shortcut = new QShortcut(sequence, this);
+            shortcut->setObjectName(name);
+            shortcut->setContext(Qt::WindowShortcut);
+            connect(shortcut, &QShortcut::activated, this, action);
+        };
+        addShortcut(QKeySequence::New, QStringLiteral("newRecordShortcut"), [this] { clear_form(); });
+        addShortcut(QKeySequence::Save, QStringLiteral("saveRecordShortcut"), [this] { save_record(); });
+        addShortcut(QKeySequence::Find, QStringLiteral("findRecordShortcut"), [this] { search_->setFocus(); search_->selectAll(); });
+        addShortcut(QKeySequence(Qt::Key_Escape), QStringLiteral("clearRecordSearchShortcut"), [this] {
+            if (!search_->text().isEmpty()) {
+                search_->clear();
+                search_->setFocus();
+            }
+        });
         clear_form();
+        search_->setFocus(Qt::OtherFocusReason);
     }
 
     bool persist()
@@ -500,6 +584,23 @@ private:
     QLabel *status_{nullptr};
 };
 
+int ui_smoke_test()
+{
+    QTemporaryDir temporary;
+    if (!temporary.isValid()) return 1;
+    MainWindow window(temporary.filePath(QStringLiteral("ui-smoke.mrtf")));
+    window.show();
+    QApplication::processEvents();
+    QString error;
+    if (!window.ui_smoke_check(&error)) {
+        std::fprintf(stderr, "MEMENTO_UI_SMOKE: %s\\n", error.toUtf8().constData());
+        return 2;
+    }
+    if (!window.isVisible()) return 3;
+    std::puts("MEMENTO_UI_SMOKE:PASS");
+    return 0;
+}
+
 } // namespace
 
 int main(int argc, char **argv)
@@ -510,10 +611,10 @@ int main(int argc, char **argv)
         "QMenuBar, QMenu, QStatusBar { background:#141414; color:#F5EED6; border-color:#4A4A4A; }"
         "QGroupBox, QListWidget, QTextEdit, QLineEdit, QDateTimeEdit, QComboBox {"
         " background:#141414; color:#FFFFFF; border:1px solid #4A4A4A; border-radius:6px; padding:6px; }"
-        "QPushButton { background:#1F1F1F; color:#FFFFFF; border:1px solid #4A4A4A; border-radius:6px; padding:8px 12px; }"
+        "QPushButton { background:#1F1F1F; color:#FFFFFF; border:1px solid #4A4A4A; border-radius:6px; min-height:44px; padding:8px 12px; }"
         "QPushButton:hover { border-color:#FFE600; color:#FFE600; }"
         "QPushButton:pressed { background:#2E2E2E; }"
-        "QLineEdit:focus, QTextEdit:focus, QDateTimeEdit:focus, QComboBox:focus { border:2px solid #F7FF00; }"
+        "QLineEdit:focus, QTextEdit:focus, QDateTimeEdit:focus, QComboBox:focus, QPushButton:focus, QCheckBox:focus { border:2px solid #F7FF00; }"
         "QListWidget::item:selected { background:#2E2E2E; color:#FFE600; }"
         "QScrollBar:vertical { background:#141414; width:11px; margin:2px; }"
         "QScrollBar::handle:vertical { background:#4A4A4A; min-height:24px; border-radius:5px; }"
@@ -522,6 +623,9 @@ int main(int argc, char **argv)
     QCoreApplication::setApplicationName(QStringLiteral("MEMENTO"));
     if (application.arguments().contains(QStringLiteral("--self-test"))) {
         return self_test();
+    }
+    if (application.arguments().contains(QStringLiteral("--ui-smoke-test"))) {
+        return ui_smoke_test();
     }
     MainWindow window;
     window.show();
