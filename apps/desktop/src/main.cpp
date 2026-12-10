@@ -1,5 +1,6 @@
 #include "memento/rift.h"
 
+#include <algorithm>
 #include <QApplication>
 #include <QByteArray>
 #include <QCheckBox>
@@ -19,6 +20,7 @@
 #include <QMessageBox>
 #include <QPushButton>
 #include <QStandardPaths>
+#include <QSettings>
 #include <QStatusBar>
 #include <QTemporaryDir>
 #include <QTextEdit>
@@ -34,6 +36,44 @@
 #include <memory>
 
 namespace {
+
+struct NativePalette {
+    const char *page, *surface, *text, *muted, *border, *cta, *onCta, *hover, *selection;
+};
+constexpr std::array<NativePalette, 9> kNativePalettes{{
+    {"#0A0B0E","#212225","#FFFFFF","#B6B6B7","#2F3033","#FFB800","#000000","#EBA900","#47360A"},
+    {"#0D1B2A","#222F3E","#FFFFFF","#B6BBBF","#2F3B49","#FF6B35","#000000","#FF7745","#4A2F2D"},
+    {"#11221B","#283730","#FFFFFF","#B8BDBB","#36443D","#F2A900","#000000","#F3B014","#494414"},
+    {"#F8FAFC","#E1E3E7","#000000","#4A4B4C","#D3D6DA","#0066FF","#FFFFFF","#1472FF","#BAD5FD"},
+    {"#FAF6F0","#E4E0DB","#000000","#4B4A48","#D8D4CF","#D94E34","#000000","#DC5C44","#F2CCC1"},
+    {"#EEF4F2","#D8DFDE","#000000","#474949","#CBD3D3","#FF4F5E","#000000","#FF5D6B","#F2CBCD"},
+    {"#06121E","#1C2933","#FFFFFF","#B4B8BC","#2A3640","#00E5A8","#000000","#00D39B","#044740"},
+    {"#1B1026","#31273A","#FFFFFF","#BBB7BE","#3F3547","#F5B700","#000000","#E1A800","#523A1C"},
+    {"#0C0F0D","#232624","#FFFFFF","#B6B7B6","#313432","#A3E635","#000000","#96D431","#324517"}
+}};
+
+QString nativeThemeStyle(int index)
+{
+    const int safe = std::clamp(index, 0, static_cast<int>(kNativePalettes.size()) - 1);
+    const auto &p = kNativePalettes[static_cast<std::size_t>(safe)];
+    return QStringLiteral(
+        "QMainWindow, QWidget { background:%1; color:%2; }"
+        "QLineEdit, QComboBox, QDateTimeEdit, QTextEdit, QListWidget {"
+        " background:%3; color:%2; border:1px solid %4; border-radius:8px; padding:8px;"
+        " selection-background-color:%9; selection-color:%2; }"
+        "QPushButton { background:%3; color:%2; border:1px solid %4; border-radius:8px; padding:8px 12px; }"
+        "QPushButton:hover { border-color:%7; }"
+        "QPushButton#primaryAction { background:%5; color:%6; border-color:%5; font-weight:700; }"
+        "QPushButton#primaryAction:hover { background:%7; }"
+        "QLabel#mutedText { color:%8; }"
+        "QStatusBar { background:%1; color:%8; border-top:1px solid %4; }"
+        "QComboBox:focus, QLineEdit:focus, QTextEdit:focus { border:2px solid %7; }"
+    ).arg(QString::fromLatin1(p.page), QString::fromLatin1(p.text),
+          QString::fromLatin1(p.surface), QString::fromLatin1(p.border),
+          QString::fromLatin1(p.cta), QString::fromLatin1(p.onCta),
+          QString::fromLatin1(p.hover), QString::fromLatin1(p.muted),
+          QString::fromLatin1(p.selection));
+}
 
 constexpr std::uint64_t kWeekMs = 7ULL * 24ULL * 60ULL * 60ULL * 1000ULL;
 
@@ -171,6 +211,16 @@ public:
     }
 
 private:
+    void apply_theme(int index)
+    {
+        const int safe = std::clamp(index, 0, static_cast<int>(kNativePalettes.size()) - 1);
+        setStyleSheet(nativeThemeStyle(safe));
+        if (theme_ != nullptr) {
+            QSettings settings;
+            settings.setValue(QStringLiteral("ui/natural-triad"), theme_->currentData().toString());
+        }
+    }
+
     void load_store()
     {
         if (!QFileInfo::exists(path_)) return;
@@ -201,6 +251,27 @@ private:
         header->addWidget(brand);
         header->addWidget(new QLabel(QStringLiteral("LOCAL-FIRST · RIFT WORKSPACE"), page));
         header->addStretch(1);
+        theme_ = new QComboBox(page);
+        const QStringList themeLabels{
+            QStringLiteral("01 · Вулкан / янтарь"), QStringLiteral("02 · Фьорд / медь"),
+            QStringLiteral("03 · Хвоя / шафран"), QStringLiteral("04 · Ледник / кобальт"),
+            QStringLiteral("05 · Дюна / терракота"), QStringLiteral("06 · Эвкалипт / коралл"),
+            QStringLiteral("07 · Океан / биолюминесценция"), QStringLiteral("08 · Инжир / нектар"),
+            QStringLiteral("09 · Базальт / мох")
+        };
+        const QStringList themeIds{
+            "triad-1-volcanic-amber","triad-2-fjord-copper","triad-3-pine-saffron",
+            "triad-4-alpine-cobalt","triad-5-dune-terracotta","triad-6-eucalyptus-coral",
+            "triad-7-ocean-bioluminescence","triad-8-fig-nectar","triad-9-basalt-moss"
+        };
+        for (int index = 0; index < themeLabels.size(); ++index)
+            theme_->addItem(themeLabels[index], themeIds[index]);
+        QSettings settings;
+        const QString savedTheme = settings.value(QStringLiteral("ui/natural-triad"),
+            QStringLiteral("triad-5-dune-terracotta")).toString();
+        const int savedIndex = theme_->findData(savedTheme);
+        theme_->setCurrentIndex(savedIndex >= 0 ? savedIndex : 4);
+        header->addWidget(theme_);
         auto *upcoming = new QPushButton(QStringLiteral("Upcoming"), page);
         header->addWidget(upcoming);
         outer->addLayout(header);
@@ -247,6 +318,7 @@ private:
         auto *buttons = new QHBoxLayout();
         auto *new_record = new QPushButton(QStringLiteral("New"), page);
         auto *save = new QPushButton(QStringLiteral("Save record"), page);
+        save->setObjectName(QStringLiteral("primaryAction"));
         auto *archive = new QPushButton(QStringLiteral("Archive"), page);
         auto *restore = new QPushButton(QStringLiteral("Reactivate"), page);
         auto *crystallize = new QPushButton(QStringLiteral("Crystallize"), page);
@@ -262,6 +334,9 @@ private:
         status_ = new QLabel(QStringLiteral("Ready · data stays on this device"), page);
         outer->addWidget(status_);
         setCentralWidget(page);
+        apply_theme(theme_->currentIndex());
+        connect(theme_, qOverload<int>(&QComboBox::currentIndexChanged),
+                this, [this](int index) { apply_theme(index); });
         statusBar()->showMessage(QStringLiteral("RIFT v1 · native C11 storage"));
 
         connect(search_, &QLineEdit::textChanged, this, [this] { refresh_list(); });
@@ -498,6 +573,7 @@ private:
     QCheckBox *due_enabled_{nullptr};
     QDateTimeEdit *due_date_{nullptr};
     QLabel *status_{nullptr};
+    QComboBox *theme_{nullptr};
 };
 
 } // namespace
