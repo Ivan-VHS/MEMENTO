@@ -75,7 +75,8 @@ const rift_sticker *rift_workspace_find(const rift_workspace *workspace,
                                         const char *sticker_id)
 {
     size_t index;
-    if (workspace == NULL || sticker_id == NULL || sticker_id[0] == '\0') {
+    if (workspace == NULL || sticker_id == NULL || sticker_id[0] == '\0' ||
+        workspace->count > RIFT_MAX_STICKERS) {
         return NULL;
     }
     for (index = 0u; index < workspace->count; ++index) {
@@ -90,7 +91,8 @@ rift_result rift_workspace_add(rift_workspace *workspace,
                                const rift_sticker *sticker)
 {
     rift_result validation;
-    if (workspace == NULL || sticker == NULL) return RIFT_INVALID_ARGUMENT;
+    if (workspace == NULL || sticker == NULL ||
+        workspace->count > RIFT_MAX_STICKERS) return RIFT_INVALID_ARGUMENT;
     validation = rift_sticker_validate(sticker);
     if (validation != RIFT_OK) return validation;
     if (rift_workspace_find(workspace, sticker->id) != NULL) {
@@ -108,7 +110,8 @@ rift_result rift_workspace_replace(rift_workspace *workspace,
 {
     size_t index;
     rift_result validation;
-    if (workspace == NULL || sticker == NULL) return RIFT_INVALID_ARGUMENT;
+    if (workspace == NULL || sticker == NULL ||
+        workspace->count > RIFT_MAX_STICKERS) return RIFT_INVALID_ARGUMENT;
     validation = rift_sticker_validate(sticker);
     if (validation != RIFT_OK) return validation;
     for (index = 0u; index < workspace->count; ++index) {
@@ -143,6 +146,7 @@ rift_result rift_workspace_transition(rift_workspace *workspace,
 {
     size_t index;
     if (workspace == NULL || sticker_id == NULL ||
+        workspace->count > RIFT_MAX_STICKERS ||
         target < RIFT_STATUS_ACTIVE || target > RIFT_STATUS_CRYSTALLIZED) {
         return RIFT_INVALID_ARGUMENT;
     }
@@ -195,7 +199,8 @@ size_t rift_workspace_query(const rift_workspace *workspace,
 {
     size_t index;
     size_t found = 0u;
-    if (workspace == NULL || query == NULL) return 0u;
+    if (workspace == NULL || query == NULL ||
+        workspace->count > RIFT_MAX_STICKERS) return 0u;
     for (index = 0u; index < workspace->count; ++index) {
         const rift_sticker *sticker = &workspace->stickers[index];
         if (query->priority_min >= 0 && sticker->priority < query->priority_min) continue;
@@ -222,7 +227,7 @@ size_t rift_workspace_notifications(const rift_workspace *workspace,
     uint64_t end_ms = UINT64_MAX - now_ms < horizon_ms
         ? UINT64_MAX : now_ms + horizon_ms;
 
-    if (workspace == NULL) return 0u;
+    if (workspace == NULL || workspace->count > RIFT_MAX_STICKERS) return 0u;
     for (index = 0u; index < workspace->count; ++index) {
         const rift_sticker *sticker = &workspace->stickers[index];
         const int overdue = sticker->due_epoch_ms != 0u &&
