@@ -18,6 +18,17 @@
 
 #define WAL_HEADER_SIZE 28u
 #define WAL_VERSION 1u
+
+static FILE *wal_open_file(const char *path, const char *mode)
+{
+#ifdef _WIN32
+    FILE *stream = NULL;
+    if (fopen_s(&stream, path, mode) != 0) return NULL;
+    return stream;
+#else
+    return fopen(path, mode);
+#endif
+}
 static const uint8_t WAL_MAGIC[8] = {'R', 'I', 'F', 'T', 'W', 'A', 'L', '1'};
 
 static uint16_t read_u16(const uint8_t *bytes)
@@ -190,8 +201,8 @@ rift_result rift_wal_open(rift_wal *wal, const char *path)
     rift_result status;
     if (wal == NULL || !valid_path(path)) return RIFT_INVALID_ARGUMENT;
     memset(wal, 0, sizeof(*wal));
-    stream = fopen(path, "r+b");
-    if (stream == NULL) stream = fopen(path, "w+b");
+    stream = wal_open_file(path, "r+b");
+    if (stream == NULL) stream = wal_open_file(path, "w+b");
     if (stream == NULL) return RIFT_IO_ERROR;
     status = scan_stream(stream, &report, 1, &next_sequence);
     if (status != RIFT_OK) {
@@ -291,7 +302,7 @@ rift_result rift_wal_replay(
     if (!valid_path(path) || callback == NULL || report == NULL) {
         return RIFT_INVALID_ARGUMENT;
     }
-    stream = fopen(path, "rb");
+    stream = wal_open_file(path, "rb");
     if (stream == NULL) return RIFT_IO_ERROR;
     for (;;) {
         size_t got = fread(header, 1u, sizeof(header), stream);
