@@ -212,8 +212,41 @@ private:
         auto *columns = new QHBoxLayout();
         auto *left = new QVBoxLayout();
         left->addWidget(new QLabel(QStringLiteral("RECORDS"), page));
+
+        auto *filters = new QHBoxLayout();
+        filter_type_ = new QComboBox(page);
+        filter_type_->addItem(QStringLiteral("All types"), -1);
+        filter_type_->addItem(QStringLiteral("Tasks"), RIFT_TYPE_TASK);
+        filter_type_->addItem(QStringLiteral("Memos"), RIFT_TYPE_MEMO);
+        filter_type_->addItem(QStringLiteral("Alerts"), RIFT_TYPE_ALERT);
+        filter_type_->setAccessibleName(QStringLiteral("Filter records by type"));
+        filter_type_->setMinimumHeight(36);
+
+        filter_status_ = new QComboBox(page);
+        filter_status_->addItem(QStringLiteral("All states"), -1);
+        filter_status_->addItem(QStringLiteral("Active"), RIFT_STATUS_ACTIVE);
+        filter_status_->addItem(QStringLiteral("Archived"), RIFT_STATUS_ARCHIVED);
+        filter_status_->addItem(QStringLiteral("Crystallized"), RIFT_STATUS_CRYSTALLIZED);
+        filter_status_->setAccessibleName(QStringLiteral("Filter records by lifecycle state"));
+        filter_status_->setMinimumHeight(36);
+
+        filter_priority_ = new QComboBox(page);
+        filter_priority_->addItem(QStringLiteral("Any priority"), -1);
+        for (int level = 0; level <= 10; ++level) {
+            filter_priority_->addItem(QStringLiteral("Priority %1").arg(level), level);
+        }
+        filter_priority_->setAccessibleName(QStringLiteral("Filter records by exact priority"));
+        filter_priority_->setMinimumHeight(36);
+
+        filters->addWidget(filter_type_, 1);
+        filters->addWidget(filter_status_, 1);
+        filters->addWidget(filter_priority_, 1);
+        left->addLayout(filters);
+
         search_ = new QLineEdit(page);
         search_->setPlaceholderText(QStringLiteral("Search title, body or tag…"));
+        search_->setAccessibleName(QStringLiteral("Search record title, body or tags"));
+        search_->setMinimumHeight(36);
         left->addWidget(search_);
         list_ = new QListWidget(page);
         list_->setMinimumWidth(330);
@@ -265,6 +298,9 @@ private:
         statusBar()->showMessage(QStringLiteral("RIFT v1 · native C11 storage"));
 
         connect(search_, &QLineEdit::textChanged, this, [this] { refresh_list(); });
+        connect(filter_type_, &QComboBox::currentTextChanged, this, [this](const QString &) { refresh_list(); });
+        connect(filter_status_, &QComboBox::currentTextChanged, this, [this](const QString &) { refresh_list(); });
+        connect(filter_priority_, &QComboBox::currentTextChanged, this, [this](const QString &) { refresh_list(); });
         connect(list_, &QListWidget::currentRowChanged,
                 this, [this](int) { load_selected(); });
         connect(new_record, &QPushButton::clicked, this, [this] { clear_form(); });
@@ -309,7 +345,16 @@ private:
         const QString previous = selected_id_;
         list_->clear();
         std::array<const rift_sticker *, RIFT_MAX_RESULTS> results{};
-        const rift_query query{nullptr, nullptr, -1, -1, -1, -1};
+        const int selected_priority = filter_priority_ == nullptr
+            ? -1 : filter_priority_->currentData().toInt();
+        const int selected_type = filter_type_ == nullptr
+            ? -1 : filter_type_->currentData().toInt();
+        const int selected_status = filter_status_ == nullptr
+            ? -1 : filter_status_->currentData().toInt();
+        const rift_query query{
+            nullptr, nullptr, selected_priority, selected_priority,
+            selected_type, selected_status
+        };
         const std::size_t count = rift_workspace_query(
             workspace_.get(), &query, results.data(), results.size());
         const QString filter = search_ == nullptr ? QString() : search_->text().trimmed();
@@ -489,6 +534,9 @@ private:
     QString selected_id_;
     bool workspace_invalid_{false};
     QLineEdit *search_{nullptr};
+    QComboBox *filter_type_{nullptr};
+    QComboBox *filter_status_{nullptr};
+    QComboBox *filter_priority_{nullptr};
     QListWidget *list_{nullptr};
     QLineEdit *title_{nullptr};
     QTextEdit *body_{nullptr};
@@ -504,6 +552,14 @@ private:
 
 int main(int argc, char **argv)
 {
+    // Persistence smoke tests need Qt Core only. Run before QApplication so
+    // headless CI does not initialize or tear down a platform GUI plugin.
+    for (int index = 1; index < argc; ++index) {
+        if (std::strcmp(argv[index], "--self-test") == 0) {
+            return self_test();
+        }
+    }
+
     QApplication application(argc, argv);
     application.setStyleSheet(QStringLiteral(
         "QMainWindow, QWidget { background:#050505; color:#FFFFFF; }"
@@ -520,9 +576,6 @@ int main(int argc, char **argv)
     ));
     QCoreApplication::setOrganizationName(QStringLiteral("Ivan-VHS"));
     QCoreApplication::setApplicationName(QStringLiteral("MEMENTO"));
-    if (application.arguments().contains(QStringLiteral("--self-test"))) {
-        return self_test();
-    }
     MainWindow window;
     window.show();
     return application.exec();

@@ -1,5 +1,9 @@
 # MEMENTO
 
+![Ivan-VHS portfolio lockup for MEMENTO](assets/ivan-vhs-brand.svg)
+
+[**Ivan-VHS brand standard**](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVAN_VHS_BRAND_STANDARD_V1.md)
+
 **Local-first task and context contracts built around RIFT.**
 
 MEMENTO models tasks, memos and alerts as typed, versioned records. Its implementation focuses on bounded state, deterministic projections, explicit persistence and safe recovery. The repository currently provides data contracts, reference-runtime examples and native C11 libraries; it does not provide a production desktop application.
@@ -75,6 +79,7 @@ The current contract includes:
 - The memento.mora.layout.v1 layout contract for a future host surface.
 
 The MORA panel integration is specified but not activated. It is an adapter contract, not a running desktop shell or native launcher.
+The native Qt Workbench also exposes the existing RIFT query contract through type, lifecycle-state and exact-priority filters, combined with case-insensitive title/body/tag search. Filters are projections over the in-memory workspace and do not rewrite stored records.
 
 ## Run the Reaper reference-runtime example
 
