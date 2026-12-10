@@ -89,6 +89,25 @@ assert(size(found_due) == 1 and first(found_due)["id"] == "due-1", "title search
 assert(size(query["filter_by_status"]([due, homework], "active")) == 2, "status filter must return active stickers")
 assert(size(query["filter_by_priority"]([due, future, no_due], 7, 10)) == 1, "priority range must be inclusive")
 
+
+# Unified query API composes criteria with one validation pass per sticker.
+make combined := query["query_stickers"](
+    [due, future, no_due],
+    {"status": "active", "type": "task", "minimum_priority": 5, "maximum_priority": 10, "text": "due"}
+)
+assert(size(combined) == 1 and first(combined)["id"] == "due-1", "combined criteria must be applied together")
+make all_active := query["query_stickers"]([due, future, no_due], {"status": "active"})
+assert(size(all_active) == 3, "single-criterion query must retain every matching sticker")
+make unfiltered := query["query_stickers"]([due, future, no_due], {})
+assert(size(unfiltered) == 3, "empty criteria must return the complete validated collection")
+vary unknown_query_rejected := false
+attempt {
+    query["query_stickers"]([due], {"typo": "active"})
+} recover failure {
+    change unknown_query_rejected := true
+}
+assert(unknown_query_rejected, "unknown query criteria must fail closed")
+
 # Outbox acknowledgement is durable and idempotency keys remain reserved after send.
 make queued := interaction["enqueue_local_delta"](state_before, "delta-0001", "due-1", {"operation": "upsert"}, now_ms)
 assert(interaction["pending_delta_count"](queued) == 1, "new outbox delta must be pending")

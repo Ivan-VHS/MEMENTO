@@ -1,5 +1,11 @@
 # MEMENTO
 
+![Ivan-VHS brand standard](assets/ivan-vhs-brand.svg)
+
+## Ivan-VHS portfolio identity (mandatory)
+
+This repository uses the canonical Ivan-VHS brand standard lockup above. Preserve the asset reference and exact parent portfolio spelling in visible identity; product-specific technical names remain independent.
+
 **Local-first task and context contracts built around RIFT.**
 
 MEMENTO models tasks, memos and alerts as typed, versioned records. Its implementation focuses on bounded state, deterministic projections, explicit persistence and safe recovery. The repository currently provides data contracts, reference-runtime examples and native C11 libraries; it does not provide a production desktop application.
@@ -15,6 +21,10 @@ The Qt 6 desktop app creates and edits task, memo and alert records through the 
 
 Build locally with CMake 3.21+, Qt 6 Widgets and a C11/C++17 toolchain: `cmake -S apps/desktop -B build/desktop`, then `cmake --build build/desktop --config Release`.
 
+
+## Unified sticker query API
+
+`query_stickers(stickers, criteria)` combines tag, status, type, minimum/maximum priority and case-insensitive title/body text predicates in one pass. Criteria are validated and unknown keys are rejected; the older named filter functions remain compatibility wrappers.
 
 ## RIFT record model
 
