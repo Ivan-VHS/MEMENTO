@@ -1,7 +1,0 @@
-.memento/
-.memento_capsules/
-.memento_cache/
-.rift_cache/
-build/
-__pycache__/
-*.pyc
