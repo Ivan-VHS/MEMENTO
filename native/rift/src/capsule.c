@@ -281,16 +281,22 @@ rift_result rift_workspace_save(const char *path, const rift_workspace *workspac
     uint32_t crc = UINT32_MAX;
     size_t index;
     size_t path_length;
-    FILE *file;
+    unsigned attempt;
+    FILE *file = NULL;
     int failed = 0;
+#ifdef _WIN32
+    const unsigned long process_id = (unsigned long)GetCurrentProcessId();
+#else
+    const unsigned long process_id = (unsigned long)getpid();
+#endif
 
     if (path == NULL || workspace == NULL || workspace->count > RIFT_MAX_STICKERS) {
         return RIFT_INVALID_ARGUMENT;
     }
     path_length = strlen(path);
-    if (path_length == 0u ||
-        path_length + sizeof(".tmp") > sizeof(temporary)) return RIFT_INVALID_ARGUMENT;
-    (void)snprintf(temporary, sizeof(temporary), "%s.tmp", path);
+    if (path_length == 0u || path_length >= sizeof(temporary)) {
+        return RIFT_INVALID_ARGUMENT;
+    }
 
     for (index = 0u; index < workspace->count; ++index) {
         const rift_sticker *sticker = &workspace->stickers[index];
@@ -300,8 +306,19 @@ rift_result rift_workspace_save(const char *path, const rift_workspace *workspac
         }
     }
 
-    file = open_exclusive_write(temporary);
+    for (attempt = 0u; attempt < 100u; ++attempt) {
+        const int name_length = snprintf(
+            temporary, sizeof(temporary), "%s.tmp.%lu.%u",
+            path, process_id, attempt
+        );
+        if (name_length < 0 || (size_t)name_length >= sizeof(temporary)) {
+            return RIFT_INVALID_ARGUMENT;
+        }
+        file = open_exclusive_write(temporary);
+        if (file != NULL) break;
+    }
     if (file == NULL) return RIFT_IO_ERROR;
+
     make_header(header, (uint32_t)workspace->count,
                 workspace->revision, workspace->last_sync_ms, 0u);
     crc = crc32_update(crc, header, RIFT_STORE_HEADER_BYTES - sizeof(uint32_t));

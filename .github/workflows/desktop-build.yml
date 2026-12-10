@@ -56,8 +56,13 @@ jobs:
       - name: Verify installed desktop test entry point
         shell: pwsh
         run: |
-          build/desktop/Release/memento-desktop.exe --self-test
-          if ($LASTEXITCODE -ne 0) { throw "MEMENTO desktop persistence smoke test failed." }
+          $stdout = Join-Path $env:RUNNER_TEMP "memento-self-test.stdout.log"
+          $stderr = Join-Path $env:RUNNER_TEMP "memento-self-test.stderr.log"
+          $process = Start-Process -FilePath (Join-Path $PWD "build/desktop/Release/memento-desktop.exe") -ArgumentList @("--self-test") -NoNewWindow -Wait -PassThru -RedirectStandardOutput $stdout -RedirectStandardError $stderr
+          if (Test-Path $stdout) { Get-Content $stdout }
+          if (Test-Path $stderr) { Get-Content $stderr | Write-Output }
+          if ($process.ExitCode -ne 0) { throw "MEMENTO desktop persistence self-test exited with code $($process.ExitCode)." }
+          if (-not (Select-String -Path $stdout -SimpleMatch "MEMENTO_SELF_TEST:PASS" -Quiet)) { throw "MEMENTO desktop persistence self-test did not emit its success marker." }
 
       - name: Assemble portable Windows x64 application
         shell: pwsh
