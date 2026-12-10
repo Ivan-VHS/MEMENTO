@@ -1,0 +1,46 @@
+{
+  "schema": "vhs.application-foundation-profile.v1",
+  "version": "1.0.0",
+  "repository": "Ivan-VHS/MEMENTO",
+  "product_role": "Local-first attention workspace with typed tasks, memos, alerts and recoverable workspace state.",
+  "execution_model": "Local persistence, deterministic projections, bounded outbox and explicit host notification adapter.",
+  "implemented": [
+    "data.local_first_records",
+    "data.atomic_capsule_snapshots",
+    "data.bounded_outbox",
+    "data.snapshot_undo_redo",
+    "data.deterministic_notification_projection"
+  ],
+  "partial": [
+    "data.idempotent_outbox_deltas",
+    "data.versioned_lifecycle_contracts"
+  ],
+  "pending_ci": [],
+  "host_required": [
+    "operations.platform_notification_adapter",
+    "operations.local_secret_storage"
+  ],
+  "planned": [
+    "data.offline_sync_transport",
+    "data.domain_conflict_resolution",
+    "data.export_and_erasure",
+    "identity.local_user_authentication"
+  ],
+  "not_applicable": [
+    "network.edge_delivery",
+    "network.public_webhooks",
+    "ai.mcp_agent_server",
+    "device.hardware_control",
+    "data.remote_mesh_discovery"
+  ],
+  "boundaries": [
+    "The local outbox model is not peer discovery, a transport or proof of remote delivery.",
+    "Notification projections remain pure functions of explicit timestamps; no hidden wall clock or background polling.",
+    "Every undoable operation must preserve complete before/after state and relevant relationships.",
+    "Remote sync and CRDT semantics require separate domain-owned transport and deterministic conflict tests."
+  ],
+  "evidence": [
+    "README.md",
+    "AGENTS.md"
+  ]
+}
