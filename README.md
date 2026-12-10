@@ -2,16 +2,17 @@
 
 **Local-first task and context contracts built around RIFT.**
 
-MEMENTO models tasks, memos and alerts as typed, versioned records. Its implementation focuses on bounded state, deterministic projections, explicit persistence and safe recovery. The repository currently provides data contracts, reference-runtime examples and native C11 libraries; it does not provide a production desktop application.
+MEMENTO models tasks, memos and alerts as typed, versioned records. Its implementation focuses on bounded state, deterministic projections, explicit persistence and safe recovery. The repository provides data contracts, reference-runtime examples, native C11 libraries and a Qt 6 desktop application target. The desktop is a local host application, not a kernel session or cloud-sync client; no versioned desktop release is currently published.
 
 [![RIFT verification](https://github.com/Ivan-VHS/MEMENTO/actions/workflows/rift.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/MEMENTO/actions/workflows/rift.yml)
 [![Native function access](https://github.com/Ivan-VHS/MEMENTO/actions/workflows/function-access-c.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/MEMENTO/actions/workflows/function-access-c.yml)
+[![Desktop build](https://github.com/Ivan-VHS/MEMENTO/actions/workflows/desktop-build.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/MEMENTO/actions/workflows/desktop-build.yml)
 
 ## Desktop application
 
-[**Download MEMENTO RIFT Workbench — Windows x64**](https://github.com/Ivan-VHS/MEMENTO/releases)
+[**Desktop build and versioned release workflow**](.github/workflows/desktop-build.yml) · [GitHub Releases](https://github.com/Ivan-VHS/MEMENTO/releases)
 
-The Qt 6 desktop app creates and edits task, memo and alert records through the native C11 RIFT API, saves a local Capsule/RIFT workspace, supports lifecycle transitions and projects upcoming due records. Version tags (v*) attach MEMENTO-Desktop-windows-x64.zip to the GitHub Release. This remains a host application, not a kernel session or cloud-sync client.
+The Qt 6 desktop target creates and edits task, memo and alert records through the native C11 RIFT API, saves a local Capsule/RIFT workspace, supports lifecycle transitions and projects upcoming due records. The Windows workflow runs native and desktop persistence tests, uploads a temporary Actions artifact, and publishes MEMENTO-Desktop-windows-x64.zip to GitHub Releases for version tags (v*). As of 2026-12-09, no versioned release is listed.
 
 Build locally with CMake 3.21+, Qt 6 Widgets and a C11/C++17 toolchain: `cmake -S apps/desktop -B build/desktop`, then `cmake --build build/desktop --config Release`.
 
