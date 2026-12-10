@@ -246,6 +246,8 @@ rift_result rift_wal_append(
         if (truncate_at(stream, wal->valid_bytes) == 0) {
             /* The journal can no longer guarantee an append boundary. */
             wal->opened = 0u;
+            (void)fclose(stream);
+            wal->stream = NULL;
         }
         return RIFT_IO_ERROR;
     }
