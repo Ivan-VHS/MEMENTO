@@ -9,6 +9,17 @@
 #include <stdlib.h>
 #include <string.h>
 
+static FILE *test_open_file(const char *path, const char *mode)
+{
+#ifdef _WIN32
+    FILE *stream = NULL;
+    if (fopen_s(&stream, path, mode) != 0) return NULL;
+    return stream;
+#else
+    return fopen(path, mode);
+#endif
+}
+
 typedef struct replay_state {
     size_t count;
     uint64_t last_sequence;
@@ -38,7 +49,7 @@ static int collect(
 
 static void append_tail(const char *path)
 {
-    FILE *file = fopen(path, "ab");
+    FILE *file = test_open_file(path, "ab");
     assert(file != NULL);
     assert(fwrite("RI", 1u, 2u, file) == 2u);
     assert(fclose(file) == 0);
@@ -46,8 +57,8 @@ static void append_tail(const char *path)
 
 static void corrupt_payload(const char *source, const char *destination)
 {
-    FILE *input = fopen(source, "rb");
-    FILE *output = fopen(destination, "wb");
+    FILE *input = test_open_file(source, "rb");
+    FILE *output = test_open_file(destination, "wb");
     int value;
     long index = 0;
     assert(input != NULL && output != NULL);
