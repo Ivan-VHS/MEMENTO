@@ -1,0 +1,8 @@
+name: Restore compacted repository sources
+description: Reconstructs the original source paths from the five repository bundles.
+runs:
+  using: composite
+  steps:
+    - name: Restore source bundles and verify checksums
+      shell: bash
+      run: node .github/scripts/restore-bundles.mjs
