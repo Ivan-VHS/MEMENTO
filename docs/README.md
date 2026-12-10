@@ -1,5 +1,9 @@
 # MEMENTO documentation
 
+## Shared ecosystem architecture
+
+- [Ivan-VHS ecosystem architecture v1](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVAN_VHS_ECOSYSTEM_ARCHITECTURE_V1.md) — shared ownership, module boundaries, versioned contracts, compatibility and CI rules across the eight repositories.
+
 ## Start here
 
 - [Project overview](../README.md) — product scope, requirements, current desktop boundary and build entry points.
@@ -9,8 +13,6 @@
 
 ## RIFT and application contracts
 
-- [RIFT v2](RIFT_V2.md) — current schema and runtime boundary.
-- [RIFT v1](RIFT_V1.md) — retained compatibility reference.
 - [Function-access audit](FUNCTION_ACCESS_AUDIT_V1.md) — bounded native function-access contract and audit scope.
 - [MORA integration](../integrations/mora/README.md) — host-surface adapter contract; not proof of an activated MORA desktop shell.
 
@@ -28,6 +30,8 @@
 - [Eight-repository mesh](IVAN_VHS_EIGHT_REPOSITORY_MESH_V1.md) — cross-repository ownership and integration map.
 
 ## Documentation maintenance
+
+- [Ivan-VHS unified documentation standard](https://github.com/Ivan-VHS/DAK/blob/main/docs/UNIFIED_DOCUMENTATION_STANDARD.md) — shared maturity, evidence, localization and lossless-compaction rules.
 
 - [Documentation compression and integrity standard](DOCUMENTATION_COMPRESSION_STANDARD.md) — remove repetition without losing contracts, limits, diagnostics, recovery or evidence.
 - [Documentation control](DOCUMENTATION_CONTROL.md) — MEMENTO-specific rules for RIFT schemas, time units, state revisions and lifecycle semantics.
