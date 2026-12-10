@@ -116,6 +116,10 @@ rift_result rift_workspace_replace(rift_workspace *workspace,
             if (workspace->stickers[index].status == RIFT_STATUS_CRYSTALLIZED) {
                 return RIFT_INVALID_TRANSITION;
             }
+            if (sticker->created_ms != workspace->stickers[index].created_ms ||
+                sticker->updated_ms < workspace->stickers[index].updated_ms) {
+                return RIFT_INVALID_ARGUMENT;
+            }
             workspace->stickers[index] = *sticker;
             ++workspace->revision;
             return RIFT_OK;
