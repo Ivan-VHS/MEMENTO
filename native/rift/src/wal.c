@@ -92,7 +92,8 @@ static int truncate_at(FILE *stream, uint64_t offset)
 {
 #ifdef _WIN32
     const int descriptor = _fileno(stream);
-    if (descriptor < 0 || _chsize_s(descriptor, offset) != 0) return 0;
+    if (descriptor < 0 || offset > (uint64_t)INT64_MAX ||
+        _chsize_s(descriptor, (__int64)offset) != 0) return 0;
 #else
     const int descriptor = fileno(stream);
     if (descriptor < 0 || offset > (uint64_t)INT64_MAX ||
@@ -241,6 +242,11 @@ rift_result rift_wal_append(
         (payload_size != 0u &&
          fwrite(payload, 1u, payload_size, stream) != payload_size) ||
         fflush(stream) != 0) {
+        clearerr(stream);
+        if (truncate_at(stream, wal->valid_bytes) == 0) {
+            /* The journal can no longer guarantee an append boundary. */
+            wal->opened = 0u;
+        }
         return RIFT_IO_ERROR;
     }
     wal->valid_bytes += (uint64_t)WAL_HEADER_SIZE + payload_size;
@@ -311,10 +317,13 @@ rift_result rift_wal_replay(
             (void)fclose(stream);
             return RIFT_CORRUPT_STORE;
         }
-        if (size != 0u && fread(payload, 1u, size, stream) < size) {
-            local.truncated_tail = 1u;
-            local.trailing_bytes = (uint64_t)WAL_HEADER_SIZE;
-            break;
+        if (size != 0u) {
+            const size_t payload_read = fread(payload, 1u, size, stream);
+            if (payload_read < size) {
+                local.truncated_tail = 1u;
+                local.trailing_bytes = (uint64_t)WAL_HEADER_SIZE + payload_read;
+                break;
+            }
         }
         if (record_crc(header, payload, size) != expected_crc) {
             local.checksum_failure = 1u;
