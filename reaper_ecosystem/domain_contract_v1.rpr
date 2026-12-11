@@ -1,0 +1,58 @@
+# MEMENTO RIFT append-only event history contract, Reaper v1.
+# Durable reads/writes remain owned by the local Capsule/native storage adapter.
+
+export make MEMENTO_REAPER_CONTRACT_SCHEMA := "memento.reaper-rift-history.v1"
+export make MEMENTO_MAX_HISTORY_RECORDS := 4096
+
+export craft rift_digest_valid(digest) {
+    when kind(digest) != "text" or size(digest) != 64 { yield false }
+    each character in lower(digest) {
+        when not contains("0123456789abcdef", character) { yield false }
+    }
+    yield true
+}
+
+# Event: [sequence, event_id, entity_id, action, timestamp_ms, previous_digest, digest].
+export craft rift_event_valid(event) {
+    when kind(event) != "list" or size(event) != 7 { yield false }
+    when kind(event[0]) != "number" or event[0] % 1 != 0 or event[0] <= 0 { yield false }
+    when kind(event[1]) != "text" or size(event[1]) == 0 { yield false }
+    when kind(event[2]) != "text" or size(event[2]) == 0 { yield false }
+    when not contains(["create", "update", "link", "unlink", "archive", "restore"], event[3]) { yield false }
+    when kind(event[4]) != "number" or event[4] % 1 != 0 or event[4] < 0 { yield false }
+    when event[5] != "genesis" and not rift_digest_valid(event[5]) { yield false }
+    when not rift_digest_valid(event[6]) { yield false }
+    yield true
+}
+
+export craft rift_history_valid(events) {
+    when kind(events) != "list" or size(events) > MEMENTO_MAX_HISTORY_RECORDS { yield false }
+    vary expected_sequence := 1
+    vary previous_digest := "genesis"
+    vary previous_time := 0
+    vary event_ids := []
+    each event in events {
+        when not rift_event_valid(event) { yield false }
+        when event[0] != expected_sequence or event[5] != previous_digest { yield false }
+        when event[4] < previous_time { yield false }
+        when contains(event_ids, event[1]) { yield false }
+        change event_ids := push(event_ids, event[1])
+        change previous_digest := event[6]
+        change previous_time := event[4]
+        change expected_sequence := expected_sequence + 1
+    }
+    yield true
+}
+
+export craft rift_append_admission(events, candidate) {
+    when not rift_history_valid(events) or not rift_event_valid(candidate) {
+        yield ["DENY", "invalid-history-or-event"]
+    }
+    when size(events) >= MEMENTO_MAX_HISTORY_RECORDS { yield ["DENY", "history-capacity"] }
+    when candidate[0] != size(events) + 1 { yield ["DENY", "sequence-mismatch"] }
+    when size(events) == 0 and candidate[5] != "genesis" { yield ["DENY", "genesis-mismatch"] }
+    when size(events) > 0 and candidate[5] != events[size(events) - 1][6] {
+        yield ["DENY", "chain-mismatch"]
+    }
+    yield ["ACCEPT-APPEND-PLAN", "durability-requires-storage-commit-and-restore"]
+}
