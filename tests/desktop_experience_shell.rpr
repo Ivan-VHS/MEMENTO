@@ -1,0 +1,18 @@
+import "../apps/desktop/experience_shell.rpr" as shell
+
+assert(shell["page_valid"]("tasks"), "task page is available")
+assert(shell["page_valid"]("capsule"), "capsule page is available")
+assert(not shell["page_valid"]("cloud-sync"), "cloud sync is not implied")
+assert(shell["dispatch_decision"]("tasks", "crystallize-task", "memento_local_workspace", true, false) == "deny-confirmation", "terminal lifecycle transition requires confirmation")
+assert(shell["dispatch_decision"]("tasks", "crystallize-task", "memento_local_workspace", true, true) == "dispatch-local-rift-service", "confirmed transition dispatches locally")
+assert(shell["notification_projection_valid"](1700000000000, 86400000), "explicit time projection is valid")
+assert(not shell["notification_projection_valid"](-1, 86400000), "negative timestamp is rejected")
+assert(not shell["notification_projection_valid"](1000, 40000000000), "unbounded projection horizon is rejected")
+assert(shell["lifecycle_transition_valid"]("active", "crystallized"), "active record can crystallize")
+assert(not shell["lifecycle_transition_valid"]("crystallized", "active"), "crystallized state is terminal")
+assert(shell["undo_decision"](true, true, true) == "restore-exact-before-snapshot", "exact owned snapshot can be restored")
+assert(shell["undo_decision"](true, false, true) == "deny-stale-undo", "stale undo is denied")
+assert(shell["local_data_decision"]("local-store") == "allow-local-data-flow", "local persistence is allowed")
+assert(shell["local_data_decision"]("remote-api") == "deny-remote-sync", "remote sync is denied by default")
+assert(shell["shell_component_valid"]("due-indicator"), "due-state component is registered")
+emit "MEMENTO_RIFT_REAPER_SHELL:PASS"
