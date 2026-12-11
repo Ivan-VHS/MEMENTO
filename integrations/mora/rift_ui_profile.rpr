@@ -1,0 +1,53 @@
+# MEMENTO RIFT context-workbench UI profile v1.
+# Presentation state is a projection; canonical task and sticker state stays in RIFT.
+
+export craft ui_profile() {
+    yield {
+        "schema": "ivan-vhs.ui-profile.v1",
+        "id": "memento.rift-workbench",
+        "title": "MEMENTO RIFT Workbench",
+        "shared_shell": "https://github.com/Ivan-VHS/Reaper/blob/main/studio/shell_component_catalog.rpr",
+        "navigation": ["today", "workspace", "stickers", "timeline", "links", "notifications", "history", "settings"],
+        "panels": [
+            {"id": "context_board", "purpose": "task_memo_and_alert_projection"},
+            {"id": "sticker_editor", "purpose": "typed_record_editing"},
+            {"id": "temporal_lane", "purpose": "due_dates_and_ordered_history"},
+            {"id": "context_graph", "purpose": "explicit_links_and_triggers"},
+            {"id": "notification_preview", "purpose": "deterministic_local_projection"},
+            {"id": "capsule_history", "purpose": "revision_restore_and_recovery"}
+        ],
+        "capabilities": ["rift.read", "sticker.create", "sticker.edit", "sticker.transition", "workspace.save", "history.read", "history.restore", "notification.preview"],
+        "restrictions": ["ui_state_separate_from_domain_state", "clock_supplied_by_host", "notification_projection_is_not_delivery", "no_background_polling", "no_cloud_sync_claim"],
+        "visualization": {"primary": "context_board", "secondary": "temporal_lane", "alert_style": "priority_and_due_state"},
+        "host_boundary": {"domain_owner": "rift", "persistence": "capsule_store", "notification_delivery": "host_adapter_not_claimed"}
+    }
+}
+
+export craft profile_valid(profile) {
+    when profile["schema"] != "ivan-vhs.ui-profile.v1" or profile["id"] != "memento.rift-workbench" {
+        yield false
+    }
+    when size(profile["panels"]) != 6 or size(profile["navigation"]) != 8 {
+        yield false
+    }
+    yield profile["restrictions"][0] == "ui_state_separate_from_domain_state"
+}
+
+export craft action_decision(action, capability_granted, confirmed) {
+    when kind(action) != "text" or kind(capability_granted) != "boolean" or kind(confirmed) != "boolean" {
+        yield "deny-invalid-request"
+    }
+    when action == "notification.push" or action == "background.poll" or action == "cloud.sync" {
+        yield "deny-host-feature-not-provided"
+    }
+    when action != "rift.read" and action != "sticker.create" and action != "sticker.edit" and action != "sticker.transition" and action != "workspace.save" and action != "history.read" and action != "history.restore" and action != "notification.preview" {
+        yield "deny-unknown-action"
+    }
+    when capability_granted != true {
+        yield "deny-capability"
+    }
+    when action == "history.restore" and confirmed != true {
+        yield "deny-confirmation"
+    }
+    yield "dispatch-rift-host-service"
+}
