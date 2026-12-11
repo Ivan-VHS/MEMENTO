@@ -1,0 +1,21 @@
+# MEMENTO / RIFT shell regressions.
+import "experience_shell.rpr" as shell
+
+assert(shell["page_valid"]("stickers") and shell["page_valid"]("capsules"), "RIFT domain pages")
+assert(shell["page_valid"]("outbox") and shell["page_valid"]("focus"), "outbox and focus pages")
+assert(not shell["page_valid"]("remote-peers"), "remote mesh UI not claimed")
+assert(shell["command_decision"]("stickers", "preview-create", true, false) == "allow-preview-only", "sticker preview")
+assert(shell["command_decision"]("stickers", "create-sticker", true, false) == "deny-confirmation-required", "sticker creation confirmation")
+assert(shell["command_decision"]("stickers", "create-sticker", true, true) == "request-local-transaction", "sticker mutation remains local")
+assert(shell["command_decision"]("capsules", "preview-restore", true, false) == "allow-preview-only", "restore preview")
+assert(shell["command_decision"]("capsules", "restore-capsule", true, true) == "request-local-transaction", "restore transaction")
+assert(shell["notification_visible"](100, 300, 200, false), "visible notification in explicit time window")
+assert(not shell["notification_visible"](100, 300, 300, false), "expired notification hidden at expiry")
+assert(not shell["notification_visible"](100, 300, 200, true), "dismissed notification stays hidden")
+assert(shell["undo_snapshot_required"]("mutate-sticker"), "undoable mutations require snapshots")
+assert(shell["undo_snapshot_required"]("restore-capsule"), "capsule restore requires inverse state")
+assert(shell["background_polling_allowed"]() == false, "no hidden notification polling")
+assert(shell["remote_delivery_claim_allowed"]() == false, "local outbox is not remote delivery")
+assert(shell["hidden_clock_access_allowed"]() == false, "time is always explicit")
+
+emit "MEMENTO_RIFT_SHELL:PASS"
