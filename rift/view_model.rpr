@@ -1,0 +1,74 @@
+# MEMENTO transient presentation model. Persistent stickers and capsule state remain in the domain/persistence layers.
+import "mora_policy.rpr" as mora
+
+export make MEMENTO_VIEW_SCHEMA := "memento.rift.view-model.v1"
+
+export craft navigation_catalog() {
+    yield [
+        ["capture", "Capture"],
+        ["inbox", "Inbox"],
+        ["stickers", "Stickers"],
+        ["timeline", "Context timeline"],
+        ["graph", "Relations"],
+        ["notifications", "Reminders"],
+        ["archive", "Archive"],
+        ["search", "Search"],
+        ["settings", "Preferences"]
+    ]
+}
+
+export craft view_nodes() {
+    yield [
+        ["me.root", "", "memory_workspace", "shell", "MEMENTO RIFT", "", "visible", 0],
+        ["me.rail", "me.root", "navigation_rail", "global_rail", "Capture and memory navigation", "", "visible", 1],
+        ["me.capture", "me.root", "capture_field", "section_primary", "Quick capture", "Enter", "visible", 2],
+        ["me.inbox", "me.root", "inbox_list", "section_primary", "Active and incoming stickers", "", "visible", 3],
+        ["me.timeline", "me.root", "context_timeline", "section_primary", "Context timeline", "", "available", 4],
+        ["me.graph", "me.root", "relation_graph", "graph_mode", "Sticker relation graph", "Ctrl+Shift+G", "available", 5],
+        ["me.inspector", "me.root", "context_inspector", "section_inspector", "Sticker details and links", "Ctrl+I", "visible", 6],
+        ["me.notifications", "me.root", "notification_center", "transient_layer", "Due and upcoming reminders", "Ctrl+N", "collapsed", 7],
+        ["me.search", "me.root", "search_field", "command_header", "Search local memory", "Ctrl+Shift+F", "visible", 8],
+        ["me.drawer", "me.root", "history_drawer", "bottom_drawer", "Undo history and local sync status", "Ctrl+J", "collapsed", 9],
+        ["me.status", "me.root", "status_bar", "status_bar", "Local-first state and capsule status", "", "visible", 0]
+    ]
+}
+
+export craft navigation_valid() {
+    each item in navigation_catalog() {
+        when kind(item) != "list" or size(item) != 2 { yield false }
+        when size(trim(item[0])) == 0 or size(trim(item[1])) == 0 { yield false }
+    }
+    yield size(navigation_catalog()) == 9
+}
+
+export craft view_model_valid() {
+    make nodes := view_nodes()
+    when kind(nodes) != "list" or size(nodes) != 11 { yield false }
+    vary ids := []
+    vary focus := []
+    each node in nodes {
+        when kind(node) != "list" or size(node) != 8 { yield false }
+        when contains(ids, node[0]) { yield false }
+        when node[1] != "" and not contains(ids, node[1]) { yield false }
+        when size(trim(node[4])) == 0 { yield false }
+        when node[7] > 0 and contains(focus, node[7]) { yield false }
+        when node[7] > 0 { change focus := push(focus, node[7]) }
+        change ids := push(ids, node[0])
+    }
+    yield navigation_valid()
+}
+
+export craft presentation_action_disposition(action) {
+    when contains(["focus", "navigate", "search", "open_inspector", "toggle_inspector", "dismiss_toast", "open_command_palette"], action) {
+        yield "presentation_only"
+    }
+    when contains(["sticker.create", "sticker.update", "sticker.transition", "sticker.archive", "capsule.commit", "notification.compute"], action) {
+        yield "route_to_rift_domain_service"
+    }
+    when action == "persist_view_visibility_as_domain_state" { yield "deny_transient_state_persistence" }
+    yield "deny_unknown_action"
+}
+
+export craft adaptive_layout(form_factor, viewport_width, theme) {
+    yield mora["layout_policy"](form_factor, viewport_width, theme)
+}
