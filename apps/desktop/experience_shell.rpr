@@ -1,0 +1,72 @@
+# MEMENTO RIFT desktop shell contract.
+# The view layer is local-first. Time-dependent projections always receive explicit time inputs.
+# Layout and transient visibility never mutate RIFT domain records.
+
+export craft page_valid(page) {
+    when kind(page) != "text" { yield false }
+    yield page == "inbox" or page == "tasks" or page == "memos" or page == "alerts" or page == "timeline" or page == "relationships" or page == "capsule" or page == "history" or page == "settings"
+}
+
+export craft page_capability(page) {
+    when not page_valid(page) { yield "" }
+    when page == "inbox" or page == "tasks" { yield "memento.task.read" }
+    when page == "memos" { yield "memento.memo.read" }
+    when page == "alerts" { yield "memento.alert.read" }
+    when page == "timeline" or page == "relationships" { yield "memento.history.read" }
+    when page == "capsule" { yield "memento.capsule.manage" }
+    when page == "history" { yield "memento.undo.inspect" }
+    yield "memento.preferences.write"
+}
+
+export craft action_valid(page, action) {
+    when not page_valid(page) or kind(action) != "text" { yield false }
+    when page == "inbox" { yield action == "list-due" or action == "search-local" or action == "create-task" }
+    when page == "tasks" { yield action == "create-task" or action == "revise-task" or action == "complete-task" or action == "archive-task" or action == "crystallize-task" }
+    when page == "memos" { yield action == "create-memo" or action == "revise-memo" or action == "archive-memo" }
+    when page == "alerts" { yield action == "inspect-alert" or action == "acknowledge-alert" or action == "project-notifications" }
+    when page == "timeline" { yield action == "browse-history" or action == "compare-snapshots" }
+    when page == "relationships" { yield action == "inspect-links" or action == "trace-related-records" }
+    when page == "capsule" { yield action == "save-capsule" or action == "preview-restore" or action == "restore-capsule" }
+    when page == "history" { yield action == "inspect-undo" or action == "undo-operation" }
+    yield action == "inspect" or action == "save-preferences"
+}
+
+export craft dispatch_decision(page, action, scope, capability_granted, confirmed) {
+    when not page_valid(page) { yield "deny-unknown-page" }
+    when not action_valid(page, action) { yield "deny-unknown-action" }
+    when kind(scope) != "text" or kind(capability_granted) != "boolean" or kind(confirmed) != "boolean" { yield "deny-invalid-authority" }
+    when scope != "memento_local_workspace" { yield "deny-scope" }
+    when capability_granted != true { yield "deny-capability" }
+    when (action == "create-task" or action == "revise-task" or action == "complete-task" or action == "archive-task" or action == "crystallize-task" or action == "create-memo" or action == "revise-memo" or action == "archive-memo" or action == "restore-capsule" or action == "undo-operation") and confirmed != true { yield "deny-confirmation" }
+    yield "dispatch-local-rift-service"
+}
+
+export craft notification_projection_valid(now_ms, horizon_ms) {
+    when kind(now_ms) != "number" or kind(horizon_ms) != "number" { yield false }
+    when now_ms < 0 or horizon_ms < 0 or horizon_ms > 31536000000 { yield false }
+    yield now_ms + horizon_ms >= now_ms
+}
+
+export craft lifecycle_transition_valid(current, next) {
+    when kind(current) != "text" or kind(next) != "text" { yield false }
+    yield (current == "active" and (next == "archived" or next == "crystallized")) or (current == "archived" and (next == "active" or next == "crystallized"))
+}
+
+export craft undo_decision(snapshot_complete, current_matches_after, owner_matches) {
+    when kind(snapshot_complete) != "boolean" or kind(current_matches_after) != "boolean" or kind(owner_matches) != "boolean" { yield "deny-invalid-undo-state" }
+    when snapshot_complete != true { yield "deny-incomplete-snapshot" }
+    when owner_matches != true { yield "deny-owner-mismatch" }
+    when current_matches_after != true { yield "deny-stale-undo" }
+    yield "restore-exact-before-snapshot"
+}
+
+export craft local_data_decision(target) {
+    when kind(target) != "text" { yield "deny-invalid-target" }
+    when target == "local-store" or target == "local-capsule" or target == "local-outbox" { yield "allow-local-data-flow" }
+    yield "deny-remote-sync"
+}
+
+export craft shell_component_valid(component) {
+    when kind(component) != "text" { yield false }
+    yield component == "inbox-list" or component == "task-card" or component == "memo-editor" or component == "alert-center" or component == "timeline" or component == "relationship-map" or component == "capsule-browser" or component == "undo-history" or component == "due-indicator" or component == "search-palette" or component == "notification-center"
+}
