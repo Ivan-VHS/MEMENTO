@@ -30,6 +30,12 @@ jobs:
           python-version: "3.12"
       - name: Install pinned Reaper runtime archive
         run: python -m pip install "https://codeload.github.com/Ivan-VHS/Reaper/tar.gz/829f318fea5c40f202c4a4e929e417c4d1dbd07b"
+      - name: Verify Reaper RIFT desktop shell policy
+        run: |
+          python -m reaper --check apps/desktop/experience_shell.rpr
+          python -m reaper --check tests/desktop_experience_shell.rpr
+          python -m reaper tests/desktop_experience_shell.rpr | tee rift-shell-contract.txt
+          grep -qx "MEMENTO_RIFT_REAPER_SHELL:PASS" rift-shell-contract.txt
       - name: Check RIFT source
         run: python -m reaper --check rift/main.rpr
       - name: Run bounded RIFT contract fixture
