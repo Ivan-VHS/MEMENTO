@@ -1,0 +1,42 @@
+# MEMENTO RIFT / future MORA shell regressions.
+import "experience_shell.rpr" as shell
+import "../../rift/domain.rpr" as domain
+
+make now_ms := 10000000
+make due := domain["make_sticker"]("shell-due", "Due task", "bounded fixture", "task", 9, now_ms - 1, ["work"], now_ms - 100)
+make future := domain["make_sticker"]("shell-future", "Upcoming alert", "bounded fixture", "alert", 4, now_ms + 1000, ["work", "context"], now_ms - 50)
+make memo := domain["make_sticker"]("shell-memo", "A memo", "no due date", "memo", 2, 0, ["personal"], now_ms - 20)
+
+assert(shell["app_id"]() == "memento-rift", "RIFT shell identity")
+assert(shell["page_valid"]("tasks") and shell["page_valid"]("memos") and shell["page_valid"]("alerts"), "typed RIFT routes")
+assert(shell["page_valid"]("upcoming") and shell["page_valid"]("filters") and shell["page_valid"]("capsules"), "projection and recovery routes")
+assert(not shell["page_valid"]("remote-peers"), "remote mesh UI is not claimed")
+assert(shell["command_decision"]("tasks", "archive-preview", true, false) == "allow-preview-only", "lifecycle preview is non-mutating")
+assert(shell["command_decision"]("outbox", "enqueue-local", true, false) == "deny-confirmation-required", "outbox mutation requires confirmation")
+assert(shell["command_decision"]("capsules", "restore-capsule", true, true) == "request-explicit-local-transaction", "capsule restore is local and explicit")
+assert(shell["command_decision"]("upcoming", "project-notifications", true, false) == "allow-pure-local-projection", "notification projection is pure")
+
+make feed := shell["notification_feed"]([due, future, memo], now_ms, 2000)
+assert(size(feed) == 2, "RIFT feed includes due and upcoming stickers only")
+assert(feed[0]["phase"] == "overdue", "overdue phase is preserved")
+assert(feed[1]["phase"] == "upcoming", "upcoming phase is preserved")
+assert(feed[1]["computed_at_ms"] == now_ms, "notification time is explicit")
+
+make work := shell["filter_tag"]([due, future, memo], "work")
+assert(size(work) == 2, "exact tag filtering uses domain query")
+make alerts := shell["filter_type"]([due, future, memo], "alert")
+assert(size(alerts) == 1 and alerts[0]["id"] == "shell-future", "typed query returns alert only")
+make found := shell["search_stickers"]([due, future, memo], "UPCOMING ALERT")
+assert(size(found) == 1 and found[0]["id"] == "shell-future", "text search is case-insensitive")
+
+make mobile_layout := shell["layout_profile"]("mobile", 390, "MORA Dark")
+assert(mobile_layout["canvas_columns"] == 1 and mobile_layout["navigation"] == "bottom_bar", "MORA mobile layout")
+make desktop_layout := shell["layout_profile"]("desktop", 1440, "MORA Light")
+assert(desktop_layout["canvas_columns"] == 3 and desktop_layout["navigation"] == "persistent_rail", "MORA desktop layout")
+
+assert(shell["network_delivery_allowed"]() == false, "no network delivery is implied")
+assert(shell["background_polling_allowed"]() == false, "no background notification polling")
+assert(shell["hidden_clock_access_allowed"]() == false, "notifications require explicit now_ms")
+assert(shell["native_mora_panel_activated"]() == false, "MORA panel remains specified, not activated")
+
+emit "MEMENTO_RIFT_SHELL:PASS"
