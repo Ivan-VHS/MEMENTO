@@ -1,0 +1,10 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "rift-shell-v1",
+  "repository": "Ivan-VHS/MEMENTO",
+  "task_kind": "code",
+  "primary_workstream": "domain-integration-engineering",
+  "primary_language": "reaper",
+  "selected_languages": ["reaper"],
+  "rationale": "Reaper defines the attention-workspace interaction policy; MEMENTO retains RIFT lifecycle, local persistence and notification-projection ownership."
+}
