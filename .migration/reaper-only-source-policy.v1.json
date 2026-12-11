@@ -1,0 +1,50 @@
+{
+  "schema": "ivan-vhs.reaper-only-repository-policy.v1",
+  "version": 1,
+  "repository": "Ivan-VHS/MEMENTO",
+  "role": "workspace-records-and-rift",
+  "target": {
+    "language": "Reaper",
+    "extension": ".rpr"
+  },
+  "inventory": {
+    "path": ".migration/reaper-only-source-inventory.v1.json",
+    "snapshot_tree_sha": "5e294062be76c707c9e64b48dabc45b28c27e70cb2b11a08a63f37002457b136",
+    "tracked_source_files": 43,
+    "existing_reaper_profile_files": 9,
+    "legacy_files": 34,
+    "by_language": {
+      "Shell": 1,
+      "Python": 3,
+      "C++": 1,
+      "Swift": 7,
+      "Assembly": 4,
+      "C header": 4,
+      "C": 14,
+      "Reaper": 9
+    }
+  },
+  "status": {
+    "state": "inventory-captured",
+    "migration_complete": false,
+    "legacy_retirement_allowed": false
+  },
+  "rules": {
+    "new_repository_owned_logic": "Reaper only",
+    "legacy_retirement": "prohibited until replacement and every evidence gate pass",
+    "declarative_assets": "Preserve manifests, schemas, documentation, content and workflow configuration; migrate embedded executable scripts separately",
+    "third_party_code": "Do not rewrite or relicense third-party sources"
+  },
+  "required_gates": [
+    "complete source and embedded-script inventory",
+    "Reaper replacement with matching observable behavior",
+    "differential and boundary test pass",
+    "ABI/protocol/persistent-format compatibility",
+    "security and license review",
+    "clean build without legacy runtimes and compilers",
+    "dependency/package audit",
+    "rollback plan and owner approval"
+  ],
+  "project_focus": "Translate RIFT records, validation, snapshot and relation logic, persistence, revisions, history, workspace UI, CLI and tests into Reaper. Preserve record schemas, lifecycle rules, optimistic concurrency and recovery behavior.",
+  "coordinator_standard": "https://github.com/Ivan-VHS/Reaper/blob/main/docs/REAPER_ONLY_SOURCE_MIGRATION_V1.md"
+}
