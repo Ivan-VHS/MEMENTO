@@ -75,7 +75,7 @@ export craft command_decision(page, action, capability_granted, confirmed) {
     when capability_granted != true {
         yield "deny-capability"
     }
-    when action == "preview-transition" or action == "archive-preview" or action == "crystallize-preview" or action == "duplicate-preview" or action == "preview-enqueue" or action == "preview-save" or action == "preview-restore" or action == "preview-undo" or action == "preview-layout" {
+    when action == "create-draft" or action == "preview-transition" or action == "archive-preview" or action == "crystallize-preview" or action == "duplicate-preview" or action == "preview-enqueue" or action == "preview-save" or action == "preview-restore" or action == "preview-undo" or action == "preview-layout" {
         yield "allow-preview-only"
     }
     when action == "enqueue-local" or action == "record-attempt" or action == "acknowledge-local" or action == "save-capsule" or action == "restore-capsule" or action == "undo-local" or action == "redo-local" or action == "save-preferences" {
