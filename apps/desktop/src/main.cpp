@@ -162,6 +162,56 @@ public:
           path_(store_path())
     {
         setWindowTitle(QStringLiteral("MEMENTO · RIFT Workbench"));
+        setStyleSheet(QStringLiteral(R"QSS(
+            QMainWindow, QWidget {
+                background-color: #0C0B09;
+                color: #F3EDE4;
+                font-family: "Segoe UI", "Arial";
+                font-size: 10pt;
+            }
+            QLabel { background: transparent; }
+            QLineEdit, QTextEdit, QDateTimeEdit, QComboBox, QListWidget {
+                background: #181511;
+                color: #F3EDE4;
+                border: 1px solid #5A4937;
+                border-radius: 8px;
+                padding: 8px 10px;
+                selection-background-color: #403326;
+                selection-color: #F3EDE4;
+            }
+            QLineEdit:focus, QTextEdit:focus, QDateTimeEdit:focus,
+            QComboBox:focus, QListWidget:focus {
+                border: 2px solid #E8BE76;
+            }
+            QPushButton {
+                background: #211B16;
+                color: #D8C9B6;
+                border: 1px solid #5A4937;
+                border-radius: 8px;
+                padding: 8px 13px;
+                min-height: 28px;
+            }
+            QPushButton:hover { background: #25201A; border-color: #E8BE76; }
+            QPushButton:focus { border: 2px solid #E8BE76; }
+            QPushButton:pressed { background: #403326; }
+            QPushButton[text="Save record"] {
+                background: #E8BE76;
+                color: #21180F;
+                border-color: #E8BE76;
+                font-weight: 700;
+            }
+            QPushButton[text="Save record"]:hover { background: #F1D39A; }
+            QListWidget::item { padding: 8px; margin: 2px 0; border-radius: 5px; }
+            QListWidget::item:selected {
+                background: #403326;
+                color: #F3EDE4;
+                border-left: 3px solid #E8BE76;
+            }
+            QMenuBar { background: #181511; color: #D8C9B6; border-bottom: 1px solid #5A4937; }
+            QMenuBar::item:selected, QMenu::item:selected { background: #403326; }
+            QMenu { background: #181511; color: #F3EDE4; border: 1px solid #5A4937; }
+            QStatusBar { background: #181511; color: #D8C9B6; border-top: 1px solid #5A4937; }
+        )QSS"));
         resize(1160, 780);
         setMinimumSize(880, 600);
         rift_workspace_init(workspace_.get());
