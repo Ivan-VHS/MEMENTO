@@ -54,6 +54,22 @@ int main(void)
     assert(notices[0].remaining_ms == 50u);
     assert(notices[0].overdue == 0u);
 
+    {
+        rift_sticker updated = first;
+        const uint64_t expected_revision = workspace.revision;
+        (void)snprintf(updated.title, sizeof(updated.title), "%s", "Review release v2");
+        assert(rift_workspace_replace_if_revision(
+            &workspace, &updated, expected_revision + 1u) == RIFT_STALE_REVISION);
+        assert(strcmp(rift_workspace_find(&workspace, "task-1")->title,
+                      "Review release") == 0);
+        assert(rift_workspace_replace_if_revision(
+            &workspace, &updated, expected_revision) == RIFT_OK);
+        assert(strcmp(rift_workspace_find(&workspace, "task-1")->title,
+                      "Review release v2") == 0);
+        assert(workspace.revision == expected_revision + 1u);
+        assert(strcmp(rift_result_name(RIFT_STALE_REVISION), "stale-revision") == 0);
+    }
+
     assert(rift_workspace_transition(&workspace, "task-1",
         RIFT_STATUS_ARCHIVED, 160u) == RIFT_OK);
     assert(rift_workspace_transition(&workspace, "task-1",
