@@ -1,0 +1,93 @@
+# MEMENTO / RIFT local-first attention workspace shell.
+# UI projection is separate from domain state; time is an explicit input.
+
+export craft app_id() {
+    yield "memento-rift"
+}
+
+export craft page_valid(page) {
+    when kind(page) != "text" {
+        yield false
+    }
+    yield page == "inbox" or page == "stickers" or page == "timeline" or page == "focus" or page == "outbox" or page == "capsules" or page == "history" or page == "settings"
+}
+
+export craft page_capability(page) {
+    when not page_valid(page) {
+        yield ""
+    }
+    when page == "outbox" {
+        yield "rift.outbox.read"
+    }
+    when page == "capsules" or page == "history" {
+        yield "rift.capsule.read"
+    }
+    yield "rift.workspace.read"
+}
+
+export craft action_valid(page, action) {
+    when not page_valid(page) or kind(action) != "text" {
+        yield false
+    }
+    when page == "inbox" or page == "timeline" or page == "focus" or page == "history" {
+        yield action == "list" or action == "inspect" or action == "filter" or action == "dismiss-preview"
+    }
+    when page == "stickers" {
+        yield action == "list" or action == "inspect" or action == "preview-create" or action == "create-sticker" or action == "mutate-sticker" or action == "undo"
+    }
+    when page == "outbox" {
+        yield action == "list" or action == "inspect" or action == "preview-enqueue-local" or action == "enqueue-local" or action == "cancel-local"
+    }
+    when page == "capsules" {
+        yield action == "list" or action == "inspect" or action == "preview-restore" or action == "restore-capsule"
+    }
+    yield action == "inspect" or action == "save-preferences"
+}
+
+export craft command_decision(page, action, capability_granted, confirmed) {
+    when not action_valid(page, action) {
+        yield "deny-unknown-action"
+    }
+    when kind(capability_granted) != "boolean" or kind(confirmed) != "boolean" {
+        yield "deny-invalid-authority"
+    }
+    when capability_granted != true {
+        yield "deny-capability"
+    }
+    when action == "preview-create" or action == "preview-enqueue-local" or action == "preview-restore" or action == "dismiss-preview" {
+        yield "allow-preview-only"
+    }
+    when action == "create-sticker" or action == "mutate-sticker" or action == "undo" or action == "enqueue-local" or action == "cancel-local" or action == "restore-capsule" or action == "save-preferences" {
+        when confirmed != true {
+            yield "deny-confirmation-required"
+        }
+        yield "request-local-transaction"
+    }
+    yield "allow-local-read"
+}
+
+export craft notification_visible(created_ms, expires_ms, now_ms, dismissed) {
+    when kind(created_ms) != "number" or kind(expires_ms) != "number" or kind(now_ms) != "number" or kind(dismissed) != "boolean" {
+        yield false
+    }
+    when created_ms < 0 or expires_ms < created_ms or now_ms < 0 {
+        yield false
+    }
+    yield created_ms <= now_ms and expires_ms > now_ms and dismissed == false
+}
+
+export craft undo_snapshot_required(action) {
+    yield action == "create-sticker" or action == "mutate-sticker" or action == "enqueue-local" or action == "restore-capsule" or action == "cancel-local"
+}
+
+export craft background_polling_allowed() {
+    yield false
+}
+
+export craft remote_delivery_claim_allowed() {
+    yield false
+}
+
+export craft hidden_clock_access_allowed() {
+    yield false
+}
