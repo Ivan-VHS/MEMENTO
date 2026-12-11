@@ -16,3 +16,10 @@ assert(shell["local_data_decision"]("local-store") == "allow-local-data-flow", "
 assert(shell["local_data_decision"]("remote-api") == "deny-remote-sync", "remote sync is denied by default")
 assert(shell["shell_component_valid"]("due-indicator"), "due-state component is registered")
 emit "MEMENTO_RIFT_REAPER_SHELL:PASS"
+
+make manifest := shell["shell_manifest"]()
+assert(manifest["schema"] == "vhs.application-shell.v1", "MEMENTO shell manifest schema")
+assert(manifest["layout"] == "local-first-life-workspace", "RIFT layout is local-first")
+assert(size(manifest["navigation"]) == 9, "RIFT navigation is complete")
+assert(manifest["interaction"]["time_source"] == "explicit-input", "RIFT receives time explicitly")
+assert(manifest["recovery"]["undo"] == "owner-and-version-checked", "RIFT undo is guarded")
