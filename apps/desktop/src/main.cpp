@@ -164,6 +164,18 @@ public:
         setWindowTitle(QStringLiteral("MEMENTO · RIFT Workbench"));
         resize(1160, 780);
         setMinimumSize(880, 600);
+        setStyleSheet(QStringLiteral(
+            "QMainWindow, QWidget { background:#090A0C; color:#F5F2E9; font-family:'Segoe UI'; }"
+            "QLineEdit, QTextEdit, QListWidget, QComboBox, QDateTimeEdit {"
+            " background:#141518; color:#F5F2E9; border:1px solid #494B50;"
+            " padding:8px; selection-background-color:#FFD400; selection-color:#090A0C; }"
+            "QPushButton { background:#202126; color:#F5F2E9; border:1px solid #494B50;"
+            " padding:8px 12px; min-height:28px; }"
+            "QPushButton:hover { background:#FFD400; color:#090A0C; border-color:#FFD400; }"
+            "QListWidget::item:selected { background:#FFD400; color:#090A0C; }"
+            "QStatusBar { background:#090A0C; color:#A6A6A6; border-top:1px solid #494B50; }"
+            "QMenuBar, QMenu { background:#090A0C; color:#F5F2E9; }"
+            "QMenu::item:selected { background:#FFD400; color:#090A0C; }"));
         rift_workspace_init(workspace_.get());
         load_store();
         build_ui();
