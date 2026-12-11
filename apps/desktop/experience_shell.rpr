@@ -70,3 +70,21 @@ export craft shell_component_valid(component) {
     when kind(component) != "text" { yield false }
     yield component == "inbox-list" or component == "task-card" or component == "memo-editor" or component == "alert-center" or component == "timeline" or component == "relationship-map" or component == "capsule-browser" or component == "undo-history" or component == "due-indicator" or component == "search-palette" or component == "notification-center"
 }
+
+export craft shell_manifest() {
+    yield {
+        "schema": "vhs.application-shell.v1",
+        "product": "MEMENTO RIFT",
+        "layout": "local-first-life-workspace",
+        "navigation": ["inbox", "tasks", "memos", "alerts", "timeline", "relationships", "capsule", "history", "settings"],
+        "chrome": ["title-bar", "workspace-switcher", "search-palette", "notification-center", "status-bar"],
+        "panels": [
+            {"id": "inbox", "dock": "left", "role": "due-and-captured-items"},
+            {"id": "record-editor", "dock": "center", "role": "task-and-memo-editor"},
+            {"id": "context-inspector", "dock": "right", "role": "relationships-and-metadata"},
+            {"id": "timeline", "dock": "bottom", "role": "explicit-time-history-projection"}
+        ],
+        "interaction": {"minimum_target_px": 44, "storage": "local-first", "remote_sync": false, "time_source": "explicit-input"},
+        "recovery": {"undo": "owner-and-version-checked", "capsules": "preview-before-restore"}
+    }
+}
