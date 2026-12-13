@@ -18,6 +18,16 @@ This profile turns the repository-wide 0→100 engineering standard into a local
 
 Build and test commands remain owned by the project getting-started guide and native CI workflows. This profile deliberately does not invent replacement commands or claim that a command was run locally.
 
+## Living knowledge engine
+
+The local textbook layer connects RIFT concepts to their owning contracts:
+
+- [Knowledge map](KNOWLEDGE_MAP.md) — human-readable paths through records, lifecycle and persistence.
+- [Document graph](../.knowledge/graph.json), [learning paths](../.knowledge/curriculum.yaml) and [glossary](../.knowledge/glossary.toml).
+- [Knowledge CLI](../tools/repository_knowledge.py) — offline graph validation and handbook search.
+
+Run `python tools/repository_knowledge.py verify` to validate the local map. Learning routes are encoded as a JSON subset of YAML 1.2 to keep the CLI dependency-light. The map distinguishes current local-first behavior from any future cloud-sync or hosted service plans.
+
 ## Project map
 
 The directories below are the current architectural landmarks, not a mandate to flatten or rename the codebase:
