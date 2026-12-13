@@ -1,5 +1,10 @@
 # MEMENTO
 
+![MEMENTO unified UI/UX hero](docs/uiux/hero.svg)
+
+**Unified UI/UX 2026:** shared components, accessibility and motion contract; [50-pattern product UX specification](docs/UTKA_UNIFIED_UI_UX_2026.md) (design inventory, not an implementation-status claim).
+
+
 ![Ivan-VHS](assets/ivan-vhs-brand.svg)
 
 **Local-first task and context contracts built around RIFT.**
