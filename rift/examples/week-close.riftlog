@@ -1,0 +1,20 @@
+RIFT-TAPE / 1
+WORKSPACE "week-close"
+CLOCK FROM HOST "2026-12-13T08:00:00Z"
+
++ "tax-review" TASK
+  TITLE "Review the tax documents"
+  PRIORITY 6
+  DUE "2026-12-15T12:00:00Z"
+  TAG "finance"
+  TAG "review"
+
++ "studio-note" MEMO
+  TITLE "Keep the sample source list"
+  BODY "Preserve source and rights notes with every print"
+
+~ "tax-review" ACTIVE => ARCHIVED AT CLOCK
+
+? DUE WITHIN 48h FROM CLOCK AS "upcoming"
+
+^ CAPSULE "week-close" KEEP 32
