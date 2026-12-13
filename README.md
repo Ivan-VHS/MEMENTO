@@ -150,7 +150,9 @@ validated workspace state
 
 ## Documentation and license
 
-- [Documentation index](docs/README.md) — topic catalog, implementation status and contracts.
+- [Documentation index](docs/README.md)
+- [Unified documentation standard](docs/UNIFIED_DOCUMENTATION_STANDARD.md)
+- [Documentation control](docs/DOCUMENTATION_CONTROL.md) — topic catalog, implementation status and contracts.
 - [Documentation compression and integrity standard](docs/DOCUMENTATION_COMPRESSION_STANDARD.md) — lossless documentation maintenance rules.
 
 - [RIFT v2 architecture](docs/RIFT_V2.md)
