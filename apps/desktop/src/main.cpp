@@ -1,6 +1,13 @@
 #include "memento/rift.h"
 
 #include <QApplication>
+
+#ifdef _WIN32
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#include <windows.h>
+#endif
 #include <QByteArray>
 #include <QCheckBox>
 #include <QComboBox>
@@ -504,6 +511,17 @@ private:
 
 int main(int argc, char **argv)
 {
+#ifdef _WIN32
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+    // Set process awareness before QApplication creates the first HWND.
+    // The live-window qualification verifies that this context is effective.
+    if (!SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2)
+        && GetLastError() != ERROR_ACCESS_DENIED) {
+        return 10;
+    }
+#endif
     QApplication application(argc, argv);
     application.setStyleSheet(QStringLiteral(
         "QMainWindow, QWidget { background:#050505; color:#FFFFFF; }"
