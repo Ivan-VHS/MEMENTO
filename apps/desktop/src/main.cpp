@@ -3,6 +3,8 @@
 #include <QApplication>
 #include <QByteArray>
 #include <QCheckBox>
+#include <QClipboard>
+#include <QDesktopServices>
 #include <QComboBox>
 #include <QCoreApplication>
 #include <QDateTime>
@@ -21,6 +23,7 @@
 #include <QStandardPaths>
 #include <QStatusBar>
 #include <QTemporaryDir>
+#include <QUrl>
 #include <QTextEdit>
 #include <QVBoxLayout>
 #include <QWidget>
@@ -255,6 +258,22 @@ private:
         buttons->addWidget(restore);
         buttons->addWidget(crystallize);
         right->addLayout(buttons);
+
+        auto *utility = new QGridLayout();
+        auto *refresh = new QPushButton(QStringLiteral("Refresh list"), page);
+        auto *clear_search = new QPushButton(QStringLiteral("Clear search"), page);
+        auto *copy_id = new QPushButton(QStringLiteral("Copy ID"), page);
+        auto *copy_record = new QPushButton(QStringLiteral("Copy record"), page);
+        auto *duplicate = new QPushButton(QStringLiteral("Duplicate"), page);
+        auto *open_folder = new QPushButton(QStringLiteral("Open store folder"), page);
+        utility->addWidget(refresh, 0, 0);
+        utility->addWidget(clear_search, 0, 1);
+        utility->addWidget(copy_id, 0, 2);
+        utility->addWidget(copy_record, 1, 0);
+        utility->addWidget(duplicate, 1, 1);
+        utility->addWidget(open_folder, 1, 2);
+        right->addLayout(utility);
+
         columns->addLayout(right, 2);
         outer->addLayout(columns, 1);
 
@@ -288,6 +307,24 @@ private:
             if (answer == QMessageBox::Yes) change_status(RIFT_STATUS_CRYSTALLIZED);
         });
         connect(upcoming, &QPushButton::clicked, this, [this] { show_upcoming(); });
+        connect(refresh, &QPushButton::clicked, this, [this] {
+            refresh_list();
+            status_->setText(QStringLiteral("List refreshed · data remains local"));
+        });
+        connect(clear_search, &QPushButton::clicked, this, [this] {
+            search_->clear();
+            refresh_list();
+        });
+        connect(copy_id, &QPushButton::clicked, this, [this] { copy_selected_id(); });
+        connect(copy_record, &QPushButton::clicked, this, [this] { copy_selected_record(); });
+        connect(duplicate, &QPushButton::clicked, this, [this] { duplicate_selected(); });
+        connect(open_folder, &QPushButton::clicked, this, [this] {
+            const QString directory = QFileInfo(path_).absolutePath();
+            if (!QDesktopServices::openUrl(QUrl::fromLocalFile(directory))) {
+                QMessageBox::warning(this, QStringLiteral("Open store folder"),
+                                     QStringLiteral("The system file manager could not be opened."));
+            }
+        });
         clear_form();
     }
 
@@ -536,6 +573,89 @@ private:
                                  QString::fromLatin1(rift_result_name(result)));
             return;
         }
+        if (persist()) {
+            refresh_list();
+            load_selected();
+        }
+    }
+
+    void copy_selected_id()
+    {
+        if (selected_id_.isEmpty()) {
+            QMessageBox::information(this, QStringLiteral("Select a record"),
+                                     QStringLiteral("Select a record before copying its ID."));
+            return;
+        }
+        QApplication::clipboard()->setText(selected_id_);
+        status_->setText(QStringLiteral("Record ID copied to clipboard"));
+    }
+
+    void copy_selected_record()
+    {
+        if (selected_id_.isEmpty()) {
+            QMessageBox::information(this, QStringLiteral("Select a record"),
+                                     QStringLiteral("Select a record before copying it."));
+            return;
+        }
+        const QByteArray id = selected_id_.toUtf8();
+        const rift_sticker *record = rift_workspace_find(workspace_.get(), id.constData());
+        if (record == nullptr) {
+            QMessageBox::warning(this, QStringLiteral("Record missing"),
+                                 QStringLiteral("The selected record no longer exists."));
+            return;
+        }
+        const QString payload = QStringLiteral(
+            "Title: %1\nType: %2\nStatus: %3\nPriority: %4\nTags: %5\nDue: %6\n\n%7")
+            .arg(QString::fromUtf8(record->title),
+                 type_name(record->type),
+                 status_name(record->status))
+            .arg(record->priority)
+            .arg(sticker_tags(*record),
+                 record->due_epoch_ms == 0u
+                     ? QStringLiteral("not set")
+                     : QDateTime::fromMSecsSinceEpoch(
+                           static_cast<qint64>(record->due_epoch_ms)).toLocalTime().toString(Qt::ISODate),
+                 QString::fromUtf8(record->body));
+        QApplication::clipboard()->setText(payload);
+        status_->setText(QStringLiteral("Record copied to clipboard"));
+    }
+
+    void duplicate_selected()
+    {
+        if (selected_id_.isEmpty()) {
+            QMessageBox::information(this, QStringLiteral("Select a record"),
+                                     QStringLiteral("Select a record before duplicating it."));
+            return;
+        }
+        const QByteArray source_id = selected_id_.toUtf8();
+        const rift_sticker *source = rift_workspace_find(workspace_.get(), source_id.constData());
+        if (source == nullptr) {
+            QMessageBox::warning(this, QStringLiteral("Record missing"),
+                                 QStringLiteral("The selected record no longer exists."));
+            return;
+        }
+
+        rift_sticker copy = *source;
+        const QByteArray new_id = QUuid::createUuid().toString(QUuid::WithoutBraces).toUtf8();
+        QString error;
+        if (!copy_text(copy.id, sizeof(copy.id), QString::fromUtf8(new_id),
+                       QStringLiteral("ID"), &error) ||
+            !copy_text(copy.title, sizeof(copy.title),
+                       QString::fromUtf8(source->title) + QStringLiteral(" (copy)"),
+                       QStringLiteral("Title"), &error)) {
+            QMessageBox::warning(this, QStringLiteral("Cannot duplicate record"), error);
+            return;
+        }
+        copy.status = static_cast<std::uint8_t>(RIFT_STATUS_ACTIVE);
+        copy.created_ms = now_ms();
+        copy.updated_ms = copy.created_ms;
+        const rift_result result = rift_workspace_add(workspace_.get(), &copy);
+        if (result != RIFT_OK) {
+            QMessageBox::warning(this, QStringLiteral("Duplicate rejected"),
+                                 QString::fromLatin1(rift_result_name(result)));
+            return;
+        }
+        selected_id_ = QString::fromUtf8(copy.id);
         if (persist()) {
             refresh_list();
             load_selected();
