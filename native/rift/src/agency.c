@@ -37,8 +37,8 @@ memento_agency_status memento_agency_merge(memento_agency *agency,
 memento_agency_status memento_agency_receipt(memento_agency *agency,
     const memento_privacy_receipt *receipt) {
     memento_privacy_receipt *row;
-    if (agency == NULL || receipt == NULL || agency->receipt_count >= MEMENTO_AGENCY_MAX)
-        return MEMENTO_AGENCY_FULL;
+    if (agency == NULL || receipt == NULL) return MEMENTO_AGENCY_INVALID;
+    if (agency->receipt_count >= MEMENTO_AGENCY_MAX) return MEMENTO_AGENCY_FULL;
     row = &agency->receipts[agency->receipt_count];
     memset(row, 0, sizeof(*row));
     if (!copy_text(row->subject, sizeof(row->subject), receipt->subject) ||
@@ -68,7 +68,7 @@ void memento_agency_forget_subject(memento_agency *agency, const char *subject) 
         if (agency->receipts[i].present && strcmp(agency->receipts[i].subject, subject) == 0)
             memset(&agency->receipts[i], 0, sizeof(agency->receipts[i]));
     for (i = 0u; i < agency->memory_count; ++i)
-        if (agency->memory[i].present && strcmp(agency->memory[i].scope, subject) == 0)
+        if (agency->memory[i].present && strcmp(agency->memory[i].subject, subject) == 0)
             memset(&agency->memory[i], 0, sizeof(agency->memory[i]));
 }
 
