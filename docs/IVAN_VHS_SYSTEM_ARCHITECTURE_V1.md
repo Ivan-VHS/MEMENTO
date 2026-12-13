@@ -34,14 +34,15 @@ This repository remains authoritative for its domain. Peer contributions are rev
 
 ## Peer contribution routes
 
-- **Reaper — incoming, candidate:** Optional user-authored workflow/automation contracts.
-- **DAK — incoming, candidate:** Native notification/service lifecycle declarations when supported.
-- **Ynifed — incoming, candidate:** Decision references stored as links, not duplicated rationale.
-- **SAM — incoming, candidate:** PR/merge outcome references for follow-up reminders.
-- **Kungen — incoming, candidate:** Optional lesson/training schedule references.
-
-Every transfer requires source/owner inspection, provenance and license review, compatibility analysis, adaptation, tests and a recorded ownership decision. Existing federations and language boundaries remain authoritative until explicitly versioned.
-
+- **Reaper — incoming, candidate:** Optional user-authored workflow/automation contracts
+- **DAK — incoming, candidate:** Native notification/service lifecycle declarations when supported
+- **Ynifed — incoming, candidate:** Decision references stored as links, not duplicated rationale
+- **SAM — incoming, candidate:** PR/merge outcome references for follow-up reminders
+- **Kungen — incoming, candidate:** Optional lesson/training schedule references
+- **Pytyliki — incoming, candidate:** Hardware benchmark receipts can be linked as evidence on a task or reminder; Pytyliki remains owner of measurement data.
+- **OPlague — incoming, candidate:** Device/package inspection and recovery receipts can be linked to follow-up tasks; no device action is triggered from MEMENTO.
+- **VentuSample — incoming, candidate:** Render/pack receipts can be linked to delivery reminders; audio graph and render state remain owned by VentuSample.
+- **Kaskad — incoming, candidate:** Open proof-obligation and publication references can be attached to reminders; mathematical claim status remains owned by Kaskad.
 ## Local guardrails
 
 - MEMENTO owns task, memo and alert lifecycle.
