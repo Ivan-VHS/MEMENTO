@@ -62,6 +62,13 @@ int main(void)
         RIFT_STATUS_CRYSTALLIZED, 180u) == RIFT_OK);
     assert(rift_workspace_transition(&workspace, "task-1",
         RIFT_STATUS_ACTIVE, 190u) == RIFT_INVALID_TRANSITION);
+    assert(rift_workspace_transition(&workspace, "task-1",
+        RIFT_STATUS_CRYSTALLIZED, 179u) == RIFT_INVALID_TRANSITION);
+    assert(rift_workspace_transition(&workspace, "missing",
+        RIFT_STATUS_ARCHIVED, 200u) == RIFT_NOT_FOUND);
+    assert(rift_workspace_transition(&workspace, "task-1",
+        RIFT_STATUS_CRYSTALLIZED, 179u) == RIFT_INVALID_TRANSITION);
+    assert(workspace.revision == 5u);
     assert(rift_workspace_replace(&workspace, &first) == RIFT_INVALID_TRANSITION);
 
     first.priority = 11;
