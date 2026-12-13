@@ -1,5 +1,8 @@
 # MEMENTO
 
+![MEMENTO — Ivan-VHS portfolio hero](docs/uiux/hero.svg)
+
+**IVAN-VHS / IMPERIAL NOIR & GLASS.** Проєкти портфеля мають спільну візуальну оболонку; призначення, технічні межі, зрілість і власна ідентичність кожного продукту залишаються визначальними.
 ![Ivan-VHS](assets/ivan-vhs-brand.svg)
 
 **Локальна система завдань і контекстних контрактів на основі RIFT.**
