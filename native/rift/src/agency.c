@@ -76,7 +76,7 @@ memento_agency_status memento_agency_remember(memento_agency *agency,
     const memento_scoped_memory *memory) {
     size_t i;
     if (agency == NULL || memory == NULL || !memory->present ||
-        memory->key[0] == '\0' || memory->scope[0] == '\0' ||
+        memory->key[0] == '\0' || memory->subject[0] == '\0' || memory->scope[0] == '\0' ||
         memory->consumer[0] == '\0') return MEMENTO_AGENCY_INVALID;
     for (i = 0u; i < agency->memory_count; ++i) {
         if (strcmp(agency->memory[i].key, memory->key) == 0) {
