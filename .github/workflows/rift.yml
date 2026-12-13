@@ -44,3 +44,8 @@ jobs:
           python -m reaper --check tests/reaper_application_checks.rpr
       - name: Run deterministic Reaper RIFT application checks
         run: python -m reaper --steps 10000000 tests/reaper_application_checks.rpr
+
+      - name: Check RIFT Reaper CLI entry point
+        run: python -m reaper --check rift/reaper_main.rpr
+      - name: Execute RIFT Reaper CLI entry point
+        run: python -m reaper --steps 10000000 rift/reaper_main.rpr | tee "$RUNNER_TEMP/memento-reaper-app.txt"
