@@ -1,0 +1,190 @@
+{
+  "product": "MEMENTO",
+  "primary_domain": "local-first tasks, memos, alerts, reminders and record lifecycle",
+  "architecture_mode": "domain_workbench",
+  "core": {
+    "name": "RIFT Capsule",
+    "responsibility": "Own typed personal/work records, lifecycle, local persistence, backup and recovery.",
+    "owner": "local_repository"
+  },
+  "layers": [
+    {
+      "id": "foundation",
+      "fit": "native",
+      "status": "mapped",
+      "path_anchors": [
+        "native/",
+        "rift/"
+      ],
+      "responsibility": "Stable record identities, timestamps and lifecycle primitives.",
+      "next_action": "Keep time, status and version semantics explicit."
+    },
+    {
+      "id": "contracts",
+      "fit": "native",
+      "status": "mapped",
+      "path_anchors": [
+        "rift/",
+        "docs/"
+      ],
+      "responsibility": "RIFT record shapes, workspace state and migration contracts.",
+      "next_action": "Validate unknown fields and schema/version boundaries."
+    },
+    {
+      "id": "systems",
+      "fit": "native",
+      "status": "mapped",
+      "path_anchors": [
+        "native/",
+        "rift/"
+      ],
+      "responsibility": "Inbox, Timeline, Capsule storage, Nudge and query services.",
+      "next_action": "Make lifecycle transitions canonical."
+    },
+    {
+      "id": "frameworks",
+      "fit": "adapted",
+      "status": "mapped",
+      "path_anchors": [
+        "native/",
+        "rift/"
+      ],
+      "responsibility": "Record validation, adapters and transactional API conventions.",
+      "next_action": "Ensure all adapters use the same domain API."
+    },
+    {
+      "id": "subroutines",
+      "fit": "native",
+      "status": "mapped",
+      "path_anchors": [
+        "integrations/",
+        "rift/"
+      ],
+      "responsibility": "Scheduling projections, thread links, backup and notification operations.",
+      "next_action": "Separate canonical state changes from best-effort notifications."
+    },
+    {
+      "id": "applications",
+      "fit": "adapted",
+      "status": "mapped",
+      "path_anchors": [
+        "apps/"
+      ],
+      "responsibility": "Personal/work record workbench.",
+      "next_action": "Complete one task lifecycle through the shared API."
+    },
+    {
+      "id": "tools",
+      "fit": "native",
+      "status": "mapped",
+      "path_anchors": [
+        "tools/",
+        "scripts/"
+      ],
+      "responsibility": "Archive, migration, backup and recovery utilities.",
+      "next_action": "Test restoration and corruption handling."
+    },
+    {
+      "id": "design",
+      "fit": "adapted",
+      "status": "mapped",
+      "path_anchors": [
+        "design-system/",
+        "assets/"
+      ],
+      "responsibility": "Record, timeline and reminder presentation.",
+      "next_action": "Keep due-state distinct from notification delivery."
+    },
+    {
+      "id": "coordination",
+      "fit": "adapted",
+      "status": "mapped",
+      "path_anchors": [
+        "federation/",
+        "integrations/"
+      ],
+      "responsibility": "Explicit links to decisions, merge outcomes and external references.",
+      "next_action": "Do not poll GitHub or peer systems implicitly."
+    },
+    {
+      "id": "flagship",
+      "fit": "adapted",
+      "status": "mapped",
+      "path_anchors": [
+        "apps/"
+      ],
+      "responsibility": "Workbench composition over the RIFT API.",
+      "next_action": "Verify accessibility, offline state and recoverable edits."
+    },
+    {
+      "id": "delivery",
+      "fit": "native",
+      "status": "mapped",
+      "path_anchors": [
+        "CMakeLists.txt",
+        ".github/",
+        "tests/"
+      ],
+      "responsibility": "Build, persistence, timezone, migration and backup/restore evidence.",
+      "next_action": "Add deterministic date and interrupted-migration tests."
+    }
+  ],
+  "integrations": [
+    {
+      "peer": "Ivan-VHS/Reaper",
+      "direction": "incoming",
+      "artifact": "Optional user-authored workflow/automation contracts",
+      "transfer_mode": "versioned_contract",
+      "maturity": "candidate",
+      "effect": "artifact_only"
+    },
+    {
+      "peer": "Ivan-VHS/DAK",
+      "direction": "incoming",
+      "artifact": "Native notification/service lifecycle declarations when supported",
+      "transfer_mode": "reference_artifact",
+      "maturity": "candidate",
+      "effect": "artifact_only"
+    },
+    {
+      "peer": "Ivan-VHS/Ynifed",
+      "direction": "incoming",
+      "artifact": "Decision references stored as links, not duplicated rationale",
+      "transfer_mode": "reference_artifact",
+      "maturity": "candidate",
+      "effect": "artifact_only"
+    },
+    {
+      "peer": "Ivan-VHS/SAM",
+      "direction": "incoming",
+      "artifact": "PR/merge outcome references for follow-up reminders",
+      "transfer_mode": "reference_artifact",
+      "maturity": "candidate",
+      "effect": "artifact_only"
+    },
+    {
+      "peer": "Ivan-VHS/Kungen",
+      "direction": "incoming",
+      "artifact": "Optional lesson/training schedule references",
+      "transfer_mode": "reference_artifact",
+      "maturity": "candidate",
+      "effect": "artifact_only"
+    }
+  ],
+  "guardrails": [
+    "MEMENTO owns task, memo and alert lifecycle.",
+    "Local-first storage is default; network transmission needs explicit authorization.",
+    "Failed notification does not change canonical record lifecycle.",
+    "A linked decision or merge event is a reference, not a duplicate record."
+  ],
+  "schema": "ivan-vhs.repository-architecture.v1",
+  "version": "1.0.0",
+  "portfolio": "Ivan-VHS",
+  "repository": "Ivan-VHS/MEMENTO",
+  "naming": {
+    "standard": "Ivan-VHS Naming Standard v1",
+    "wordmark": "Ivan-VHS",
+    "reserved_prefix": "VHS",
+    "preserve_domain_vocabulary": true
+  }
+}
