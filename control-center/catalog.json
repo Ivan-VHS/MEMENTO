@@ -84,8 +84,8 @@
       "items": [
         {
           "name": "Architecture Contracts",
-          "path": ".architecture",
-          "detail": "Модульные границы и capability contracts.",
+          "path": "native/function_access/README.md",
+          "detail": "Документация нативной границы доступа и её API.",
           "status": "docs"
         },
         {
@@ -138,8 +138,8 @@
       "items": [
         {
           "name": "Contracts",
-          "path": "contracts",
-          "detail": "Версионированные RIFT contracts.",
+          "path": ".realization",
+          "detail": "Реализационные записи и карта готовности компонентов.",
           "status": "partial"
         },
         {

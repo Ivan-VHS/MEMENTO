@@ -41,7 +41,7 @@ Qt desktop-приложение поверх native C11 RIFT API.
 
 ### Фреймворки и контракты
 
-- **Architecture Contracts** — `.architecture`: Модульные границы и capability contracts. [docs]
+- **Architecture Contracts** — `native/function_access/README.md`: Документация нативной границы доступа и её API. [docs]
 - **Native Function Access** — `native/function_access`: Нативная граница доступа к функциям. [partial]
 - **Native Language Examples** — `examples/native-languages`: Примеры межъязыкового слоя. [partial]
 - **CMake Build** — `CMakeLists.txt`: Корневая сборочная конфигурация. [primary]
@@ -54,7 +54,7 @@ Qt desktop-приложение поверх native C11 RIFT API.
 
 ### Остальные программные слои
 
-- **Contracts** — `contracts`: Версионированные RIFT contracts. [partial]
+- **Contracts** — `.realization`: Реализационные записи и карта готовности компонентов. [partial]
 - **Tests** — `tests`: Автоматические проверки. [partial]
 - **Documentation** — `docs`: Архитектура и миграции. [docs]
 - **CI Workflows** — `.github/workflows`: RIFT, native API и quality checks. [tool]
