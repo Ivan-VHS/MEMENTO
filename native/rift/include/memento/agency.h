@@ -40,6 +40,7 @@ typedef struct {
 typedef struct {
     char key[MEMENTO_AGENCY_TEXT];
     char value[MEMENTO_AGENCY_TEXT];
+    char subject[MEMENTO_AGENCY_TEXT];
     char scope[MEMENTO_AGENCY_TEXT];
     char consumer[MEMENTO_AGENCY_TEXT];
     uint64_t expires_ms;
