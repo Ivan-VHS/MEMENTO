@@ -17,10 +17,11 @@ The project already contains the adaptive MORA layout policy in [rift/mora_polic
 - The outbox remains bounded and idempotent; reaching capacity fails closed rather than dropping queued work.
 - Unknown or corrupt state is rejected without silent data loss.
 - No executable entry point is declared. This is a panel contract, not a native launcher.
+- When activated, the panel must render through native Mora host-panel widgets only; browser and WebView implementations are out of scope. The current maturity remains specified, not implemented.
 
 ## Responsive workspace
 
-The Mora panel consumes the existing MORA layout policy for desktop, tablet, mobile and web form factors. Reflow must preserve sticker identity, links, history and outbox state. Theme tokens come from the Mora host through `MORA_THEME_MODE`; the panel does not load remote theme assets.
+The future native Mora panel consumes the existing MORA layout policy for host-supported desktop, tablet and mobile form factors. Reflow must preserve sticker identity, links, history and outbox state. Theme tokens come from the Mora host through `MORA_THEME_MODE`; the panel does not load remote theme assets or embed a browser.
 
 ## Canonical project routes
 
@@ -29,10 +30,10 @@ The Mora panel consumes the existing MORA layout policy for desktop, tablet, mob
 - [RIFT v1 contract](../../docs/RIFT_V1.md)
 - [Adaptive MORA layout policy](../../rift/mora_policy.rpr)
 
-Any future native or browser UI must retain these data, time, recovery and privacy boundaries.
+Any future UI must be a native Mora host-panel surface and retain these data, time, recovery and privacy boundaries. Browser and WebView renderers are not an implementation target.
 ## Visual reference
 
-The future panel follows the warm boutique/editorial target: linen and ivory content surfaces, espresso/cocoa structure, sand and champagne secondary surfaces, and restrained burgundy/clay accents. Use soft diffuse lighting, matte materials and a calm hierarchy while keeping sticker priority, overdue state and recovery status explicit in text and icons. This is a design target, not a claim that a rendered panel has passed contrast or accessibility validation.
+The future native panel uses the shared Imperial Noir tonal system: #070707 foundation, #111315 work surfaces, #FFFFFF primary text, #A6A6A6 supporting text and #FFD700 for primary actions/focus. C/G tonic is the stable shell role; Eb/Bb minor-third content is secondary; G/D perfect-fifth actions receive the gold accent. Sticker priority, overdue state and recovery status remain explicit in text and icons. This is a design target, not a claim that the panel has been implemented or validated.
 
 ## Mora window profile
 
