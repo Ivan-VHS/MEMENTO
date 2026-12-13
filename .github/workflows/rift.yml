@@ -37,3 +37,10 @@ jobs:
         run: python -m reaper --steps 10000000 tests/rift_contract_checks.rpr
       - name: Verify Capsule save and restore
         run: python -m reaper --capsule-root "$RUNNER_TEMP/memento-rift-capsules" tests/rift_capsule_checks.rpr
+
+      - name: Check Reaper RIFT application layer
+        run: |
+          python -m reaper --check rift/reaper_application.rpr
+          python -m reaper --check tests/reaper_application_checks.rpr
+      - name: Run deterministic Reaper RIFT application checks
+        run: python -m reaper --steps 10000000 tests/reaper_application_checks.rpr
