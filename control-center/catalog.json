@@ -1,0 +1,174 @@
+{
+  "schema": "ivhs.control-center.v1",
+  "repo": "Ivan-VHS/MEMENTO",
+  "product": "MEMENTO",
+  "center": "RIFT Capsule Control Center",
+  "tagline": "Главный центр задач, заметок, напоминаний и локального контекста.",
+  "description": "Навигация по RIFT record model, Capsule persistence, lifecycle transitions, Timeline, Nudge и native API. Локальные данные остаются локальными; cloud sync не подразумевается.",
+  "mainApplication": {
+    "name": "MEMENTO RIFT Workbench",
+    "path": "apps/desktop/src/main.cpp",
+    "role": "Qt desktop-приложение поверх native C11 RIFT API.",
+    "status": "host"
+  },
+  "groups": [
+    {
+      "id": "apps",
+      "title": "Системные приложения",
+      "items": [
+        {
+          "name": "RIFT Workbench",
+          "path": "apps/desktop/src/main.cpp",
+          "detail": "Создание и редактирование task, memo и alert records.",
+          "status": "primary"
+        },
+        {
+          "name": "Desktop Build",
+          "path": "apps/desktop/CMakeLists.txt",
+          "detail": "Сборочная конфигурация desktop application.",
+          "status": "tool"
+        }
+      ]
+    },
+    {
+      "id": "helpers",
+      "title": "Вспомогательные приложения",
+      "items": [
+        {
+          "name": "Realization Gate",
+          "path": "tools/realization_gate.c",
+          "detail": "Проверка формализованных требований.",
+          "status": "tool"
+        },
+        {
+          "name": "Brand Validator",
+          "path": "scripts/verify_ivhs_brand.py",
+          "detail": "Проверка брендовой целостности.",
+          "status": "tool"
+        }
+      ]
+    },
+    {
+      "id": "systems",
+      "title": "Системы и подсистемы",
+      "items": [
+        {
+          "name": "Native RIFT Core",
+          "path": "native/rift/src",
+          "detail": "Нативная реализация RIFT.",
+          "status": "partial"
+        },
+        {
+          "name": "RIFT Public Interface",
+          "path": "native/rift/include",
+          "detail": "Публичные типы и API-контракты.",
+          "status": "partial"
+        },
+        {
+          "name": "RIFT Test Suite",
+          "path": "native/rift/tests",
+          "detail": "Тесты record и state transitions.",
+          "status": "partial"
+        },
+        {
+          "name": "Capsule Workspace",
+          "path": "apps/desktop/src/main.cpp",
+          "detail": "Desktop-вызовы API и локальный workspace.",
+          "status": "host"
+        }
+      ]
+    },
+    {
+      "id": "frameworks",
+      "title": "Фреймворки и контракты",
+      "items": [
+        {
+          "name": "Architecture Contracts",
+          "path": ".architecture",
+          "detail": "Модульные границы и capability contracts.",
+          "status": "docs"
+        },
+        {
+          "name": "Native Function Access",
+          "path": "native/function_access",
+          "detail": "Нативная граница доступа к функциям.",
+          "status": "partial"
+        },
+        {
+          "name": "Native Language Examples",
+          "path": "examples/native-languages",
+          "detail": "Примеры межъязыкового слоя.",
+          "status": "partial"
+        },
+        {
+          "name": "CMake Build",
+          "path": "CMakeLists.txt",
+          "detail": "Корневая сборочная конфигурация.",
+          "status": "primary"
+        }
+      ]
+    },
+    {
+      "id": "design",
+      "title": "Графика и дизайн",
+      "items": [
+        {
+          "name": "IVHS Color System",
+          "path": "design-system/ivhs-color-system-v1.css",
+          "detail": "Общие цветовые токены.",
+          "status": "primary"
+        },
+        {
+          "name": "Ivan-VHS Brand",
+          "path": "assets/ivan-vhs-brand.svg",
+          "detail": "Общий брендовый знак.",
+          "status": "docs"
+        },
+        {
+          "name": "UI / UX Guide",
+          "path": "docs/UTKA_UNIFIED_UI_UX_2026.md",
+          "detail": "Общий контракт интерфейса и доступности.",
+          "status": "docs"
+        }
+      ]
+    },
+    {
+      "id": "layers",
+      "title": "Остальные программные слои",
+      "items": [
+        {
+          "name": "Contracts",
+          "path": "contracts",
+          "detail": "Версионированные RIFT contracts.",
+          "status": "partial"
+        },
+        {
+          "name": "Tests",
+          "path": "tests",
+          "detail": "Автоматические проверки.",
+          "status": "partial"
+        },
+        {
+          "name": "Documentation",
+          "path": "docs",
+          "detail": "Архитектура и миграции.",
+          "status": "docs"
+        },
+        {
+          "name": "CI Workflows",
+          "path": ".github/workflows",
+          "detail": "RIFT, native API и quality checks.",
+          "status": "tool"
+        }
+      ]
+    }
+  ],
+  "links": {
+    "repo": "https://github.com/Ivan-VHS/MEMENTO",
+    "readme": "https://github.com/Ivan-VHS/MEMENTO/blob/main/README.md",
+    "architecture": "https://github.com/Ivan-VHS/MEMENTO/blob/main/ARCHITECTURE.md",
+    "actions": "https://github.com/Ivan-VHS/MEMENTO/actions",
+    "releases": "https://github.com/Ivan-VHS/MEMENTO/releases",
+    "security": "https://github.com/Ivan-VHS/MEMENTO/security"
+  }
+}
