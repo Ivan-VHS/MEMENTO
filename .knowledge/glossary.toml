@@ -1,0 +1,21 @@
+schema_version = 1
+
+[terms.RIFT]
+name = "RIFT record model"
+definition = "The versioned record and contract layer used to represent local-first tasks, context and related state."
+
+[terms.sticker]
+name = "Sticker"
+definition = "A small typed unit of task or context information whose identity and lifecycle are governed by the RIFT contract."
+
+[terms.capsule]
+name = "Capsule"
+definition = "A bounded persistence artifact used to save and restore a declared state snapshot."
+
+[terms.lifecycle]
+name = "Lifecycle"
+definition = "The permitted state transitions and terminal conditions for a record, task or capsule."
+
+[terms.local_first]
+name = "Local-first"
+definition = "An architecture in which local data and operation remain primary; this does not imply an implemented cloud synchronization service."
