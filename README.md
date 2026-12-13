@@ -14,6 +14,11 @@ MEMENTO models tasks, memos and alerts as typed, versioned records. Its implemen
 [![RIFT verification](https://github.com/Ivan-VHS/MEMENTO/actions/workflows/rift.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/MEMENTO/actions/workflows/rift.yml)
 [![Native function access](https://github.com/Ivan-VHS/MEMENTO/actions/workflows/function-access-c.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/MEMENTO/actions/workflows/function-access-c.yml)
 
+
+## Repository handbook
+
+Руководство RIFT: [старт](docs/handbook/index.md) · [учебный маршрут](docs/handbook/LEARNING_PATH.md) · [архитектура](docs/handbook/ARCHITECTURE_MAP.md) · [качество и recovery](docs/handbook/QUALITY_AND_COMPLETION.md).
+
 ## Desktop application
 
 [**Download MEMENTO RIFT Workbench — Windows x64**](https://github.com/Ivan-VHS/MEMENTO/releases)
