@@ -37,3 +37,7 @@
 - [Documentation control](DOCUMENTATION_CONTROL.md) — MEMENTO-specific rules for RIFT schemas, time units, state revisions and lifecycle semantics.
 
 **Evidence rule:** a schema or design is not a running feature. Keep the Reaper reference-runtime and native C11 implementation scopes separate; describe MORA and other host adapters as specified until executable integration is verified.
+
+## Language identity additions
+
+- [RIFT Temporal Tape v1](RIFT_TEMPORAL_TAPE_V1.md) — proposed append-only record-event notation with explicit clock injection and deterministic projections.
