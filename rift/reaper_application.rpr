@@ -1,0 +1,36 @@
+# RIFT Reaper application layer: typed input validation and deterministic brief.
+# Persistence, snapshots and recovery remain in the MEMENTO Capsule owner.
+# This module performs no hidden clock read, background polling or remote sync.
+import "domain.rpr" as rift
+import "notifications.rpr" as notifications
+
+export craft rift_brief_valid(stickers, now_ms, horizon_ms) {
+    when kind(stickers) != "list" or size(stickers) > rift["MAX_STICKERS"] { yield false }
+    when kind(now_ms) != "number" or kind(horizon_ms) != "number" { yield false }
+    when now_ms < 0 or now_ms % 1 != 0 or horizon_ms < 0 or horizon_ms > 2592000000 or horizon_ms % 1 != 0 { yield false }
+    yield true
+}
+
+export craft build_rift_brief(stickers, now_ms, horizon_ms) {
+    when not rift_brief_valid(stickers, now_ms, horizon_ms) { yield ["DENY_INVALID_RIFT_BRIEF_INPUT"] }
+    each sticker in stickers {
+        rift["validate_sticker"](sticker)
+    }
+    make feed := notifications["compute_notification_feed"](stickers, now_ms, horizon_ms)
+    yield {
+        "schema": "memento.rift.reaper-brief.v1",
+        "generated_at_ms": now_ms,
+        "horizon_ms": horizon_ms,
+        "sticker_count": size(stickers),
+        "notification_count": size(feed),
+        "notifications": feed,
+        "durable": false
+    }
+}
+
+export craft state_revision_admission(expected_revision, current_revision) {
+    when kind(expected_revision) != "number" or kind(current_revision) != "number" { yield "deny-invalid-revision" }
+    when expected_revision < 0 or current_revision < 0 or expected_revision % 1 != 0 or current_revision % 1 != 0 { yield "deny-invalid-revision" }
+    when expected_revision != current_revision { yield "deny-stale-state-revision" }
+    yield "admit-single-writer-candidate"
+}
