@@ -12,9 +12,15 @@ on:
       - "examples/native-languages/**"
       - "docs/NATIVE_POLYGLOT_TOOLCHAIN_V1.md"
   workflow_dispatch:
+  schedule:
+    - cron: "27 04 * * 2"
 
 permissions:
   contents: read
+
+concurrency:
+  group: memento-polyglot-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   embedded-c-and-assembly:
@@ -59,6 +65,7 @@ jobs:
             -o "$RUNNER_TEMP/ivhs-cortex-m4-barrier.o"
 
   swift-6:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     name: Swift 6, SwiftPM and C ABI interoperability
     runs-on: macos-latest
     steps:
