@@ -1,5 +1,9 @@
 # MEMENTO
 
+![MEMENTO — Ivan-VHS portfolio hero](docs/uiux/hero.svg)
+
+**IVAN-VHS / IMPERIAL NOIR & GLASS.** Проєкт є частиною інженерного портфеля зі спільною візуальною оболонкою; локальна модель записів MEMENTO, семантика життєвого циклу та межі відновлення залишаються визначальними. [Стандарт бренду портфеля](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVAN_VHS_PORTFOLIO_BRAND_STANDARD_V1.md).
+
 ![Ivan-VHS](assets/ivan-vhs-brand.svg)
 
 **Локальна система завдань і контекстних контрактів на основі RIFT.**
