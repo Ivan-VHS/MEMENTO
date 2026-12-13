@@ -48,4 +48,8 @@ jobs:
       - name: Check RIFT Reaper CLI entry point
         run: python -m reaper --check rift/reaper_main.rpr
       - name: Execute RIFT Reaper CLI entry point
-        run: python -m reaper --steps 10000000 rift/reaper_main.rpr | tee "$RUNNER_TEMP/memento-reaper-app.txt"
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m reaper --steps 10000000 rift/reaper_main.rpr | tee "$RUNNER_TEMP/memento-reaper-app.txt"
+          grep -qx "MEMENTO_REAPER_RIFT_APP:READY" "$RUNNER_TEMP/memento-reaper-app.txt"
