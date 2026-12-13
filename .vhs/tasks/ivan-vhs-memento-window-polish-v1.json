@@ -1,0 +1,47 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "ivan-vhs-memento-window-polish-v1",
+  "repository": "Ivan-VHS/MEMENTO",
+  "task_kind": "code",
+  "primary_workstream": "domain-integration-engineering",
+  "primary_language": "cpp",
+  "selected_languages": [
+    "cpp",
+    "cmake",
+    "markdown",
+    "json"
+  ],
+  "rationale": "C++17 and Qt Widgets own the native MEMENTO workspace; a small pure motion policy is kept separate from the RIFT domain and persistence contract.",
+  "branch": "feat/ivan-vhs-memento-window-polish-v1",
+  "changed_artifacts": [
+    "apps/desktop/CMakeLists.txt",
+    "apps/desktop/src/main.cpp",
+    "apps/desktop/src/ui_motion.hpp",
+    "apps/desktop/src/ui_motion.cpp",
+    "apps/desktop/tests/test_ui_motion.cpp",
+    ".vhs/tasks/ivan-vhs-memento-window-polish-v1.json",
+    "docs/engineering/next10/ivan-vhs-memento-window-polish-v1.md"
+  ],
+  "verification": {
+    "motion_policy_test": "compiled and executed locally with C++17 warnings-as-errors; PASS",
+    "Qt6_desktop_build": "not run in this environment",
+    "RIFT_persistence_smoke": "not run in this environment",
+    "visual_and_accessibility_review": "pending Windows/Linux GUI session and PR CI"
+  },
+  "boundaries": {
+    "preserved": [
+      "RIFT sticker schema",
+      "deterministic now_ms input for notifications",
+      "local-only transactional persistence",
+      "existing lifecycle transitions",
+      "existing reminder projection"
+    ],
+    "not_added": [
+      "network sync",
+      "hidden polling",
+      "push delivery",
+      "background notification service",
+      "domain timing derived from animation"
+    ]
+  }
+}
