@@ -15,6 +15,7 @@ extern "C" {
 #define RIFT_BODY_CAP 2049u
 #define RIFT_TAG_CAP 65u
 #define RIFT_MAX_RESULTS RIFT_MAX_STICKERS
+#define RIFT_MAX_FOCUS_RESULTS RIFT_MAX_STICKERS
 
 typedef enum rift_type {
     RIFT_TYPE_TASK = 0,
@@ -76,6 +77,36 @@ typedef struct rift_notification {
     uint8_t urgency;
 } rift_notification;
 
+typedef struct rift_attention_projection {
+    const rift_sticker *visible[RIFT_MAX_FOCUS_RESULTS];
+    const rift_sticker *collapsed[RIFT_MAX_FOCUS_RESULTS];
+    size_t visible_count;
+    size_t collapsed_count;
+    uint64_t source_revision;
+} rift_attention_projection;
+
+typedef enum rift_silence_effect {
+    RIFT_EFFECT_LOCAL_USER_ACTION = 0,
+    RIFT_EFFECT_ANALYTICS,
+    RIFT_EFFECT_TRACKING,
+    RIFT_EFFECT_TELEMETRY,
+    RIFT_EFFECT_NETWORK,
+    RIFT_EFFECT_NOTIFICATION,
+    RIFT_EFFECT_RECOMMENDATION,
+    RIFT_EFFECT_OPTIMIZATION,
+    RIFT_EFFECT_BACKGROUND_AUTOMATION
+} rift_silence_effect;
+
+typedef enum rift_effect_decision {
+    RIFT_EFFECT_ALLOW = 0,
+    RIFT_EFFECT_SUPPRESS,
+    RIFT_EFFECT_DEFER_TO_HOST
+} rift_effect_decision;
+
+typedef struct rift_silence_zone {
+    uint8_t active;
+} rift_silence_zone;
+
 typedef struct rift_query {
     const char *text;
     const char *exact_tag;
@@ -101,6 +132,16 @@ size_t rift_workspace_query(const rift_workspace *workspace,
                             const rift_query *query,
                             const rift_sticker **output,
                             size_t capacity);
+/* Pure projection: visible items sort by priority, then earliest due time.
+ * Pointers remain valid only while the source workspace is not mutated. */
+rift_result rift_workspace_attention_project(const rift_workspace *workspace,
+                                             size_t visible_limit,
+                                             rift_attention_projection *projection);
+rift_result rift_silence_effect_gate(const rift_silence_zone *zone,
+                                    rift_silence_effect effect,
+                                    uint8_t explicit_user_action,
+                                    rift_effect_decision *decision);
+
 size_t rift_workspace_notifications(const rift_workspace *workspace,
                                     uint64_t now_ms,
                                     uint64_t horizon_ms,
