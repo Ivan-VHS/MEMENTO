@@ -1,5 +1,7 @@
 # MEMENTO
 
+![Ivan-VHS](assets/ivan-vhs-brand.svg)
+
 **Local-first task and context contracts built around RIFT.**
 
 MEMENTO models tasks, memos and alerts as typed, versioned records. Its implementation focuses on bounded state, deterministic projections, explicit persistence and safe recovery. The repository currently provides data contracts, reference-runtime examples and native C11 libraries; it does not provide a production desktop application.
@@ -148,9 +150,29 @@ validated workspace state
 
 ## Documentation and license
 
+- [Documentation index](docs/README.md)
+- [Unified documentation standard](docs/UNIFIED_DOCUMENTATION_STANDARD.md)
+- [Documentation control](docs/DOCUMENTATION_CONTROL.md) — topic catalog, implementation status and contracts.
+- [Documentation compression and integrity standard](docs/DOCUMENTATION_COMPRESSION_STANDARD.md) — lossless documentation maintenance rules.
+
 - [RIFT v2 architecture](docs/RIFT_V2.md)
 - [RIFT v1 contract](docs/RIFT_V1.md)
 - [MORA integration contract](integrations/mora/README.md)
 - [RIFT source entry point](rift/main.rpr)
 
 Preserve explicit time injection, bounded state and fail-closed behavior. See [LICENSE](LICENSE) for redistribution terms.
+
+## Shared visual system
+
+This repository follows the [IVHS Triad 22 color system](design-system/IVHS_COLOR_SYSTEM_V1.md). Validate the canonical 22-color token contract with `python design-system/validate_palette.py`.
+
+
+## Ivan-VHS brand standard
+
+This repository follows the [Ivan-VHS brand standard](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVAN_VHS_BRAND_STANDARD_V1.md) for the parent publisher lockup. The product identity, scope and technical maturity remain primary.
+
+
+## New contributor resources
+
+- [Getting started](GETTING_STARTED.md) — build, run, and verify the first supported workflow.
+- [FAQ](FAQ.md) — answers to common beginner questions and project boundaries.
