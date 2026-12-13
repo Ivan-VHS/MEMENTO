@@ -7,12 +7,16 @@ on:
       - "docs/NATIVE_LANGUAGE_SUPPORT_V1.md"
       - ".vhs/tasks/native-language-support-v1.json"
       - ".github/workflows/native-language-support.yml"
+  workflow_dispatch:
+  schedule:
+    - cron: "17 04 * * 2"
 
 permissions:
   contents: read
 
 jobs:
   native-bridge:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - name: Configure Git SHA-256 object format
