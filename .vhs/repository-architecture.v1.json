@@ -169,6 +169,38 @@
       "transfer_mode": "reference_artifact",
       "maturity": "candidate",
       "effect": "artifact_only"
+    },
+    {
+      "peer": "Ivan-VHS/Pytyliki",
+      "direction": "incoming",
+      "artifact": "Hardware benchmark receipts can be linked as evidence on a task or reminder; Pytyliki remains owner of measurement data.",
+      "transfer_mode": "reference_artifact",
+      "maturity": "candidate",
+      "effect": "artifact_only"
+    },
+    {
+      "peer": "Ivan-VHS/OPlague",
+      "direction": "incoming",
+      "artifact": "Device/package inspection and recovery receipts can be linked to follow-up tasks; no device action is triggered from MEMENTO.",
+      "transfer_mode": "reference_artifact",
+      "maturity": "candidate",
+      "effect": "artifact_only"
+    },
+    {
+      "peer": "Ivan-VHS/VentuSample",
+      "direction": "incoming",
+      "artifact": "Render/pack receipts can be linked to delivery reminders; audio graph and render state remain owned by VentuSample.",
+      "transfer_mode": "reference_artifact",
+      "maturity": "candidate",
+      "effect": "artifact_only"
+    },
+    {
+      "peer": "Ivan-VHS/Kaskad",
+      "direction": "incoming",
+      "artifact": "Open proof-obligation and publication references can be attached to reminders; mathematical claim status remains owned by Kaskad.",
+      "transfer_mode": "reference_artifact",
+      "maturity": "candidate",
+      "effect": "artifact_only"
     }
   ],
   "guardrails": [
