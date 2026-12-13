@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "id": "memento",
+  "name": "MEMENTO",
+  "summary": "Локальная рабочая станция задач, заметок и напоминаний",
+  "description": "Локальный интерфейс для задач, заметок, напоминаний, временной шкалы и восстановления рабочего пространства.",
+  "category": "system",
+  "accent": "#FFE600",
+  "capabilities": [
+    "Task records",
+    "Memo editor",
+    "Alert centre",
+    "Timeline and threads",
+    "Local archive and recovery"
+  ],
+  "entrypoint": {
+    "kind": "python",
+    "path": "tools/mora_launcher.py",
+    "platforms": [
+      "windows",
+      "linux",
+      "macos"
+    ],
+    "requires": [
+      "Python 3.10+",
+      "Built MEMENTO Desktop target",
+      "Qt 6.4+",
+      "CMake 3.21+"
+    ]
+  },
+  "integration": {
+    "theme_environment": "MORA_THEME_MODE",
+    "themes": [
+      "dark",
+      "light"
+    ],
+    "window_mode": "separate-native-window",
+    "local_only": true
+  }
+}
