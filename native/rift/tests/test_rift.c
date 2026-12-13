@@ -80,7 +80,7 @@ int main(void)
         assert(projection.source_revision == workspace.revision);
         assert(projection.visible_count == 1u && projection.collapsed_count == 2u);
         assert(strcmp(projection.visible[0]->id, "task-urgent") == 0);
-        assert(strcmp(projection.collapsed[0]->id, "task-1") == 0);
+        assert(strcmp(projection.collapsed[0]->id, "memo-1") == 0);
         assert(strcmp(projection.collapsed[1]->id, "task-low") == 0);
         assert(rift_workspace_attention_project(&workspace, 0u, &projection) == RIFT_INVALID_ARGUMENT);
 
