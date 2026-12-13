@@ -9,7 +9,8 @@
 - [Project overview](../README.md) — product scope, requirements, current desktop boundary and build entry points.
 - [RIFT v2 architecture](RIFT_V2.md) — current workspace, record, lifecycle, persistence and recovery model.
 - [RIFT v1 contract](RIFT_V1.md) — original versioned RIFT record contract.
-- [Documentation control](DOCUMENTATION_CONTROL.md) — evidence, schema, lifecycle and recovery publication gates.
+
+- [Documentation control](DOCUMENTATION_CONTROL.md) — MEMENTO-specific rules for RIFT schemas, time units, state revisions and lifecycle semantics.
 
 ## RIFT and application contracts
 
@@ -34,6 +35,5 @@
 - [Ivan-VHS unified documentation standard](https://github.com/Ivan-VHS/DAK/blob/main/docs/UNIFIED_DOCUMENTATION_STANDARD.md) — shared maturity, evidence, localization and lossless-compaction rules.
 
 - [Documentation compression and integrity standard](DOCUMENTATION_COMPRESSION_STANDARD.md) — remove repetition without losing contracts, limits, diagnostics, recovery or evidence.
-- [Documentation control](DOCUMENTATION_CONTROL.md) — MEMENTO-specific rules for RIFT schemas, time units, state revisions and lifecycle semantics.
 
 **Evidence rule:** a schema or design is not a running feature. Keep the Reaper reference-runtime and native C11 implementation scopes separate; describe MORA and other host adapters as specified until executable integration is verified.
