@@ -1,5 +1,9 @@
 # MEMENTO
 
+![MEMENTO — Ivan-VHS portfolio hero](docs/uiux/hero.svg)
+
+**IVAN-VHS / IMPERIAL NOIR & GLASS.** 本项目采用统一的作品集视觉外壳，同时保留 MEMENTO 的本地优先记录模型、生命周期语义与恢复边界。[作品集品牌规范](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVAN_VHS_PORTFOLIO_BRAND_STANDARD_V1.md)。
+
 ![Ivan-VHS](assets/ivan-vhs-brand.svg)
 
 **基于 RIFT 的本地优先任务与上下文契约系统。**
