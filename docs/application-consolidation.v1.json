@@ -1,0 +1,83 @@
+{
+  "schema": "ivhs.application-consolidation.v1",
+  "project": "MEMENTO",
+  "status": "contract-added; implementation remains gated by source and test evidence",
+  "product_boundary": "MEMENTO is a local-first attention workspace built around RIFT task, memo and alert records, deterministic projections, Capsule snapshots and stale-safe recovery.",
+  "application_shape": [
+    {
+      "owner": "RIFT domain core",
+      "responsibility": "Owns typed sticker validation, task/memo/alert lifecycle, relations and revision semantics."
+    },
+    {
+      "owner": "Workspace state",
+      "responsibility": "Owns sticker collection, links, bounded history, local outbox and workspace revision."
+    },
+    {
+      "owner": "Projection layer",
+      "responsibility": "Derives notifications from explicit now/horizon inputs and returns deterministic records."
+    },
+    {
+      "owner": "Capsule persistence",
+      "responsibility": "Owns atomic snapshots, schema/version checks and recovery semantics."
+    },
+    {
+      "owner": "Workbench UI",
+      "responsibility": "Qt desktop invokes the native C11 RIFT API; UI state is separate from durable domain state."
+    },
+    {
+      "owner": "Reaper reference examples",
+      "responsibility": "Remain conformance/contract examples, not an assumed native backend replacement."
+    }
+  ],
+  "canonical_workflows": [
+    "Create or import a typed sticker and validate every field/relationship.",
+    "Apply a lifecycle transition through the domain API and increment revision exactly once.",
+    "Update relationships and local outbox within bounded capacity and idempotency rules.",
+    "Project upcoming due records from explicitly supplied time and horizon.",
+    "Save a Capsule snapshot, inspect history and restore only under stale-state checks."
+  ],
+  "shared_contracts": [
+    "All domain mutations flow through one RIFT state API; UI widgets do not mutate serialized fields directly.",
+    "Versioned sticker/state/history/layout and notification schemas remain canonical.",
+    "Undo restores complete before/after state and rejects stale snapshots.",
+    "Notification projection is pure: no hidden wall clock, background polling, OS notification or network delivery.",
+    "Local outbox means queued local intent, not successful remote synchronization."
+  ],
+  "entrypoints": [
+    "Qt 6 desktop build under `apps/desktop`.",
+    "Native RIFT C11 library and tests under `native/rift`.",
+    "Reaper conformance examples under `rift/main.rpr` and `tests/*_checks.rpr`."
+  ],
+  "state_and_lifecycle": "Workspace revision is monotonic. Domain history is bounded and distinct from immutable Capsule snapshot history. A restored snapshot must match the recorded after-state before undo/redo proceeds. UI expansion, selection and focus never alter domain lifecycle.",
+  "diagnostics": "Use explicit typed outcomes for invalid sticker, illegal transition, duplicate/stale revision, capacity full, schema mismatch, corrupt snapshot and failed atomic persistence. Preserve the last valid snapshot after any failed write.",
+  "security_boundary": "Local-first only. No background polling, push delivery, implicit network sync or remote peer action. Persistence must be atomic and path-confined. Unknown schema versions and malformed records fail closed.",
+  "verification_baseline": [
+    "`python -m reaper --check rift/main.rpr`",
+    "`python -m reaper tests/rift_contract_checks.rpr`",
+    "`python -m reaper --capsule-root .memento/test-capsules tests/rift_capsule_checks.rpr`",
+    "`cmake -S native/rift -B build/rift -DBUILD_TESTING=ON`",
+    "`cmake --build build/rift --parallel`",
+    "`ctest --test-dir build/rift --output-on-failure`"
+  ],
+  "unqualified_capabilities": [
+    "Cloud sync or peer mesh delivery.",
+    "Unbounded notification background service.",
+    "A second workspace database hidden in the UI.",
+    "Claiming complete parity between native C11 and Reaper reference execution without differential tests."
+  ],
+  "implementation_sequence": [
+    "Make the native RIFT API the only UI mutation boundary and remove duplicate screen-local rules.",
+    "Group UI actions by the task lifecycle: capture, triage, plan, notify, archive and recover.",
+    "Consolidate persistence, history and outbox updates into failure-atomic workspace commands.",
+    "Add deterministic full-workflow fixtures, crash/recovery tests and stale/duplicate operation tests.",
+    "Enable MORA panel integration only after schema and lifecycle parity are verified."
+  ],
+  "acceptance": {
+    "single_owner_per_operation": true,
+    "versioned_request_result_contract": true,
+    "deterministic_errors": true,
+    "explicit_state_and_effects": true,
+    "module_and_end_to_end_tests": true,
+    "no_unverified_backend_parity": true
+  }
+}
