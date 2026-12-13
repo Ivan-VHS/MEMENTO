@@ -1,5 +1,8 @@
 # MEMENTO
 
+![MEMENTO — Ivan-VHS portfolio hero](docs/uiux/hero.svg)
+
+**IVAN-VHS / IMPERIAL NOIR & GLASS.** 作品集采用统一的视觉外壳；每个产品自身的用途、技术边界、成熟度与身份仍是首要准则。
 ![Ivan-VHS](assets/ivan-vhs-brand.svg)
 
 **基于 RIFT 的本地优先任务与上下文契约系统。**
