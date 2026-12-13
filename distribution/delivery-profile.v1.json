@@ -1,0 +1,46 @@
+{
+  "schema": "ivan-vhs.project-delivery-profile.v1",
+  "version": 1,
+  "project": "memento",
+  "repository": "Ivan-VHS/MEMENTO",
+  "artifact": {
+    "workflow": "MEMENTO Desktop Build and Release",
+    "name": "MEMENTO-Desktop-windows-x64",
+    "kind": "local-first-rift-workbench",
+    "current_formats": [
+      "windows-x64-zip"
+    ],
+    "planned_formats": [
+      "msi",
+      "msix",
+      "deb",
+      "rpm",
+      "appimage"
+    ]
+  },
+  "channels": [
+    "nightly",
+    "beta",
+    "stable"
+  ],
+  "publication": {
+    "registry": "ghcr.io/ivan-vhs/memento-delivery",
+    "s3_replicas": 3,
+    "delta": "xdelta3-vcdiff",
+    "signature": "keyless-preview-vault-transit-stable"
+  },
+  "updates": {
+    "feed": "feeds/memento/{channel}/latest.json",
+    "client": "not-integrated",
+    "install_policy": "user-confirmed; preserve the current workspace and create backups before migration"
+  },
+  "operations": {
+    "telemetry_default": "disabled",
+    "crash_upload": "explicit-user-submission-only"
+  },
+  "release_gate": {
+    "stable_requires_vault": true,
+    "stable_requires_three_mirrors": true,
+    "review_environment": "release-production"
+  }
+}
