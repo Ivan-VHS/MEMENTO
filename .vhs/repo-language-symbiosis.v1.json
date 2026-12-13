@@ -1,0 +1,59 @@
+{
+  "$schema": "https://github.com/Ivan-VHS/Reaper/blob/main/schemas/repo-language-symbiosis.v1.schema.json",
+  "schema": "repo-language-symbiosis.repository.v1",
+  "version": "1.0.0",
+  "repository": "Ivan-VHS/MEMENTO",
+  "role": "local-first-rift-data-and-lifecycle-contracts",
+  "primary_workstream": "domain-integration-engineering",
+  "surfaces": [
+    {
+      "id": "rift-record-contract",
+      "kind": "data-contract",
+      "maturity": "implemented",
+      "execution": "data-only",
+      "owner": "memento",
+      "summary": "Typed task/memo/alert records, lifecycle, deterministic projections, local persistence and recovery constraints.",
+      "evidence": [
+        "README.md",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "id": "rift-reaper-example",
+      "kind": "workflow",
+      "maturity": "partial",
+      "execution": "reference-runtime",
+      "owner": "reaper",
+      "summary": "Reaper source-level reference demonstration over RIFT domain modules; not a native compiler parity claim.",
+      "evidence": [
+        "rift/main.rpr",
+        "README.md"
+      ]
+    }
+  ],
+  "provides": [],
+  "consumes": [
+    "reaper.memento-reference-runtime.v1"
+  ],
+  "extension_policy": {
+    "proposal": "task-scoped-source-change",
+    "task_local_registration": "proposal-only",
+    "live_grammar_mutation": false,
+    "runtime_code_loading": "verified-adapter-only",
+    "activation": "after-merge-and-qualified-build",
+    "unsupported_constructs": "preserve-opaque-or-reject",
+    "required_gates": [
+      "single canonical owner and repository scope",
+      "versioned source, semantic, ABI or data contract",
+      "static validation and explicit effect/capability declaration",
+      "positive, negative, malformed-input and boundary conformance",
+      "backend-specific execution evidence and resource-budget validation",
+      "reviewed commit and successful required CI"
+    ]
+  },
+  "preservation": [
+    "Keep domain state separate from presentation state and preserve local-first persistence semantics.",
+    "Notification projections take explicit time inputs and have no hidden clock or delivery side effects.",
+    "Preserve Reaper syntax/runtime boundaries and distinguish reference execution from native parity."
+  ]
+}
