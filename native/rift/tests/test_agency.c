@@ -7,7 +7,7 @@ int main(void) {
     memento_agency agency;
     memento_shared_op shared_a = {0}, shared_b = {0};
     memento_privacy_receipt receipt = {"s1", "task-context", "reminder-preview", "local", 10u, true};
-    memento_scoped_memory memory = {"workspace", "release", "project-1", "memento", 100u, true};
+    memento_scoped_memory memory = {"workspace", "release", "s1", "project-1", "memento", 100u, true};
     memento_agent_proposal proposal = {0};
     memento_access_profile profile;
     const char *extension[] = {"sticker.read", "notification.preview"};
@@ -41,5 +41,6 @@ int main(void) {
                                     MEMENTO_AGENCY_RIGHT_READ, 8u) == MEMENTO_AGENCY_OK);
     memento_agency_forget_subject(&agency, "s1");
     assert(memento_agency_privacy_count(&agency, "s1") == 0u);
+    assert(memento_agency_recall(&agency, "workspace", "project-1", "memento", 50u) == NULL);
     return 0;
 }
