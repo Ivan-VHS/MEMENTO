@@ -5,9 +5,6 @@
 - [README.md](../../README.md)
 - [ARCHITECTURE.md](../../ARCHITECTURE.md)
 - [GETTING_STARTED.md](../../GETTING_STARTED.md)
-- [CONTRIBUTING.md](../../CONTRIBUTING.md)
-- [CHANGELOG.md](../../CHANGELOG.md)
-- [SECURITY.md](../../SECURITY.md)
 - [AGENTS.md](../../AGENTS.md)
 
 ## Набор материалов
