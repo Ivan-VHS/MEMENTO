@@ -67,5 +67,5 @@ jobs:
         run: |
           $exe = (Resolve-Path "build/desktop/Release/memento-desktop.exe").Path
           $root = (Resolve-Path ".dak-qa").Path
-          & pwsh -NoProfile -File ".dak-qa/tools/desktop-qa/Invoke-WindowQualification.ps1" -FilePath $exe -WorkingDirectory (Resolve-Path ".").Path -StartupSeconds 25
+          & pwsh -NoProfile -File ".dak-qa/tools/desktop-qa/Invoke-WindowQualification.ps1" -FilePath $exe -WorkingDirectory (Resolve-Path ".").Path -StartupSeconds 25 -WindowTitlePattern '^MEMENTO · RIFT Workbench$'
           if ($LASTEXITCODE -ne 0) { throw "MEMENTO live-window qualification failed." }
