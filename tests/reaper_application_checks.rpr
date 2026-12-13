@@ -1,0 +1,17 @@
+import "../rift/domain.rpr" as rift
+import "../rift/reaper_application.rpr" as app
+
+make now_ms := 10000000
+make due := rift["make_sticker"]("due-1", "Due contract", "needs attention", "task", 9, now_ms - 1, ["work"], now_ms - 100)
+make upcoming := rift["make_sticker"]("next-1", "Upcoming contract", "scheduled", "alert", 4, now_ms + 1000, ["work"], now_ms - 50)
+make brief := app["build_rift_brief"]([due, upcoming], now_ms, 2000)
+assert(brief["schema"] == "memento.rift.reaper-brief.v1", "brief schema is versioned")
+assert(brief["sticker_count"] == 2 and brief["notification_count"] == 2, "brief uses explicit input state")
+assert(brief["generated_at_ms"] == now_ms and brief["horizon_ms"] == 2000, "brief records deterministic time inputs")
+assert(brief["durable"] == false, "computed brief is not misreported as persisted state")
+assert(app["state_revision_admission"](4, 4) == "admit-single-writer-candidate", "matching revision accepted")
+assert(app["state_revision_admission"](4, 5) == "deny-stale-state-revision", "stale state rejected")
+assert(app["state_revision_admission"](-1, 0) == "deny-invalid-revision", "negative revision rejected")
+assert(not app["rift_brief_valid"]([due], -1, 1000), "negative clock input rejected")
+assert(not app["rift_brief_valid"]([due], now_ms, 3000000000), "unbounded notification horizon rejected")
+emit "MEMENTO_REAPER_RIFT_APPLICATION:PASS"
