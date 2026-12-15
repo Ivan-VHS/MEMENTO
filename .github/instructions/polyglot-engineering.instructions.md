@@ -1,5 +1,5 @@
 ---
-applyTo: "**/*.asm,**/*.c,**/*.cpp,**/*.css,**/*.h,**/*.html,**/*.js,**/*.py,**/*.rpr,**/*.s,**/*.sh,**/*.swift"
+applyTo: "**/*.asm,**/*.c,**/*.cpp,**/*.css,**/*.h,**/*.html,**/*.js,**/*.py,**/*.rpr,**/*.s,**/*.sh,**/*.swift,**/*.qss"
 ---
 
 # Polyglot engineering instructions — 2026
@@ -68,6 +68,12 @@ Use strict mode, quote paths and never overwrite local data during ordinary test
 **Canonical owner:** Workbench and Control Center.
 
 Support keyboard-only lifecycle operations, visible focus and explicit error/empty states; keep persistence in the native API.
+
+### Qt Style Sheets (.qss)
+
+**Canonical owner:** Shared Qt design system.
+
+Keep QSS selectors scoped to stable widget/object names. Preserve keyboard focus visibility, contrast, high-DPI scaling and reduced visual noise. Test dark/light surfaces and disabled, hover, pressed and focus states; do not encode application behavior in stylesheets.
 
 ## 2026 quality bar
 
