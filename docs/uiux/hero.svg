@@ -1,27 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320" role="img" aria-labelledby="title desc">
-<title id="title">MEMENTO — LOCAL-FIRST RIFT WORKSPACE</title>
-<desc id="desc">Typed records, deterministic projections and safe recovery. Part of the Ivan-VHS repository ecosystem.</desc>
-<defs>
-  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#050505"/><stop offset=".55" stop-color="#111315"/><stop offset="1" stop-color="#1F1F1F"/></linearGradient>
-  <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#FFFFFF" stroke-opacity=".055" stroke-width="1"/></pattern>
-  <linearGradient id="edge" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFE600" stop-opacity=".9"/><stop offset="1" stop-color="#FFE600" stop-opacity="0"/></linearGradient>
-</defs>
-<rect width="1200" height="320" fill="url(#bg)"/>
-<rect width="1200" height="320" fill="url(#grid)"/>
-<path d="M0 0 H1200 V8 H0Z" fill="#FFE600"/>
-<path d="M0 312 H1200 V320 H0Z" fill="#FFE600"/>
-<path d="M0 0 L210 0 L0 210Z" fill="#FFE600" opacity=".055"/>
-<path d="M720 0 H770 L570 320 H520Z M790 0 H820 L620 320 H590Z" fill="#FFE600" opacity=".06"/>
-<rect x="42" y="40" width="7" height="240" fill="#FFE600"/>
-<text x="78" y="68" fill="#FFE600" font-family="Inter,Arial,sans-serif" font-size="17" font-weight="700" letter-spacing="3">UTKA / LOCAL SYSTEMS</text>
-<text x="78" y="163" fill="#FFFFFF" font-family="Inter,Arial,sans-serif" font-size="86" font-weight="900" letter-spacing="-2">MEMENTO</text>
-<text x="82" y="207" fill="#FFE600" font-family="Inter,Arial,sans-serif" font-size="20" font-weight="800" letter-spacing="1.8">LOCAL-FIRST RIFT WORKSPACE</text>
-<text x="82" y="249" fill="#D4D4D4" font-family="Inter,Arial,sans-serif" font-size="18">Typed records, deterministic projections and safe recovery</text>
-<path d="M82 272 H760" stroke="url(#edge)" stroke-width="3"/>
-<text x="82" y="297" fill="#737373" font-family="IBM Plex Mono,Consolas,monospace" font-size="12" letter-spacing="2">UNIFIED UI/UX 2026 · 50 PRODUCT PATTERNS · ACCESSIBLE BY DESIGN</text>
-<rect x="865" y="35" width="290" height="250" rx="18" fill="#050505" stroke="#FFE600" stroke-opacity=".7" stroke-width="2"/>
-<rect x="880" y="50" width="260" height="220" rx="12" fill="url(#grid)" stroke="#FFFFFF" stroke-opacity=".12"/>
-<rect x="946" y="78" width="170" height="176" rx="14" fill="none" stroke="#FFE600" stroke-width="6"/><path d="M970 112 H1092 M970 143 H1062 M970 174 H1092 M970 205 H1045" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/><circle cx="1080" cy="205" r="12" fill="#FFE600"/><path d="M1120 105 L1152 105 L1152 237 L1120 237" fill="none" stroke="#FFE600" stroke-width="4"/>
-<circle cx="892" cy="63" r="3" fill="#FFE600"/><circle cx="907" cy="63" r="3" fill="#FFFFFF" opacity=".6"/><circle cx="922" cy="63" r="3" fill="#FFFFFF" opacity=".3"/>
-<text x="1140" y="295" fill="#737373" font-family="IBM Plex Mono,Consolas,monospace" font-size="11" text-anchor="end">IVHS / MEMENTO</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320" role="img" aria-labelledby="t d">
+<title id="t">MEMENTO — RIFT Capsule</title><desc id="d">Local-first RIFT records represented as task, memo and alert cards enclosed in a persistent archive capsule.</desc>
+<rect width="1200" height="320" fill="#17142C"/>
+<path d="M0 258C180 228 300 276 450 250S730 236 870 260 1080 276 1200 246V320H0Z" fill="#211D3C"/>
+<g transform="translate(710 42)"><rect x="0" y="0" width="408" height="236" rx="42" fill="none" stroke="#84D8E6" stroke-width="3"/><path d="M20 18h368v200H20z" rx="26" fill="none" stroke="#A998D4" stroke-width="1.5" stroke-dasharray="6 8"/>
+<g><rect x="34" y="32" width="330" height="52" rx="12" fill="#DCE7F5"/><rect x="34" y="94" width="330" height="52" rx="12" fill="#A998D4"/><rect x="34" y="156" width="330" height="52" rx="12" fill="#D88F9E"/>
+<g font-family="monospace" font-size="12" fill="#17142C"><text x="58" y="63">TASK / ACTIVE</text><text x="58" y="125">MEMO / REVISION</text><text x="58" y="187">ALERT / DUE</text></g></g>
+<circle cx="385" cy="117" r="10" fill="#84D8E6"/><path d="M385 96v42" stroke="#84D8E6" stroke-width="2"/></g>
+<g font-family="Arial,sans-serif"><text x="56" y="62" fill="#84D8E6" font-family="monospace" font-size="13" letter-spacing="4">LOCAL-FIRST / TASK · MEMO · ALERT</text><text x="56" y="150" fill="#DCE7F5" font-size="76" font-weight="700" letter-spacing="-3">MEMENTO</text><text x="60" y="190" fill="#A998D4" font-size="23">RIFT Capsule</text><text x="60" y="228" fill="#DCE7F5" font-size="15">Typed records. Explicit lifecycle. Local recovery.</text></g>
+<g transform="translate(56 266)" font-family="monospace" font-size="10" fill="#84D8E6"><text>CREATE</text><text x="64">→</text><text x="86">VALIDATE</text><text x="172">→</text><text x="194">PROJECT</text><text x="270">→</text><text x="292">RECOVER</text></g>
 </svg>
