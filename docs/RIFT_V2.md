@@ -133,3 +133,10 @@ python -m reaper --capsule-root .memento/test-capsules tests/rift_capsule_checks
 ```
 
 These checks establish the covered parser, domain, migration, query, reminder, undo, outbox and Capsule scenarios. They do not establish renderer, notification-delivery or network-transport behavior.
+
+
+## 2026-12-09 — candidate implementation sync (not yet accepted)
+
+- PR [#32](https://github.com/Ivan-VHS/MEMENTO/pull/32) gives each Capsule save attempt a process-scoped, exclusive temporary filename with bounded collision retries, preserving the final replacement semantics.
+- The desktop CI self-test now checks the spawned process exit code and the explicit `MEMENTO_SELF_TEST:PASS` marker instead of relying on stale shell state.
+- **Status:** review-branch candidate. Capsule tests, Windows desktop build, persistence tests and packaging must all pass before acceptance. This does not imply C17 parity for the full RIFT runtime.
