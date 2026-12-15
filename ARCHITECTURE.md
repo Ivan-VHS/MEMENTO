@@ -1,54 +1,44 @@
-# MEMENTO — RIFT Capsule Architecture
+# MEMENTO — System Core
 
-## Product identity
+**MEMENTO** is a local-first context engine for tasks, memos and alerts. **RIFT** is the canonical typed-record contract; **Capsule** is the local workspace, persistence and recovery boundary. MEMENTO is not a general project manager, decision archive or implicit cloud-sync service.
 
-**MEMENTO is a local-first personal/work context engine for tasks, memos and alerts.** It turns short-lived inputs into typed records with explicit ownership, time, lifecycle and recovery behavior. It is not a general project-management suite, decision archive, cloud-sync service or operating-system service.
+## One record lifecycle
 
-The new organizing idea is **RIFT Capsule**: RIFT is the stable record contract; Capsule is the local workspace and persistence boundary.
+```text
+Intake → Validate → Schedule / Assign → Act
+       → Complete / Dismiss / Archive
+       ↘ Timeline projection → Nudge decision → Delivery receipt
+```
 
-## Domain vocabulary
+## Compact domain model
 
-| Canonical name | Responsibility |
+| Core part | Responsibility |
 |---|---|
 | **RIFT Record** | Typed task, memo or alert with stable identity and version. |
-| **Inbox** | Controlled intake and validation of new records. |
-| **Thread** | Context links between related records without copying their contents. |
-| **Timeline** | Ordered lifecycle changes and due-state projections. |
+| **Inbox** | Controlled intake and validation. |
+| **Thread** | Context links between records without copying record contents. |
+| **Timeline** | Derived ordering and due-state projection. |
+| **Lens** | Deterministic query and filtered view. |
 | **Nudge** | Notification decision and delivery receipt. |
-| **Capsule** | Local workspace, storage, backups and restore points. |
-| **Lens** | Deterministic query and filtered views. |
-| **Workbench** | User-facing editor and overview over the same native API. |
+| **Capsule** | Local storage, migrations, audit history, backup and restore. |
+| **Workbench** | Desktop/CLI clients over the same native API. |
 
-## Record lifecycle
+## Runtime and data
 
-A record is created, validated, scheduled or assigned, acted upon, completed, dismissed or archived. State transitions are explicit and checked against the record type. A due-time projection is derived from canonical timestamps and timezone rules; it is not a separate source of truth. The audit history records meaningful changes without forcing every screen refresh into an event stream.
+The native RIFT API is the single domain boundary. UI, CLI and automation adapters call the same validation and persistence functions. Lifecycle transitions are type-checked; due state is derived from canonical timestamps and timezone rules, not stored as a competing truth. RIFT schema and workspace-state versions migrate independently. Migrations are deterministic and all-or-nothing; unsafe unknown fields are rejected with diagnostics rather than guessed. Backups are explicit, integrity-checked and restorable.
 
-RIFT schema versions and workspace-state versions are independently migrated. A migration is deterministic, testable and either completes fully or leaves the prior workspace intact. Unknown fields are preserved when safe; unsupported schema versions are rejected with a useful diagnostic rather than guessed.
+Notifications are best-effort outputs. Failure to display a notification must never rewrite or lose the underlying record. Local data remains local unless the user explicitly exports it.
 
-## Ownership boundaries
+## Product and ownership
 
-- MEMENTO owns task, memo, alert, reminder and personal/work context lifecycle.
-- Ynifed owns formal decisions and alternatives. MEMENTO may link to a Decision Record but does not mirror its rationale.
-- SAM owns repository merge queues and PR state; MEMENTO may hold a follow-up reminder but never polls GitHub as a hidden responsibility.
-- Duck owns system notification services when running as a native app. A host desktop remains a host app until native Duck session services exist.
-- Reaper may compile user-authored automation, but the MEMENTO domain remains independent of a specific scripting runtime.
+MEMENTO Desktop is the primary user surface over the native RIFT core. Inbox, task/timeline, memo editor, alert centre, threads and archive/recovery are views over the same records. **MEMENTO owns** task, memo, alert, reminder and personal/work context lifecycles. Ynifed owns formal decisions; SAM owns repository merge state; DAK owns native OS notification services. Reaper may compile user-authored automation without defining MEMENTO's domain semantics.
 
-## Runtime design
+## Verification and invariants
 
-Keep the native RIFT API as the single domain boundary. Qt UI, CLI and automation adapters call the same validation and persistence functions. Local persistence is the default. Backup/export is explicit, integrity-checked and restorable. Notifications are best-effort outputs with delivery status; they must never alter a record's canonical lifecycle merely because an OS notification could not be shown.
+Require schema and transition tests, restart/persistence tests, atomic migration tests, backup/restore fixtures and timezone/daylight-saving boundaries.
 
-## First vertical slice
-
-1. Freeze RIFT Record v1 and workspace-state migration rules.
-2. Implement one complete task lifecycle through native API and desktop UI.
-3. Add a recoverable Capsule backup/restore test.
-4. Add deterministic due-time tests across timezone and daylight-saving boundaries.
-5. Make notifications consume Timeline projections and emit Nudge receipts.
-
-## Invariants
-
-- Records have stable IDs and monotonic versions.
-- Lifecycle transitions are validated by type.
-- Local data is not synchronized without explicit user action.
-- Notification failure does not lose or rewrite the record.
-- Restore is tested against real workspace fixtures.
+- Stable IDs and monotonic versions.
+- Transitions validated by record type.
+- Timeline/Lens are derived views, never alternate sources of truth.
+- No implicit network transmission.
+- Notification failure cannot destroy or mutate a record.
