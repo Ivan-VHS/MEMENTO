@@ -7,7 +7,7 @@
 
 ![MEMENTO — RIFT Capsule](docs/uiux/hero.svg)
 
-**Visual atlas:** [Identity Profile](docs/visual-atlas/IDENTITY.md) · [Repository Atlas (SVG)](docs/visual-atlas/atlas.svg).
+**Visual atlas:** [Identity Profile](docs/visual-atlas/IDENTITY.md) · [Repository Atlas (SVG)](docs/visual-atlas/atlas.svg) · [Tooling Map (SVG)](docs/visual-atlas/TOOLING.svg).
 
 
 ![Ivan-VHS](assets/ivan-vhs-brand.svg)
