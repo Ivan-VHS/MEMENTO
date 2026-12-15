@@ -1,0 +1,71 @@
+name: MEMENTO desktop qualification
+
+on:
+  push:
+    branches: [main, "feat/**"]
+    paths:
+      - "apps/desktop/**"
+      - "native/rift/**"
+      - ".github/workflows/desktop-qualification.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "apps/desktop/**"
+      - "native/rift/**"
+      - ".github/workflows/desktop-qualification.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-qt-live-window:
+    name: Qt 6 · real window · DPI · monitors
+    runs-on: windows-2022
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Checkout DAK desktop qualification tools
+        uses: actions/checkout@v7
+        with:
+          repository: Ivan-VHS/DAK
+          ref: feat/native-desktop-window-qualification
+          path: .dak-qa
+
+      - name: Configure MSVC
+        uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Install Qt 6 Widgets
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: "6.8.3"
+          host: windows
+          target: desktop
+          arch: win64_msvc2022_64
+          cache: true
+
+      - name: Configure MEMENTO desktop
+        run: cmake -S apps/desktop -B build/desktop -A x64 -DBUILD_TESTING=ON
+
+      - name: Build desktop and native RIFT tests
+        run: cmake --build build/desktop --config Release --parallel 2
+
+      - name: Run persistence and contract tests
+        run: ctest --test-dir build/desktop -C Release --output-on-failure
+
+      - name: Deploy Qt runtime
+        shell: pwsh
+        run: |
+          $exe = (Resolve-Path "build/desktop/Release/memento-desktop.exe").Path
+          $tool = Get-Command windeployqt.exe -ErrorAction Stop
+          & $tool.Source --release --compiler-runtime $exe
+          if ($LASTEXITCODE -ne 0) { throw "windeployqt failed." }
+
+      - name: Inspect real MEMENTO window, DPI and monitor transitions
+        shell: pwsh
+        run: |
+          $exe = (Resolve-Path "build/desktop/Release/memento-desktop.exe").Path
+          $root = (Resolve-Path ".dak-qa").Path
+          & pwsh -NoProfile -File ".dak-qa/tools/desktop-qa/Invoke-WindowQualification.ps1" -FilePath $exe -WorkingDirectory (Resolve-Path ".").Path -StartupSeconds 25 -WindowTitlePattern '^MEMENTO · RIFT Workbench$'
+          if ($LASTEXITCODE -ne 0) { throw "MEMENTO live-window qualification failed." }
