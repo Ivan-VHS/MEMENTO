@@ -186,3 +186,7 @@ This repository follows the [Ivan-VHS brand standard](https://github.com/Ivan-VH
 
 - [Getting started](GETTING_STARTED.md) — build, run, and verify the first supported workflow.
 - [FAQ](FAQ.md) — answers to common beginner questions and project boundaries.
+
+## Ecosystem boundary
+
+See [ECOSYSTEM_BOUNDARIES.md](ECOSYSTEM_BOUNDARIES.md) for this repository's domain ownership, permitted integrations, and cross-project change gates.
