@@ -15,7 +15,12 @@ find_package(Qt6 6.4 REQUIRED COMPONENTS Widgets)
 add_subdirectory("${CMAKE_CURRENT_LIST_DIR}/../../native/rift"
                  "${CMAKE_CURRENT_BINARY_DIR}/memento-rift")
 
-add_executable(memento-desktop WIN32 src/main.cpp)
+add_executable(memento-desktop WIN32 MACOSX_BUNDLE src/main.cpp)
+set_target_properties(memento-desktop PROPERTIES
+    MACOSX_BUNDLE_BUNDLE_NAME "MEMENTO RIFT Workbench"
+    MACOSX_BUNDLE_BUNDLE_IDENTIFIER "com.ivan-vhs.memento"
+    OUTPUT_NAME "memento-desktop"
+)
 target_include_directories(memento-desktop PRIVATE
     "${CMAKE_CURRENT_LIST_DIR}/../../native/rift/include")
 target_link_libraries(memento-desktop PRIVATE memento_rift Qt6::Widgets)
