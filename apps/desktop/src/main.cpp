@@ -22,6 +22,8 @@
 #include <QPushButton>
 #include <QStandardPaths>
 #include <QStatusBar>
+#include <QShortcut>
+#include <QKeySequence>
 #include <QTemporaryDir>
 #include <QUrl>
 #include <QTextEdit>
@@ -318,6 +320,47 @@ private:
             }
         });
         clear_form();
+
+        title_->setAccessibleName(QStringLiteral("Record title"));
+        body_->setAccessibleName(QStringLiteral("Record content"));
+        type_->setAccessibleName(QStringLiteral("Record type"));
+        priority_->setAccessibleName(QStringLiteral("Record priority"));
+        tags_->setAccessibleName(QStringLiteral("Record tags"));
+        due_enabled_->setAccessibleName(QStringLiteral("Enable record due date"));
+        due_date_->setAccessibleName(QStringLiteral("Record due date and time"));
+        search_->setAccessibleName(QStringLiteral("Search records by title, body or tag"));
+        list_->setAccessibleName(QStringLiteral("Local workspace records"));
+
+        const QList<QWidget *> controls = {
+            title_, body_, type_, priority_, tags_, due_enabled_,
+            due_date_, search_, list_, new_record, save, archive,
+            restore, crystallize, upcoming, refresh, clear_search,
+            copy_id, copy_record, duplicate, open_folder
+        };
+        for (QWidget *control : controls) {
+            if (control == nullptr) continue;
+            control->setFocusPolicy(Qt::StrongFocus);
+            if (qobject_cast<QPushButton *>(control) != nullptr ||
+                qobject_cast<QLineEdit *>(control) != nullptr ||
+                qobject_cast<QComboBox *>(control) != nullptr ||
+                qobject_cast<QDateTimeEdit *>(control) != nullptr) {
+                control->setMinimumHeight(44);
+            }
+        }
+
+        auto *new_shortcut = new QShortcut(QKeySequence::New, this);
+        auto *save_shortcut = new QShortcut(QKeySequence::Save, this);
+        auto *find_shortcut = new QShortcut(QKeySequence::Find, this);
+        auto *copy_shortcut = new QShortcut(
+            QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_C), this);
+        connect(new_shortcut, &QShortcut::activated,
+                this, [this] { clear_form(); title_->setFocus(); });
+        connect(save_shortcut, &QShortcut::activated,
+                this, [this] { save_record(); });
+        connect(find_shortcut, &QShortcut::activated,
+                this, [this] { search_->setFocus(); search_->selectAll(); });
+        connect(copy_shortcut, &QShortcut::activated,
+                this, [this] { copy_selected_record(); });
     }
 
     bool persist()
@@ -630,7 +673,7 @@ int main(int argc, char **argv)
         "QMenuBar, QMenu, QStatusBar { background:#141414; color:#F5EED6; border-color:#4A4A4A; }"
         "QGroupBox, QListWidget, QTextEdit, QLineEdit, QDateTimeEdit, QComboBox {"
         " background:#141414; color:#FFFFFF; border:1px solid #4A4A4A; border-radius:6px; padding:6px; }"
-        "QPushButton { background:#1F1F1F; color:#FFFFFF; border:1px solid #4A4A4A; border-radius:6px; padding:8px 12px; }"
+        "QPushButton { background:#1F1F1F; color:#FFFFFF; border:1px solid #4A4A4A; border-radius:6px; padding:8px 12px; min-height:28px; }"
         "QPushButton:hover { border-color:#FFE600; color:#FFE600; }"
         "QPushButton:pressed { background:#2E2E2E; }"
         "QLineEdit:focus, QTextEdit:focus, QDateTimeEdit:focus, QComboBox:focus { border:2px solid #F7FF00; }"
