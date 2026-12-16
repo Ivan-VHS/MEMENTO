@@ -100,6 +100,17 @@ int main(void)
     assert(guarded->revision == 33u);
     assert(strcmp(guarded->stickers[0].id, "sentinel") == 0);
 
+    /* A valid checksum over the declared payload must not hide trailing data. */
+    assert(rift_workspace_save(path, source) == RIFT_OK);
+    file = open_file(path, "ab");
+    assert(file != NULL);
+    assert(fputc(0xA5, file) != EOF);
+    assert(fclose(file) == 0);
+    assert(rift_workspace_load(path, guarded) == RIFT_CORRUPT_STORE);
+    assert(guarded->count == 1u);
+    assert(guarded->revision == 33u);
+    assert(strcmp(guarded->stickers[0].id, "sentinel") == 0);
+
     (void)remove(path);
     (void)remove(temporary);
     free(source);
