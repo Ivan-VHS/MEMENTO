@@ -667,6 +667,11 @@ private:
 
 int main(int argc, char **argv)
 {
+    // Persistence smoke tests are headless and must not initialize a GUI platform.
+    if (argc > 1 && std::strcmp(argv[1], "--self-test") == 0) {
+        return self_test();
+    }
+
     QApplication application(argc, argv);
     application.setStyleSheet(QStringLiteral(
         "QMainWindow, QWidget { background:#050505; color:#FFFFFF; }"
@@ -683,9 +688,6 @@ int main(int argc, char **argv)
     ));
     QCoreApplication::setOrganizationName(QStringLiteral("Ivan-VHS"));
     QCoreApplication::setApplicationName(QStringLiteral("MEMENTO"));
-    if (application.arguments().contains(QStringLiteral("--self-test"))) {
-        return self_test();
-    }
     MainWindow window;
     window.show();
     return application.exec();
