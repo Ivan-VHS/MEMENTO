@@ -24,9 +24,14 @@ concurrency:
 
 jobs:
   build-windows:
-    name: Build and test MEMENTO RIFT Workbench
+    name: Build and test MEMENTO RIFT Workbench — Windows x64
     runs-on: windows-2022
     timeout-minutes: 60
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+      artifact-metadata: write
     steps:
       - uses: actions/checkout@v7
         with:
@@ -71,6 +76,11 @@ jobs:
           Copy-Item LICENSE "$package\LICENSE"
           Compress-Archive -Path "$package\*" -DestinationPath "MEMENTO-Desktop-windows-x64.zip" -Force
 
+      - name: Attest Windows desktop archive
+        uses: actions/attest@v4
+        with:
+          subject-path: MEMENTO-Desktop-windows-x64.zip
+
       - name: Upload portable desktop application
         uses: actions/upload-artifact@v4
         with:
@@ -79,10 +89,129 @@ jobs:
           if-no-files-found: error
           retention-days: 90
 
+  build-linux:
+    name: Build and test MEMENTO RIFT Workbench — Linux x86_64
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+      artifact-metadata: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Qt 6 and AppImage tooling
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build qt6-base-dev qt6-base-dev-tools xvfb wget
+      - name: Configure and build MEMENTO desktop
+        run: |
+          cmake -S apps/desktop -B build/desktop -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+          cmake --build build/desktop --parallel 2
+      - name: Run native persistence and desktop tests
+        run: ctest --test-dir build/desktop --output-on-failure
+      - name: Assemble Qt AppImage
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p AppDir/usr/bin AppDir/usr/share/applications
+          cp build/desktop/memento-desktop AppDir/usr/bin/memento-desktop
+          cat > AppDir/usr/share/applications/memento.desktop <<'DESKTOP'
+          [Desktop Entry]
+          Type=Application
+          Name=MEMENTO RIFT Workbench
+          Exec=memento-desktop
+          Icon=applications-office
+          Categories=Office;
+          DESKTOP
+          wget -q https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-x86_64.AppImage -O linuxdeploy
+          wget -q https://github.com/linuxdeploy/linuxdeploy-plugin-qt/releases/download/continuous/linuxdeploy-plugin-qt-x86_64.AppImage -O linuxdeploy-plugin-qt
+          chmod +x linuxdeploy linuxdeploy-plugin-qt
+          QMAKE=/usr/bin/qmake6 ./linuxdeploy --appdir AppDir --executable AppDir/usr/bin/memento-desktop --desktop-file AppDir/usr/share/applications/memento.desktop --plugin qt --output appimage
+          appimage="$(find . -maxdepth 1 -name '*.AppImage' -print -quit)"
+          test -n "$appimage"
+          cp "$appimage" MEMENTO-Desktop-linux-x86_64.AppImage
+      - name: Smoke test MEMENTO AppImage under Xvfb
+        shell: bash
+        run: |
+          set +e
+          APPIMAGE_EXTRACT_AND_RUN=1 timeout 15s xvfb-run -a ./MEMENTO-Desktop-linux-x86_64.AppImage --self-test
+          status=$?
+          if [[ "$status" -ne 0 ]]; then
+            echo "MEMENTO Linux AppImage self-test failed (exit $status)." >&2
+            exit 1
+          fi
+      - name: Assemble and attest Linux archive
+        run: |
+          mkdir -p package
+          cp MEMENTO-Desktop-linux-x86_64.AppImage README.md LICENSE package/
+          tar -czf MEMENTO-Desktop-linux-x86_64.tar.gz -C package .
+      - name: Attest Linux desktop archive
+        uses: actions/attest@v4
+        with:
+          subject-path: MEMENTO-Desktop-linux-x86_64.tar.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MEMENTO-Desktop-linux-x86_64
+          path: MEMENTO-Desktop-linux-x86_64.tar.gz
+          if-no-files-found: error
+          retention-days: 90
+
+  build-macos:
+    name: Build and test MEMENTO RIFT Workbench — macOS arm64
+    runs-on: macos-26
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+      artifact-metadata: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Qt 6
+        run: brew install qt@6
+      - name: Configure and build MEMENTO desktop bundle
+        run: |
+          cmake -S apps/desktop -B build/desktop -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$(brew --prefix qt@6)" -DBUILD_TESTING=ON
+          cmake --build build/desktop --parallel 2
+      - name: Run native persistence and desktop tests
+        run: ctest --test-dir build/desktop --output-on-failure
+      - name: Deploy Qt frameworks
+        run: "$(brew --prefix qt@6)/bin/macdeployqt" build/desktop/memento-desktop.app
+      - name: Verify bundle self-test
+        run: build/desktop/memento-desktop.app/Contents/MacOS/memento-desktop --self-test
+      - name: Smoke test macOS desktop launch
+        run: |
+          open -n build/desktop/memento-desktop.app
+          sleep 8
+          pgrep -f 'memento-desktop.app/Contents/MacOS/memento-desktop' >/dev/null
+          pkill -f 'memento-desktop.app/Contents/MacOS/memento-desktop' || true
+      - name: Package macOS application bundle
+        run: ditto -c -k --sequesterRsrc --keepParent build/desktop/memento-desktop.app MEMENTO-Desktop-macos-arm64.zip
+      - name: Attest macOS desktop archive
+        uses: actions/attest@v4
+        with:
+          subject-path: MEMENTO-Desktop-macos-arm64.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MEMENTO-Desktop-macos-arm64
+          path: MEMENTO-Desktop-macos-arm64.zip
+          if-no-files-found: error
+          retention-days: 90
   publish-release:
     name: Publish MEMENTO desktop release
     if: startsWith(github.ref, 'refs/tags/')
-    needs: build-windows
+    needs: [build-windows, build-linux, build-macos]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -92,8 +221,18 @@ jobs:
         with:
           name: MEMENTO-Desktop-windows-x64
           path: release-assets
+      - name: Download Linux desktop archive
+        uses: actions/download-artifact@v4
+        with:
+          name: MEMENTO-Desktop-linux-x86_64
+          path: release-assets
+      - name: Download macOS desktop archive
+        uses: actions/download-artifact@v4
+        with:
+          name: MEMENTO-Desktop-macos-arm64
+          path: release-assets
       - name: Publish versioned release
         uses: softprops/action-gh-release@v2
         with:
           generate_release_notes: true
-          files: release-assets/MEMENTO-Desktop-windows-x64.zip
+          files: release-assets/*
