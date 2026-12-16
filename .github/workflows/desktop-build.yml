@@ -149,7 +149,8 @@ jobs:
       - name: Assemble and attest Linux archive
         run: |
           mkdir -p package
-          cp MEMENTO-Desktop-linux-x86_64.AppImage README.md LICENSE package/
+          cp -R AppDir/. package/
+          cp README.md LICENSE package/
           tar -czf MEMENTO-Desktop-linux-x86_64.tar.gz -C package .
       - name: Attest Linux desktop archive
         uses: actions/attest@v4
