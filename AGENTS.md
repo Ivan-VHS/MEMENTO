@@ -53,3 +53,11 @@ Use **Ivan-VHS** as the exact visible parent-brand wordmark on first-party repos
 - Do not add third-party logos, vendor marks, promotional attribution banners, assistant/provider names, or external product branding as this project's identity. Provider interoperability, wire-format, SDK, dependency, model and service references may remain only where technically necessary and must be described neutrally and accurately.
 - Do not alter third-party licenses, copyrights, upstream notices, trademarks, SDK ownership, provenance records, or copied/vendor assets.
 - For visual changes, read the central [Ivan-VHS Portfolio Brand Standard v1](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVAN_VHS_BRAND_STANDARD_V1.md), verify local asset references, and retain product-specific design tokens. The README must show the local parent lockup near the project heading and link to the standard.
+
+## Portfolio naming
+
+Apply the [Ivan-VHS Naming Standard v1](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVAN_VHS_NAMING_STANDARD_V1.md) to code, records, documentation and repository structure. Preserve precise domain terminology and stable public contracts. For a real rename, record clear, portfolio and domain alternatives; semantic rationale; compatibility impact; affected callers; migration; and verification. Do not rename for decoration.
+
+## Architecture boundary
+
+MEMENTO owns the task, memo, alert and reminder lifecycle. Linked decisions, merge outcomes, hardware evidence and render receipts remain owned by their source projects. External notifications are best-effort effects and never replace canonical local record state.
