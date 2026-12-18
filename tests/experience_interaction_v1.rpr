@@ -1,0 +1,15 @@
+import "../rift/experience_interaction_v1.rpr" as ux
+assert(size(ux["command_catalog"]()) == 9, "RIFT action palette")
+assert(ux["command_decision"]("capture.quick", "memento.workspace.use", "local_workspace", false) == "dispatch-local-rift-service", "quick capture local")
+assert(ux["command_decision"]("sticker.archive", "memento.sticker.manage", "local_workspace", false) == "deny-confirmation", "archive confirmation")
+assert(ux["quick_capture_valid"](["Review build", "Check suite", 1000, "task"]), "quick capture")
+assert(not ux["quick_capture_valid"](["", "Empty", 1000, "task"]), "empty title denied")
+assert(ux["focus_transition_valid"]("paused", "focused"), "focus resumes")
+assert(not ux["focus_transition_valid"]("idle", "completed"), "invalid focus transition")
+assert(ux["notification_bucket"]("upcoming", "scheduled", true) == "quiet-inline", "quiet during focus")
+assert(ux["notification_bucket"]("overdue", "critical", true) == "critical", "critical reminder")
+assert(ux["undo_decision"](true, true, "sticker.transition") == "allow-full-state-undo", "full-state undo")
+assert(ux["undo_decision"](true, false, "sticker.transition") == "deny-stale-or-incomplete-snapshot", "stale undo")
+assert(ux["outbox_status"](2, true) == "amber-queued", "pending queue visible")
+assert(ux["agent_capability_decision"]("remote-sync", "network.sync", "remote", true) == "deny-owner-only", "no silent remote sync")
+emit "MEMENTO_EXPERIENCE_INTERACTION_V1:PASS"
