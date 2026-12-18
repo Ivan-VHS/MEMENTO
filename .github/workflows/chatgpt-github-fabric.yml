@@ -1,0 +1,15 @@
+name: ChatGPT x GitHub Fabric - MEMENTO (manual only)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+  pull-requests: read
+  actions: read
+jobs:
+  assistant:
+    uses: Ivan-VHS/Reaper/.github/workflows/chatgpt-github-fabric.yml@9c67a58176adc744cb29df0ba5b11a94f3351ce6
+    with:
+      profile_path: integrations/chatgpt-github/profile.v1.json
+    secrets:
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}

@@ -1,0 +1,31 @@
+# ChatGPT x GitHub Fabric v1 - MEMENTO manual-only integration policy.
+# No schedule, hidden clock, background polling or implicit push/notification effects.
+export make CGHF_SCHEMA := "vhs.chatgpt-github-profile.v1"
+export make CGHF_REPOSITORY := "Ivan-VHS/MEMENTO"
+export make CGHF_DOMAIN := "local_first_attention_workspace_and_RIFT_lifecycle"
+export make CGHF_RUNTIME_MODE := "manual_only"
+export make CGHF_MODULES := ["manual_repository_review", "rift_contract_auditor", "capsule_integrity_reviewer", "undo_invariant_guard", "notification_projection_auditor", "outbox_state_inspector", "accessibility_reviewer", "local_data_boundary_guard", "documentation_steward", "change_impact_advisor", "release_readiness", "portfolio_digest", "interactive_repository_assistant"]
+export make CGHF_TRIGGERS := ["workflow_dispatch"]
+export make CGHF_ALLOWED_ACTIONS := ["read.repository", "read.pull_requests", "read.issues", "read.workflow_runs", "read.pull_request_files", "write.issue_comment", "write.step_summary"]
+export make CGHF_DENIED_ACTIONS := ["write.repository_content", "push.branch", "merge.pull_request", "enable.auto_merge", "bypass.branch_protection", "change.repository_settings", "change.actions_secrets", "deploy.release", "delete.branch", "schedule.polling", "background_polling", "automatic_notification_push", "remote_persistence", "write.remote_memory"]
+export make CGHF_HUMAN_GATED_ACTIONS := ["write.repository_content", "push.branch", "merge.pull_request", "change.repository_settings", "remote_persistence", "automatic_notification_push"]
+
+export craft cghf_module_known(module_id) {
+    when kind(module_id) != "text" { yield false }
+    yield contains(CGHF_MODULES, module_id)
+}
+export craft cghf_trigger_allowed(trigger) {
+    when kind(trigger) != "text" { yield false }
+    yield contains(CGHF_TRIGGERS, trigger)
+}
+export craft cghf_action_allowed(action) {
+    when kind(action) != "text" { yield false }
+    yield contains(CGHF_ALLOWED_ACTIONS, action) and not contains(CGHF_DENIED_ACTIONS, action)
+}
+export craft cghf_action_requires_human(action) {
+    when kind(action) != "text" { yield false }
+    yield contains(CGHF_HUMAN_GATED_ACTIONS, action)
+}
+export craft cghf_profile_record() {
+    yield [CGHF_SCHEMA, CGHF_REPOSITORY, CGHF_DOMAIN, CGHF_RUNTIME_MODE, CGHF_MODULES, CGHF_TRIGGERS, CGHF_ALLOWED_ACTIONS, CGHF_DENIED_ACTIONS, CGHF_HUMAN_GATED_ACTIONS]
+}
