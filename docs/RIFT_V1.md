@@ -15,7 +15,7 @@ RIFT is a flow-first attention system. A sticker is a versioned data contract, n
 | type | task, memo or alert |
 | title, body | Text content; title cannot be empty |
 | priority | Integer in the range 0–10 |
-| created_ms, updated_ms | Explicit epoch milliseconds; update cannot precede creation |
+| created_ms, updated_ms | Explicit epoch milliseconds; update cannot precede creation; replacement preserves created_ms and cannot move updated_ms backwards |
 | due_epoch_ms | Non-negative epoch milliseconds; zero means no due date |
 | tags | List of non-empty text values |
 | status | active, archived or crystallized |
