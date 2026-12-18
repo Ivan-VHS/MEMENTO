@@ -1,0 +1,159 @@
+# MEMENTO RIFT / future MORA panel shell contract.
+# Status: specified, not activated. Native host rendering and delivery adapters remain external.
+import "../../rift/domain.rpr" as domain
+import "../../rift/notifications.rpr" as notifications
+import "../../rift/query.rpr" as query
+import "../../rift/interaction.rpr" as interaction
+import "../../rift/mora_policy.rpr" as mora
+import "../../rift/persistence.rpr" as persistence
+
+export craft app_id() {
+    yield "memento-rift"
+}
+
+export craft page_valid(page) {
+    when kind(page) != "text" {
+        yield false
+    }
+    yield page == "overview" or page == "tasks" or page == "memos" or page == "alerts" or page == "stickers" or page == "upcoming" or page == "search" or page == "filters" or page == "timeline" or page == "outbox" or page == "capsules" or page == "history" or page == "layout" or page == "settings"
+}
+
+export craft page_capability(page) {
+    when not page_valid(page) {
+        yield ""
+    }
+    when page == "capsules" {
+        yield "memento.capsule.local"
+    }
+    when page == "outbox" {
+        yield "memento.outbox.local"
+    }
+    when page == "settings" or page == "layout" {
+        yield "memento.preferences.write"
+    }
+    yield "memento.rift.workspace.read"
+}
+
+export craft action_valid(page, action) {
+    when not page_valid(page) or kind(action) != "text" {
+        yield false
+    }
+    when page == "overview" or page == "tasks" or page == "memos" or page == "alerts" or page == "stickers" or page == "timeline" {
+        yield action == "list" or action == "inspect" or action == "create-draft" or action == "preview-transition" or action == "archive-preview" or action == "crystallize-preview" or action == "duplicate-preview"
+    }
+    when page == "upcoming" {
+        yield action == "project-notifications" or action == "inspect" or action == "filter"
+    }
+    when page == "search" {
+        yield action == "search-local" or action == "open-result"
+    }
+    when page == "filters" {
+        yield action == "filter-by-tag" or action == "filter-by-type" or action == "filter-by-status" or action == "filter-by-priority"
+    }
+    when page == "outbox" {
+        yield action == "inspect-outbox" or action == "preview-enqueue" or action == "enqueue-local" or action == "record-attempt" or action == "acknowledge-local" or action == "inspect-receipt"
+    }
+    when page == "capsules" {
+        yield action == "inspect-capsules" or action == "preview-save" or action == "save-capsule" or action == "preview-restore" or action == "restore-capsule"
+    }
+    when page == "history" {
+        yield action == "inspect-history" or action == "preview-undo" or action == "undo-local" or action == "redo-local"
+    }
+    when page == "layout" {
+        yield action == "inspect-layout" or action == "preview-layout"
+    }
+    yield action == "inspect" or action == "save-preferences"
+}
+
+export craft command_decision(page, action, capability_granted, confirmed) {
+    when not action_valid(page, action) {
+        yield "deny-unknown-action"
+    }
+    when kind(capability_granted) != "boolean" or kind(confirmed) != "boolean" {
+        yield "deny-invalid-authority"
+    }
+    when capability_granted != true {
+        yield "deny-capability"
+    }
+    when action == "create-draft" or action == "preview-transition" or action == "archive-preview" or action == "crystallize-preview" or action == "duplicate-preview" or action == "preview-enqueue" or action == "preview-save" or action == "preview-restore" or action == "preview-undo" or action == "preview-layout" {
+        yield "allow-preview-only"
+    }
+    when action == "enqueue-local" or action == "record-attempt" or action == "acknowledge-local" or action == "save-capsule" or action == "restore-capsule" or action == "undo-local" or action == "redo-local" or action == "save-preferences" {
+        when confirmed != true {
+            yield "deny-confirmation-required"
+        }
+        yield "request-explicit-local-transaction"
+    }
+    when action == "project-notifications" or action == "search-local" or action == "filter-by-tag" or action == "filter-by-type" or action == "filter-by-status" or action == "filter-by-priority" {
+        yield "allow-pure-local-projection"
+    }
+    yield "allow-local-read-only"
+}
+
+export craft notification_feed(stickers, now_ms, horizon_ms) {
+    yield notifications["compute_notification_feed"](stickers, now_ms, horizon_ms)
+}
+
+export craft filter_tag(stickers, tag) {
+    yield query["filter_by_tag"](stickers, tag)
+}
+
+export craft filter_type(stickers, sticker_type) {
+    yield query["filter_by_type"](stickers, sticker_type)
+}
+
+export craft filter_status(stickers, status) {
+    yield query["filter_by_status"](stickers, status)
+}
+
+export craft filter_priority(stickers, minimum_priority, maximum_priority) {
+    yield query["filter_by_priority"](stickers, minimum_priority, maximum_priority)
+}
+
+export craft search_stickers(stickers, search_text) {
+    yield query["search_by_text"](stickers, search_text)
+}
+
+export craft transition_state(state, sticker_id, target_status, now_ms) {
+    yield domain["apply_transition"](state, sticker_id, target_status, now_ms)
+}
+
+export craft make_undo(action, before_state, after_state, now_ms) {
+    yield interaction["make_undo_entry"](action, before_state, after_state, now_ms)
+}
+
+export craft apply_undo(current_state, entry) {
+    yield interaction["apply_undo"](current_state, entry)
+}
+
+export craft apply_redo(entry) {
+    yield interaction["redo_state"](entry)
+}
+
+export craft layout_profile(form_factor, viewport_width, theme) {
+    yield mora["layout_policy"](form_factor, viewport_width, theme)
+}
+
+export craft capsule_save_policy(capsule_id, state) {
+    yield persistence["save_state"](capsule_id, state)
+}
+
+export craft capsule_restore_policy(capsule_id, fallback_state) {
+    yield persistence["load_state"](capsule_id, fallback_state)
+}
+
+export craft network_delivery_allowed() {
+    yield false
+}
+
+export craft background_polling_allowed() {
+    yield false
+}
+
+export craft hidden_clock_access_allowed() {
+    yield false
+}
+
+export craft native_mora_panel_activated() {
+    yield false
+}
