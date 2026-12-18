@@ -1,0 +1,57 @@
+# MEMENTO RIFT interaction experience v1. Explicit-time projections, local-first and reversible.
+export craft command_catalog() { yield ["capture.quick", "focus.start", "focus.end", "sticker.snooze", "sticker.crystallize", "sticker.archive", "history.open", "undo.last", "redo.last"] }
+export craft command_valid(command) {
+    when kind(command) != "text" { yield false }
+    yield command == "capture.quick" or command == "focus.start" or command == "focus.end" or command == "sticker.snooze" or command == "sticker.crystallize" or command == "sticker.archive" or command == "history.open" or command == "undo.last" or command == "redo.last"
+}
+export craft command_decision(command, capability, scope, confirmed) {
+    when not command_valid(command) { yield "deny-unknown-command" }
+    when kind(capability) != "text" or kind(scope) != "text" or kind(confirmed) != "boolean" { yield "deny-invalid-authority" }
+    when scope != "local_workspace" { yield "deny-scope" }
+    when (command == "capture.quick" or command == "focus.start" or command == "focus.end" or command == "history.open") and capability != "memento.workspace.use" { yield "deny-capability" }
+    when (command == "sticker.snooze" or command == "sticker.crystallize" or command == "sticker.archive" or command == "undo.last" or command == "redo.last") and capability != "memento.sticker.manage" { yield "deny-capability" }
+    when (command == "sticker.archive" or command == "undo.last" or command == "redo.last") and confirmed != true { yield "deny-confirmation" }
+    yield "dispatch-local-rift-service"
+}
+export craft quick_capture_valid(entry) {
+    when kind(entry) != "list" or size(entry) != 4 { yield false }
+    when kind(entry[0]) != "text" or kind(entry[1]) != "text" or kind(entry[2]) != "number" or kind(entry[3]) != "text" { yield false }
+    when size(trim(entry[0])) == 0 or size(entry[0]) > 120 or entry[2] < 0 { yield false }
+    yield entry[3] == "task" or entry[3] == "memo" or entry[3] == "alert"
+}
+export craft focus_transition_valid(previous, next) {
+    when kind(previous) != "text" or kind(next) != "text" { yield false }
+    when previous == "idle" { yield next == "focused" }
+    when previous == "focused" { yield next == "paused" or next == "completed" }
+    when previous == "paused" { yield next == "focused" or next == "completed" }
+    yield false
+}
+export craft notification_bucket(phase, urgency, focused) {
+    when kind(phase) != "text" or kind(urgency) != "text" or kind(focused) != "boolean" { yield "invalid" }
+    when phase == "overdue" and urgency == "critical" { yield "critical" }
+    when phase == "upcoming" and focused { yield "quiet-inline" }
+    when phase == "upcoming" { yield "scheduled" }
+    when phase == "archived" { yield "hidden" }
+    yield "normal"
+}
+export craft undo_decision(snapshot_valid, revision_matches, action_kind) {
+    when kind(snapshot_valid) != "boolean" or kind(revision_matches) != "boolean" or kind(action_kind) != "text" { yield "deny-invalid-undo" }
+    when snapshot_valid != true or revision_matches != true { yield "deny-stale-or-incomplete-snapshot" }
+    when action_kind != "sticker.create" and action_kind != "sticker.update" and action_kind != "sticker.transition" and action_kind != "layout.change" and action_kind != "local.preference" { yield "deny-unsupported-undo" }
+    yield "allow-full-state-undo"
+}
+export craft outbox_status(pending_count, peer_reachable) {
+    when kind(pending_count) != "number" or kind(peer_reachable) != "boolean" { yield "invalid" }
+    when pending_count < 0 { yield "invalid" }
+    when pending_count > 0 { yield "amber-queued" }
+    when peer_reachable { yield "green-connected" }
+    yield "neutral-offline"
+}
+export craft agent_capability_decision(action, capability, scope, owner_approved) {
+    when kind(action) != "text" or kind(capability) != "text" or kind(scope) != "text" or kind(owner_approved) != "boolean" { yield "deny-invalid-authority" }
+    when action == "read" and capability == "repository.read" and scope == "repository" { yield "allow-read" }
+    when action == "write" and capability == "repository.branch.write" and scope == "feature_branch" and owner_approved { yield "allow-feature-branch-write" }
+    when action == "open-pr" and capability == "repository.pull_request.create" and scope == "repository" and owner_approved { yield "allow-pull-request-create" }
+    when action == "read-secret" or action == "send-notifications" or action == "remote-sync" or action == "force-push" or action == "merge" or action == "deploy" { yield "deny-owner-only" }
+    yield "deny-ungranted-capability"
+}
