@@ -4,6 +4,8 @@
 
 **Главный центр приложения:** [Control Center](control-center/) · [Карта системы](CONTROL_CENTER.md).
 
+The optional Imperial Noir & Glass material layer is documented in [the Editorial Shell UX Standard](docs/EDITORIAL_SHELL_UX_STANDARD_V1.md). It is a future-host presentation contract only; MEMENTO does not currently ship a production desktop shell. Typed RIFT records, local-first persistence, notification projections and undo state remain the source of truth.
+
 
 ![MEMENTO unified UI/UX hero](docs/uiux/hero.svg)
 
