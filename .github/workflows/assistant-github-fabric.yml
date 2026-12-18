@@ -8,7 +8,7 @@ permissions:
   actions: read
 jobs:
   assistant:
-    uses: Ivan-VHS/Reaper/.github/workflows/assistant-github-fabric.yml@02f213bb0cf154b10f7796cb5dd10d679a9cb102
+    uses: Ivan-VHS/Reaper/.github/workflows/assistant-github-fabric.yml@5183db1bc808af83162c973708dcdef9a13f7917
     with:
       profile_path: integrations/assistant-github/profile.v1.json
       model: ${{ vars.ASSISTANT_MODEL || '' }}
