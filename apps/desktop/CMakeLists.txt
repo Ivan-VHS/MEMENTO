@@ -16,6 +16,13 @@ add_subdirectory("${CMAKE_CURRENT_LIST_DIR}/../../native/rift"
                  "${CMAKE_CURRENT_BINARY_DIR}/memento-rift")
 
 add_executable(memento-desktop WIN32 src/main.cpp)
+if(APPLE)
+    set_target_properties(memento-desktop PROPERTIES
+        MACOSX_BUNDLE TRUE
+        MACOSX_BUNDLE_BUNDLE_NAME "MEMENTO"
+        MACOSX_BUNDLE_GUI_IDENTIFIER "com.ivan-vhs.memento"
+    )
+endif()
 target_include_directories(memento-desktop PRIVATE
     "${CMAKE_CURRENT_LIST_DIR}/../../native/rift/include")
 target_link_libraries(memento-desktop PRIVATE memento_rift Qt6::Widgets)
