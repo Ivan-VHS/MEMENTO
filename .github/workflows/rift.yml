@@ -17,11 +17,13 @@ jobs:
     steps:
       - name: Download MEMENTO source archive
         shell: bash
+        env:
+          SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           set -euo pipefail
           archive="$RUNNER_TEMP/memento-source.tar.gz"
           curl --fail --location --retry 3 \
-            "https://codeload.github.com/Ivan-VHS/MEMENTO/tar.gz/${GITHUB_SHA}" \
+            "https://codeload.github.com/Ivan-VHS/MEMENTO/tar.gz/${SOURCE_SHA}" \
             --output "$archive"
           tar -xzf "$archive" --strip-components=1 -C "$GITHUB_WORKSPACE"
       - name: Set up Python
