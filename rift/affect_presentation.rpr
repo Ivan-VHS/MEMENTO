@@ -1,0 +1,34 @@
+# MEMENTO Affect presentation adapter.
+# These values style the workspace only; RIFT record state remains authoritative.
+
+export craft presentation_profile_valid(profile) {
+    when kind(profile) != "list" or size(profile) != 5 { yield false }
+    when kind(profile[0]) != "text" or size(profile[0]) == 0 or size(profile[0]) > 64 { yield false }
+    when kind(profile[1]) != "number" or kind(profile[2]) != "number" or kind(profile[3]) != "number" or kind(profile[4]) != "number" { yield false }
+    when profile[1] < 0 or profile[1] > 100 or profile[2] < 0 or profile[2] > 100 or profile[3] < 0 or profile[3] > 100 or profile[4] < 0 or profile[4] > 100 { yield false }
+    yield true
+}
+
+# [profile_id, warmth, brevity, motion, contrast]
+export craft notification_presentation_decision(profile, selected_explicitly, scope) {
+    when not presentation_profile_valid(profile) { yield "deny-invalid-profile" }
+    when selected_explicitly != true { yield "deny-implicit-profile-selection" }
+    when scope != "workspace_presentation" { yield "deny-non-presentation-scope" }
+    yield "allow-presentation-only"
+}
+
+export craft effective_motion(requested_motion, reduced_motion) {
+    when kind(requested_motion) != "number" or requested_motion < 0 or requested_motion > 100 { yield 0 }
+    when reduced_motion == true { yield 0 }
+    yield requested_motion
+}
+
+export craft effective_contrast(requested_contrast, high_contrast) {
+    when kind(requested_contrast) != "number" or requested_contrast < 0 or requested_contrast > 100 { yield 100 }
+    when high_contrast == true and requested_contrast < 90 { yield 90 }
+    yield requested_contrast
+}
+
+export craft record_state_preserved(before_state, after_state) {
+    yield before_state == after_state
+}
