@@ -1,0 +1,13 @@
+import "../rift/view_model.rpr" as view
+
+assert(view["view_model_valid"](), "MEMENTO view tree must validate")
+assert(view["navigation_valid"](), "MEMENTO navigation catalog must validate")
+assert(size(view["navigation_catalog"]()) == 9, "all nine MEMENTO areas are represented")
+assert(view["presentation_action_disposition"]("toggle_inspector") == "presentation_only", "panel visibility is presentation state")
+assert(view["presentation_action_disposition"]("sticker.create") == "route_to_rift_domain_service", "sticker creation uses the domain service")
+assert(view["presentation_action_disposition"]("capsule.commit") == "route_to_rift_domain_service", "capsule writes use persistence contracts")
+assert(view["presentation_action_disposition"]("persist_view_visibility_as_domain_state") == "deny_transient_state_persistence", "transient layout must not be persisted as domain state")
+make mobile_layout := view["adaptive_layout"]("mobile", 390, "MORA Dark")
+assert(mobile_layout["navigation"] == "bottom_bar", "mobile view uses bottom navigation")
+assert(mobile_layout["minimum_touch_target_dp"] == 44, "touch target remains accessible")
+emit "MEMENTO_RIFT_VIEW:PASS"
