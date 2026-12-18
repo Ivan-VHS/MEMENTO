@@ -76,7 +76,8 @@ jobs:
           $appVersion = "0.0.0"
           if ($env:GITHUB_REF_TYPE -eq "tag") { $appVersion = $env:GITHUB_REF_NAME.TrimStart("v") }
           $sourceRoot = (Resolve-Path "dist/MEMENTO").Path
-          $iscc = "\${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          $iscc = Join-Path ${env:ProgramFiles(x86)} "Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { $iscc = Join-Path $env:ProgramFiles "Inno Setup 6\ISCC.exe" }
           $outputRoot = Join-Path $PWD "dist/installer"
           New-Item -ItemType Directory -Force -Path $outputRoot | Out-Null
           & $iscc "/DOutputDir=$outputRoot" "/DAppVersion=$appVersion" "/DAppSourceDir=$sourceRoot" "/DMainExecutable=memento-desktop.exe" "packaging/windows/installer.iss"
@@ -85,7 +86,7 @@ jobs:
       - name: Upload portable desktop application
         uses: actions/upload-artifact@v4
         with:
-          name: MEMENTO-Desktop-windows-x64
+          name: MEMENTO-windows-x64-release
           path: |
             MEMENTO-Desktop-windows-x64.zip
             dist/installer/*.exe
