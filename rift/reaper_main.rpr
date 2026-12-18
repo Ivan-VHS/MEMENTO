@@ -1,0 +1,12 @@
+# Reaper CLI entry point for a deterministic, non-durable RIFT attention brief.
+import "domain.rpr" as rift
+import "reaper_application.rpr" as application
+
+make now_ms := 1796428800000
+make task := rift["make_sticker"]("release-1", "Review release", "Check integration evidence", "task", 8, now_ms - 1000, ["work", "release"], now_ms - 60000)
+make memo := rift["make_sticker"]("idea-1", "Keep an idea", "Preserve its source context", "memo", 2, 0, ["personal"], now_ms - 30000)
+make brief := application["build_rift_brief"]([task, memo], now_ms, 86400000)
+emit "MEMENTO RIFT REAPER APPLICATION"
+emit "Schema: " ++ brief["schema"]
+emit "Durable: " ++ text(brief["durable"])
+emit "MEMENTO_REAPER_RIFT_APP:READY"
