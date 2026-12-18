@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "repository": "Ivan-VHS/MEMENTO",
+  "purpose": "Local-first task and context contracts built around RIFT, with versioned records, deterministic projections, explicit persistence and native C11 APIs.",
+  "profile_document": "docs/REPOSITORY_ENGINEERING_COMPLETENESS_V1.md",
+  "verifier": "tools/verify_repository_completeness.py",
+  "validation_workflow": ".github/workflows/repository-completeness.yml",
+  "entry_points": [
+    "README.md",
+    "ARCHITECTURE.md",
+    "GETTING_STARTED.md",
+    "CHANGELOG.md",
+    "docs/UNIFIED_DOCUMENTATION_STANDARD.md",
+    ".knowledge/graph.json",
+    ".knowledge/curriculum.yaml",
+    ".knowledge/glossary.toml",
+    "docs/KNOWLEDGE_MAP.md",
+    "tools/repository_knowledge.py"
+  ],
+  "required_directories": [
+    ".knowledge",
+    "docs",
+    "tools",
+    "scripts",
+    "rift",
+    "native",
+    "apps",
+    "tests",
+    "assets"
+  ],
+  "workflow_contracts": {
+    "verification": [
+      ".github/workflows/rift.yml",
+      ".github/workflows/function-access-c.yml",
+      ".github/workflows/realization-audit.yml",
+      ".github/workflows/desktop-build.yml",
+      ".github/workflows/repository-completeness.yml"
+    ],
+    "documentation": [],
+    "publication": [],
+    "governance": [
+      ".github/workflows/merge-conveyor.yml"
+    ]
+  }
+}
