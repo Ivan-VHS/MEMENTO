@@ -37,3 +37,8 @@
 - [Documentation compression and integrity standard](DOCUMENTATION_COMPRESSION_STANDARD.md) — remove repetition without losing contracts, limits, diagnostics, recovery or evidence.
 
 **Evidence rule:** a schema or design is not a running feature. Keep the Reaper reference-runtime and native C11 implementation scopes separate; describe MORA and other host adapters as specified until executable integration is verified.
+
+## Repository structure
+
+- [Repository structure profile](REPOSITORY_STRUCTURE_PROFILE.md) — canonical directory map, ownership boundaries and safe migration rules.
+- [Unified repository structure standard](https://github.com/Ivan-VHS/DAK/blob/main/docs/REPOSITORY_STRUCTURE_STANDARD.md) — shared rules for files, branches, history and CI.
