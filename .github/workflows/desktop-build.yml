@@ -29,13 +29,13 @@ jobs:
     runs-on: windows-2022
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           ref: ${{ github.head_ref || github.ref_name }}
           persist-credentials: false
 
       - name: Install Qt 6 MSVC toolchain
-        uses: jurplel/install-qt-action@v4
+        uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06
         with:
           version: "6.8.3"
           host: windows
@@ -84,7 +84,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Inno Setup installer compilation failed." }
 
       - name: Upload portable desktop application
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: MEMENTO-windows-x64-release
           path: |
