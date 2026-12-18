@@ -66,5 +66,38 @@ int main(void)
 
     first.priority = 11;
     assert(rift_sticker_validate(&first) == RIFT_INVALID_STICKER);
+
+    {
+        rift_attention_projection projection;
+        rift_silence_zone zone = {1u};
+        rift_effect_decision decision = RIFT_EFFECT_DEFER_TO_HOST;
+        rift_sticker urgent = make_sticker("task-urgent", "Urgent task", 190u, 10);
+        rift_sticker low = make_sticker("task-low", "Low priority task", 0u, 1);
+
+        assert(rift_workspace_add(&workspace, &low) == RIFT_OK);
+        assert(rift_workspace_add(&workspace, &urgent) == RIFT_OK);
+        assert(rift_workspace_attention_project(&workspace, 1u, &projection) == RIFT_OK);
+        assert(projection.source_revision == workspace.revision);
+        assert(projection.visible_count == 1u && projection.collapsed_count == 2u);
+        assert(strcmp(projection.visible[0]->id, "task-urgent") == 0);
+        assert(strcmp(projection.collapsed[0]->id, "memo-1") == 0);
+        assert(strcmp(projection.collapsed[1]->id, "task-low") == 0);
+        assert(rift_workspace_attention_project(&workspace, 0u, &projection) == RIFT_INVALID_ARGUMENT);
+
+        assert(rift_silence_effect_gate(&zone, RIFT_EFFECT_NOTIFICATION, 0u, &decision) == RIFT_OK);
+        assert(decision == RIFT_EFFECT_SUPPRESS);
+        assert(rift_silence_effect_gate(&zone, RIFT_EFFECT_ANALYTICS, 1u, &decision) == RIFT_OK);
+        assert(decision == RIFT_EFFECT_SUPPRESS);
+        assert(rift_silence_effect_gate(&zone, RIFT_EFFECT_LOCAL_USER_ACTION, 1u, &decision) == RIFT_OK);
+        assert(decision == RIFT_EFFECT_ALLOW);
+        assert(rift_silence_effect_gate(&zone, RIFT_EFFECT_LOCAL_USER_ACTION, 0u, &decision) == RIFT_OK);
+        assert(decision == RIFT_EFFECT_SUPPRESS);
+        zone.active = 0u;
+        assert(rift_silence_effect_gate(&zone, RIFT_EFFECT_NOTIFICATION, 0u, &decision) == RIFT_OK);
+        assert(decision == RIFT_EFFECT_DEFER_TO_HOST);
+        zone.active = 2u;
+        assert(rift_silence_effect_gate(&zone, RIFT_EFFECT_NOTIFICATION, 0u, &decision) == RIFT_INVALID_ARGUMENT);
+    }
+
     return 0;
 }

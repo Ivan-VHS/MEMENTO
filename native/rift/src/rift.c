@@ -267,3 +267,79 @@ const char *rift_result_name(rift_result result)
     default: return "unknown";
     }
 }
+
+
+static int focus_precedes(const rift_sticker *left, const rift_sticker *right)
+{
+    if (left->priority != right->priority) return left->priority > right->priority;
+    if (left->due_epoch_ms == right->due_epoch_ms) return 0;
+    if (left->due_epoch_ms == 0u) return 0;
+    if (right->due_epoch_ms == 0u) return 1;
+    return left->due_epoch_ms < right->due_epoch_ms;
+}
+
+rift_result rift_workspace_attention_project(const rift_workspace *workspace,
+                                             size_t visible_limit,
+                                             rift_attention_projection *projection)
+{
+    size_t ordered[RIFT_MAX_STICKERS];
+    size_t active_count = 0u;
+    size_t index;
+
+    if (workspace == NULL || projection == NULL ||
+        workspace->count > RIFT_MAX_STICKERS ||
+        visible_limit == 0u || visible_limit > RIFT_MAX_FOCUS_RESULTS) {
+        return RIFT_INVALID_ARGUMENT;
+    }
+
+    memset(projection, 0, sizeof(*projection));
+    projection->source_revision = workspace->revision;
+
+    for (index = 0u; index < workspace->count; ++index) {
+        size_t insert_at;
+        if (workspace->stickers[index].status != (uint8_t)RIFT_STATUS_ACTIVE) continue;
+        insert_at = active_count;
+        while (insert_at > 0u &&
+               focus_precedes(&workspace->stickers[index],
+                              &workspace->stickers[ordered[insert_at - 1u]])) {
+            ordered[insert_at] = ordered[insert_at - 1u];
+            --insert_at;
+        }
+        ordered[insert_at] = index;
+        ++active_count;
+    }
+
+    for (index = 0u; index < active_count; ++index) {
+        const rift_sticker *sticker = &workspace->stickers[ordered[index]];
+        if (index < visible_limit) {
+            projection->visible[projection->visible_count++] = sticker;
+        } else {
+            projection->collapsed[projection->collapsed_count++] = sticker;
+        }
+    }
+    return RIFT_OK;
+}
+
+rift_result rift_silence_effect_gate(const rift_silence_zone *zone,
+                                    rift_silence_effect effect,
+                                    uint8_t explicit_user_action,
+                                    rift_effect_decision *decision)
+{
+    if (zone == NULL || decision == NULL || zone->active > 1u ||
+        explicit_user_action > 1u ||
+        effect < RIFT_EFFECT_LOCAL_USER_ACTION ||
+        effect > RIFT_EFFECT_BACKGROUND_AUTOMATION) {
+        return RIFT_INVALID_ARGUMENT;
+    }
+
+    if (zone->active == 0u) {
+        *decision = RIFT_EFFECT_DEFER_TO_HOST;
+        return RIFT_OK;
+    }
+    if (effect == RIFT_EFFECT_LOCAL_USER_ACTION && explicit_user_action != 0u) {
+        *decision = RIFT_EFFECT_ALLOW;
+    } else {
+        *decision = RIFT_EFFECT_SUPPRESS;
+    }
+    return RIFT_OK;
+}

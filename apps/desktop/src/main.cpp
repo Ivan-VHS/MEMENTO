@@ -248,13 +248,12 @@ private:
         right->addLayout(form);
 
         auto *buttons = new QHBoxLayout();
+        button_layout_ = buttons;
         auto *new_record = new QPushButton(QStringLiteral("New"), page);
-        auto *save = new QPushButton(QStringLiteral("Save record"), page);
         auto *archive = new QPushButton(QStringLiteral("Archive"), page);
         auto *restore = new QPushButton(QStringLiteral("Reactivate"), page);
         auto *crystallize = new QPushButton(QStringLiteral("Crystallize"), page);
         buttons->addWidget(new_record);
-        buttons->addWidget(save);
         buttons->addWidget(archive);
         buttons->addWidget(restore);
         buttons->addWidget(crystallize);
@@ -287,7 +286,16 @@ private:
         connect(list_, &QListWidget::currentRowChanged,
                 this, [this](int) { load_selected(); });
         connect(new_record, &QPushButton::clicked, this, [this] { clear_form(); });
-        connect(save, &QPushButton::clicked, this, [this] { save_record(); });
+        connect(title_, &QLineEdit::textChanged, this, [this] { refresh_ephemeral_save(); });
+        connect(body_, &QTextEdit::textChanged, this, [this] { refresh_ephemeral_save(); });
+        connect(type_, qOverload<int>(&QComboBox::currentIndexChanged), this,
+                [this](int) { refresh_ephemeral_save(); });
+        connect(priority_, qOverload<int>(&QComboBox::currentIndexChanged), this,
+                [this](int) { refresh_ephemeral_save(); });
+        connect(tags_, &QLineEdit::textChanged, this, [this] { refresh_ephemeral_save(); });
+        connect(due_enabled_, &QCheckBox::toggled, this, [this](bool) { refresh_ephemeral_save(); });
+        connect(due_date_, &QDateTimeEdit::dateTimeChanged, this,
+                [this](const QDateTime&) { refresh_ephemeral_save(); });
         connect(archive, &QPushButton::clicked, this,
                 [this] { change_status(RIFT_STATUS_ARCHIVED); });
         connect(restore, &QPushButton::clicked, this,
@@ -351,16 +359,15 @@ private:
             workspace_.get(), &query, results.data(), results.size());
         const QString filter = search_ == nullptr ? QString() : search_->text().trimmed();
 
-        for (std::size_t i = 0u; i < count && i < results.size(); ++i) {
-            const rift_sticker *record = results[i];
-            if (record == nullptr) continue;
+        const auto append_record = [this, &filter, &previous](const rift_sticker *record) {
+            if (record == nullptr) return;
             const QString title = QString::fromUtf8(record->title);
             const QString body = QString::fromUtf8(record->body);
             const QString tags = sticker_tags(*record);
             if (!filter.isEmpty() &&
                 !title.contains(filter, Qt::CaseInsensitive) &&
                 !body.contains(filter, Qt::CaseInsensitive) &&
-                !tags.contains(filter, Qt::CaseInsensitive)) continue;
+                !tags.contains(filter, Qt::CaseInsensitive)) return;
 
             auto *item = new QListWidgetItem(
                 QStringLiteral("%1 · %2 · P%3\n%4")
@@ -369,6 +376,75 @@ private:
                 list_);
             item->setData(Qt::UserRole, QString::fromUtf8(record->id));
             if (QString::fromUtf8(record->id) == previous) list_->setCurrentItem(item);
+        };
+
+        if (filter.isEmpty()) {
+            rift_attention_projection focus{};
+            if (rift_workspace_attention_project(workspace_.get(), 12u, &focus) == RIFT_OK) {
+                for (std::size_t i = 0u; i < focus.visible_count; ++i) {
+                    append_record(focus.visible[i]);
+                }
+                for (std::size_t i = 0u; i < count && i < results.size(); ++i) {
+                    const rift_sticker *record = results[i];
+                    if (record != nullptr &&
+                        record->status != static_cast<std::uint8_t>(RIFT_STATUS_ACTIVE)) {
+                        append_record(record);
+                    }
+                }
+                if (focus.collapsed_count > 0u) {
+                    auto *folded = new QListWidgetItem(
+                        QStringLiteral("%1 lower-priority active records folded · search to reveal all")
+                            .arg(static_cast<qulonglong>(focus.collapsed_count)), list_);
+                    folded->setFlags(Qt::NoItemFlags);
+                }
+            } else {
+                for (std::size_t i = 0u; i < count && i < results.size(); ++i) {
+                    append_record(results[i]);
+                }
+            }
+        } else {
+            for (std::size_t i = 0u; i < count && i < results.size(); ++i) {
+                append_record(results[i]);
+            }
+        }
+    }
+
+    QString capture_editor_state() const
+    {
+        QStringList fields;
+        fields << title_->text()
+               << body_->toPlainText()
+               << type_->currentData().toString()
+               << priority_->currentData().toString()
+               << tags_->text()
+               << (due_enabled_->isChecked() ? QStringLiteral("1") : QStringLiteral("0"))
+               << (due_enabled_->isChecked()
+                       ? due_date_->dateTime().toUTC().toString(Qt::ISODateWithMs)
+                       : QString());
+        return fields.join(QChar(0x1f));
+    }
+
+    void refresh_ephemeral_save()
+    {
+        const bool dirty = capture_editor_state() != editor_baseline_;
+        if (dirty && save_button_ == nullptr) {
+            save_button_ = new QPushButton(QStringLiteral("Save record"), centralWidget());
+            button_layout_->insertWidget(1, save_button_);
+            connect(save_button_, &QPushButton::clicked, this, [this] { save_record(); });
+        } else if (!dirty && save_button_ != nullptr) {
+            button_layout_->removeWidget(save_button_);
+            delete save_button_;
+            save_button_ = nullptr;
+        }
+    }
+
+    void mark_editor_clean()
+    {
+        editor_baseline_ = capture_editor_state();
+        if (save_button_ != nullptr) {
+            button_layout_->removeWidget(save_button_);
+            delete save_button_;
+            save_button_ = nullptr;
         }
     }
 
@@ -383,7 +459,8 @@ private:
         due_enabled_->setChecked(false);
         due_date_->setDateTime(QDateTime::currentDateTime());
         list_->clearSelection();
-        status_->setText(QStringLiteral("New record · fill the fields and save"));
+        status_->setText(QStringLiteral("New record · fill the fields to create a save action"));
+        mark_editor_clean();
     }
 
     void load_selected()
@@ -408,6 +485,7 @@ private:
         status_->setText(QStringLiteral("%1 · %2 · %3")
             .arg(type_name(record->type), status_name(record->status),
                  QString::fromUtf8(record->id)));
+        mark_editor_clean();
     }
 
     bool apply_editor(rift_sticker *record)
@@ -607,6 +685,9 @@ private:
     std::unique_ptr<rift_workspace> workspace_;
     QString path_;
     QString selected_id_;
+    QString editor_baseline_;
+    QHBoxLayout *button_layout_{nullptr};
+    QPushButton *save_button_{nullptr};
     bool workspace_invalid_{false};
     QLineEdit *search_{nullptr};
     QListWidget *list_{nullptr};
