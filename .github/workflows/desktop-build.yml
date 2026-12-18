@@ -7,6 +7,8 @@ on:
       - "native/rift/**"
       - "site/**"
       - ".github/workflows/desktop-build.yml"
+      - "scripts/ivhs_release.py"
+      - "schemas/ivhs.application-release.v1.schema.json"
   push:
     branches: [main]
     tags: ["v*"]
@@ -33,6 +35,10 @@ jobs:
         with:
           ref: ${{ github.head_ref || github.ref_name }}
           persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
 
       - name: Install Qt 6 MSVC toolchain
         uses: jurplel/install-qt-action@v4
@@ -64,13 +70,15 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "windeployqt failed." }
           Copy-Item README.md "$package\README.md"
           Copy-Item LICENSE "$package\LICENSE"
-          Compress-Archive -Path "$package\*" -DestinationPath "MEMENTO-Desktop-windows-x64.zip" -Force
+          New-Item -ItemType Directory -Force -Path dist/release-assets | Out-Null
+          python scripts/ivhs_release.py package --source-dir "$package" --output-dir dist/release-assets --product-id memento-desktop --name "MEMENTO Desktop" --version "$env:GITHUB_REF_NAME" --platform windows-x64 --repository Ivan-VHS/MEMENTO --source-ref "$env:GITHUB_REF" --commit "$env:GITHUB_SHA" --entrypoint memento-desktop.exe
+          if ($LASTEXITCODE -ne 0) { throw "IVHS application packaging failed." }
 
       - name: Upload portable desktop application
         uses: actions/upload-artifact@v4
         with:
-          name: MEMENTO-Desktop-windows-x64
-          path: MEMENTO-Desktop-windows-x64.zip
+          name: ivhs-memento-desktop-windows-x64
+          path: dist/release-assets/ivhs-memento-desktop-windows-x64.zip
           if-no-files-found: error
           retention-days: 90
 
@@ -82,13 +90,20 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
       - name: Download desktop bundle
         uses: actions/download-artifact@v4
         with:
-          name: MEMENTO-Desktop-windows-x64
+          name: ivhs-memento-desktop-windows-x64
           path: release-assets
+      - name: Create IVHS release index and checksums
+        shell: bash
+        run: python scripts/ivhs_release.py finalize --asset-dir release-assets --repository Ivan-VHS/MEMENTO --version "$GITHUB_REF_NAME" --commit "$GITHUB_SHA"
       - name: Publish versioned release
         uses: softprops/action-gh-release@v2
         with:
           generate_release_notes: true
-          files: release-assets/MEMENTO-Desktop-windows-x64.zip
+          files: release-assets/*
