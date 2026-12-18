@@ -8,7 +8,7 @@ permissions:
   actions: read
 jobs:
   assistant:
-    uses: Ivan-VHS/Reaper/.github/workflows/chatgpt-github-fabric.yml@7cf7302756363fc28ff31800466da356b1ac63d5
+    uses: Ivan-VHS/Reaper/.github/workflows/chatgpt-github-fabric.yml@02f213bb0cf154b10f7796cb5dd10d679a9cb102
     with:
       profile_path: integrations/chatgpt-github/profile.v1.json
       model: ${{ vars.OPENAI_MODEL || 'gpt-6.2-sol' }}
