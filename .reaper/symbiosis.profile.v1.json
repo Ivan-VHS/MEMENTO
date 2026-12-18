@@ -1,0 +1,76 @@
+{
+  "schema": "ivan-vhs.repo-lang-symbiosis.profile.v1",
+  "version": "1.0.0",
+  "repository": {
+    "id": "memento",
+    "full_name": "Ivan-VHS/MEMENTO",
+    "project_name": "MEMENTO"
+  },
+  "role": "Local-first task and context contracts built around RIFT",
+  "language_surfaces": [
+    {
+      "name": "RIFT",
+      "kind": "typed-record-contract",
+      "maturity": "implemented",
+      "role": "Versioned task, memo and alert records"
+    },
+    {
+      "name": "C11",
+      "kind": "native-language",
+      "maturity": "implemented",
+      "role": "Native persistence and record APIs"
+    },
+    {
+      "name": "C++17 / Qt 6",
+      "kind": "native-application",
+      "maturity": "implemented",
+      "role": "Desktop record workflows"
+    }
+  ],
+  "domain": {
+    "id": "local-first-context-records",
+    "summary": "Typed versioned task/memo/alert records, deterministic projections and local persistence."
+  },
+  "language_to_repository": {
+    "status": "implemented",
+    "contracts": [
+      {
+        "id": "memento.rift.sticker.v1",
+        "summary": "Constrain record identity, lifecycle, revision and bounded metadata through RIFT contracts.",
+        "binding": "rift-record-contract",
+        "maturity": "implemented",
+        "evidence": [
+          "README.md"
+        ]
+      }
+    ]
+  },
+  "repository_to_language": {
+    "status": "planned",
+    "target_surfaces": [
+      "Reaper KnowledgeIR / PlanIR"
+    ],
+    "exports": [
+      {
+        "id": "repo.memento.rift-record",
+        "summary": "Project typed local records as knowledge/evidence nodes without adding cloud sync or a second persistence owner.",
+        "binding": "bounded-json",
+        "maturity": "planned",
+        "evidence": [
+          "README.md"
+        ]
+      }
+    ]
+  },
+  "task_evolution": {
+    "mode": "proposal-first",
+    "live_grammar_mutation": false,
+    "apply_stage": "reviewed-build-time",
+    "required_evidence": [
+      "base_revision",
+      "patch_sha256",
+      "conformance_test_ids",
+      "review_evidence_id"
+    ]
+  }
+}
