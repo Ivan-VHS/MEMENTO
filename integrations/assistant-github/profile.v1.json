@@ -1,0 +1,50 @@
+{
+  "schema": "vhs.assistant-github-profile.v1",
+  "repository": "Ivan-VHS/MEMENTO",
+  "domain": "local_first_attention_workspace_and_RIFT_lifecycle",
+  "language": "Reaper",
+  "modules": [
+    "manual_repository_review",
+    "rift_contract_auditor",
+    "capsule_integrity_reviewer",
+    "undo_invariant_guard",
+    "notification_projection_auditor",
+    "outbox_state_inspector",
+    "accessibility_reviewer",
+    "local_data_boundary_guard",
+    "documentation_steward",
+    "change_impact_advisor",
+    "release_readiness",
+    "portfolio_digest",
+    "interactive_repository_assistant"
+  ],
+  "triggers": [
+    "workflow_dispatch"
+  ],
+  "allowed_actions": [
+    "read.repository",
+    "read.pull_requests",
+    "read.issues",
+    "read.workflow_runs",
+    "read.pull_request_files",
+    "write.issue_comment",
+    "write.step_summary"
+  ],
+  "denied_actions": [
+    "write.repository_content",
+    "push.branch",
+    "merge.pull_request",
+    "enable.auto_merge",
+    "bypass.branch_protection",
+    "change.repository_settings",
+    "change.actions_secrets",
+    "deploy.release",
+    "delete.branch",
+    "schedule.polling",
+    "background_polling",
+    "automatic_notification_push",
+    "remote_persistence",
+    "write.remote_memory"
+  ],
+  "domain_guidance": "MEMENTO is a local-first attention workspace. This repository profile is manual-only: do not add schedules, cron, push/PR/issue event polling, hidden wall-clock reads, background polling, implicit notifications or automatic remote writes. Review RIFT typed records, Capsule save/restore, ownership, failure atomicity, Undo snapshots, idempotency, deterministic notification projections and accessibility. A local outbox is a data model, not evidence of transport or successful delivery. The assistant may summarize a manually requested review and write a workflow summary; it must not mutate local persistence, remote outbox, user state or repository content."
+}
