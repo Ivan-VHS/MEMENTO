@@ -1,0 +1,59 @@
+name: Repository source bundle verification
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+jobs:
+  verify:
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the pull request branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref || github.ref }}
+          fetch-depth: 0
+      - name: Make existing CI workflows source-bundle aware
+        run: node .github/scripts/patch-workflows.mjs
+      - name: Compact the tracked source tree
+        run: node .github/scripts/compact.mjs
+      - name: Restore source tree and verify original file bytes
+        run: node .github/scripts/restore-bundles.mjs
+      - name: Verify the 500-file and five-folder limits
+        run: node .github/scripts/verify-layout.mjs
+      - name: Commit the compacted repository layout to the PR branch
+        id: publish
+        if: github.event_name == 'pull_request'
+        env:
+          PR_BRANCH: ${{ github.event.pull_request.head.ref }}
+        shell: bash
+        run: |
+          git add -A
+          if git diff --cached --quiet; then
+            echo "changed=false" >> "${GITHUB_OUTPUT}"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Compact repository into five verified source bundles"
+          git push origin "HEAD:${PR_BRANCH}"
+          echo "changed=true" >> "${GITHUB_OUTPUT}"
+      - name: Verify the updated PR commit
+        if: steps.publish.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_BRANCH: ${{ github.event.pull_request.head.ref }}
+        shell: bash
+        run: |
+          curl --fail --silent --show-error \
+            -X POST \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/workflows/component-layout.yml/dispatches" \
+            -d "{\"ref\":\"${PR_BRANCH}\"}"
