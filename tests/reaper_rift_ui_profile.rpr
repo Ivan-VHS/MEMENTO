@@ -1,0 +1,12 @@
+# Reaper integration contract checks for MEMENTO.
+import "../integrations/reaper/rift_ui_profile.rpr" as profile
+
+make model := profile["ui_profile"]()
+assert(model["theme"]["token_set"] == "ivhs-triad-22", "profile uses the shared visual tokens")
+assert(profile["profile_valid"](model), "RIFT presentation profile is valid")
+assert(model["host_boundary"]["notification_delivery"] == "host_adapter_not_claimed", "projection is distinct from delivery")
+assert(profile["action_decision"]("sticker.create", true, false) == "dispatch-rift-host-service", "sticker creation uses the RIFT service")
+assert(profile["action_decision"]("history.restore", true, false) == "deny-confirmation", "snapshot restore requires confirmation")
+assert(profile["action_decision"]("notification.push", true, true) == "deny-host-feature-not-provided", "no push delivery is fabricated")
+assert(profile["action_decision"]("background.poll", true, true) == "deny-host-feature-not-provided", "no background polling is claimed")
+emit "MEMENTO_RIFT_UI_PROFILE:PASS"
