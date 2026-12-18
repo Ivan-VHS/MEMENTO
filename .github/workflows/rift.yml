@@ -29,11 +29,17 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install pinned Reaper runtime archive
-        run: python -m pip install "https://codeload.github.com/Ivan-VHS/Reaper/tar.gz/829f318fea5c40f202c4a4e929e417c4d1dbd07b"
-      - name: Check RIFT source
+        run: python -m pip install "https://codeload.github.com/Ivan-VHS/Reaper/tar.gz/b6412f14d93bac523957cae974591f0ab3de57e4"
+      - name: Check RIFT source with reference runtime
         run: python -m reaper --check rift/main.rpr
+      - name: Check RIFT source with bytecode VM
+        run: python -m reaper --engine vm --check rift/main.rpr
+      - name: Confirm pinned runtime version
+        run: python -m reaper --version
       - name: Run bounded RIFT contract fixture
         # The trusted fixture performs bounded state/history and idempotency checks; keep a finite, explicit step ceiling above that workload.
         run: python -m reaper --steps 10000000 tests/rift_contract_checks.rpr
+      - name: Run bounded RIFT contract fixture on bytecode VM
+        run: python -m reaper --engine vm --steps 10000000 tests/rift_contract_checks.rpr
       - name: Verify Capsule save and restore
         run: python -m reaper --capsule-root "$RUNNER_TEMP/memento-rift-capsules" tests/rift_capsule_checks.rpr
