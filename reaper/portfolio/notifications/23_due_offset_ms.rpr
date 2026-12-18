@@ -1,0 +1,17 @@
+# MEMENTO / notifications / due_offset_ms
+# Pure Reaper reference contract for local-first RIFT records, lifecycle and deterministic projections.
+# Accepted integer range: -31536000000..31536000000. Host adapters must supply verified values.
+export craft validate_due_offset_ms(value) {
+    when kind(value) != "number" { yield "REJECT_TYPE" }
+    when value % 1 != 0 { yield "REJECT_INTEGER" }
+    when value < -31536000000 or value > 31536000000 { yield "REJECT_RANGE" }
+    yield "ACCEPT"
+}
+
+assert(validate_due_offset_ms(-31536000000) == "ACCEPT", "lower boundary must be accepted")
+assert(validate_due_offset_ms(31536000000) == "ACCEPT", "upper boundary must be accepted")
+assert(validate_due_offset_ms(-31536000001) == "REJECT_RANGE", "below-range value must be rejected")
+assert(validate_due_offset_ms(31536000001) == "REJECT_RANGE", "above-range value must be rejected")
+assert(validate_due_offset_ms("invalid") == "REJECT_TYPE", "non-numeric value must be rejected")
+assert(validate_due_offset_ms(-31535999999.5) == "REJECT_INTEGER", "fractional value must be rejected")
+emit "MEMENTO_NOTIFICATIONS_DUE_OFFSET_MS:PASS"
