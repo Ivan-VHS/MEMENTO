@@ -1,0 +1,46 @@
+{
+  "$schema": "https://github.com/Ivan-VHS/Reaper/blob/main/schemas/reaper-integration-profile.v1.schema.json",
+  "schema": "ivan-vhs.reaper-integration-profile/v1",
+  "version": 1,
+  "project": {
+    "id": "memento",
+    "repository": "Ivan-VHS/MEMENTO",
+    "role": "local_first_workspace"
+  },
+  "reaper": {
+    "repository": "Ivan-VHS/Reaper",
+    "registry": "https://github.com/Ivan-VHS/Reaper/blob/main/.architecture/ecosystem-repository-registry.v1.json",
+    "relationship": "source_contracts",
+    "maturity": "source_only",
+    "adapter": "memento.rift-source-contracts"
+  },
+  "ownership": [
+    "Reaper owns the .rpr language semantics and shared workflow/policy contracts.",
+    "MEMENTO owns RIFT record types, lifecycle, notification projections, Capsule persistence, Undo, local outbox model and MORA presentation.",
+    "The C/C++ and Qt desktop/native implementation remains the product runtime; Reaper source contracts do not replace its ABI or persistence layer."
+  ],
+  "runtime_integration": {
+    "status": "source_only",
+    "claim": "The checked-in reaper-ci.rpr file is a repository-layout/documentation gate. GitHub Actions does not execute .rpr natively, and this workflow does not prove a production Reaper runtime dependency.",
+    "evidence": [
+      "AGENTS.md",
+      "rift/domain.rpr",
+      "rift/persistence.rpr",
+      "tests/rift_contract_checks.rpr",
+      ".github/workflows/reaper-ci.rpr",
+      "apps/desktop/src/main.cpp"
+    ]
+  },
+  "shared_standard": {
+    "version": "1.1",
+    "authority": "https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVAN_VHS_CODE_STYLE.md",
+    "local_rule": "Repository-local domain, language, ABI, security and documentation standards refine this baseline; they do not weaken it."
+  },
+  "invariants": [
+    "Keep local-first persistence and the domain/UI state boundary explicit.",
+    "Notification projections remain pure and use explicit time inputs; do not add hidden polling or implicit push side effects.",
+    "Undo must preserve complete before/after snapshots and relationships.",
+    "Preserve serialized formats, stable IDs, failure atomicity and recovery behavior.",
+    "Do not promote a source contract or layout gate into a runtime claim without executable adapter evidence."
+  ]
+}
