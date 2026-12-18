@@ -1,0 +1,415 @@
+{
+  "schema": "ivan-vhs.reaper-only-source-inventory.v1",
+  "version": 1,
+  "repository": "Ivan-VHS/MEMENTO",
+  "captured_from": "main",
+  "snapshot_tree_sha": "5e294062be76c707c9e64b48dabc45b28c27e70cb2b11a08a63f37002457b136",
+  "captured_on": "2026-12-11",
+  "inventory_scope": "Tracked repository-owned source files using recognized general-purpose and repository DSL extensions. Generated and third-party ownership is not inferred. Embedded scripts inside declarative workflow/config files require separate review.",
+  "target_language": "Reaper",
+  "target_extension": ".rpr",
+  "summary": {
+    "tracked_source_files": 43,
+    "existing_reaper_files": 9,
+    "legacy_files": 34,
+    "by_language": {
+      "Shell": 1,
+      "Python": 3,
+      "C++": 1,
+      "Swift": 7,
+      "Assembly": 4,
+      "C header": 4,
+      "C": 14,
+      "Reaper": 9
+    }
+  },
+  "files": [
+    {
+      "path": ".github/auto-merge-omega.sh",
+      "blob_sha": "fa70a326838871ddb09f5fac00dd56444cddbf1f3bf11be548bf94194678a6e9",
+      "bytes": 16742,
+      "extension": ".sh",
+      "language": "Shell",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": ".github/scripts/check_ivan_vhs_brand.py",
+      "blob_sha": "79176e4f4ee00d7ecf388f012994d7035255793180b8594b4931e412433898c0",
+      "bytes": 6764,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "apps/desktop/src/main.cpp",
+      "blob_sha": "2b30ed496b47cfba4cf310ad37f2c2cbd6ffdb14da01d5f142777a33819cb8e5",
+      "bytes": 21615,
+      "extension": ".cpp",
+      "language": "C++",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "design-system/validate_palette.py",
+      "blob_sha": "fac26900c958cd4d11c257d1c13fc86044a446b993a63ce0e306505ef07859cb",
+      "bytes": 6454,
+      "extension": ".py",
+      "language": "Python",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/native-languages/Package.swift",
+      "blob_sha": "1ae32d95f40f0d06f619be7b3cfd2586fec8c7391cd52f1bc797544afbecf9d5",
+      "bytes": 997,
+      "extension": ".swift",
+      "language": "Swift",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/native-languages/assembly/arm/cortex_m4_barrier.S",
+      "blob_sha": "b31a50cd4430d2562e5f5be578f21d54e4ec2040e9e99b10ba02c03a8490c96d",
+      "bytes": 256,
+      "extension": ".s",
+      "language": "Assembly",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/native-languages/assembly/x86_64/add_gas.S",
+      "blob_sha": "01525f04ff933593aa78bebe958a94279d560241501f50df2eacb1808fbd1f3f",
+      "bytes": 200,
+      "extension": ".s",
+      "language": "Assembly",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/native-languages/assembly/x86_64/add_nasm.asm",
+      "blob_sha": "9880d72b3eae1e6949cba223b1c02eac9388d53ab371a191908d20d15384417c",
+      "bytes": 104,
+      "extension": ".asm",
+      "language": "Assembly",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/native-languages/embedded-c/include/ivhs_native.h",
+      "blob_sha": "db15565fe96c63d2d707b1682b1efb447624fab6cedbb3d617ca3a4f2c3eeb61",
+      "bytes": 420,
+      "extension": ".h",
+      "language": "C header",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/native-languages/embedded-c/ivhs_native.c",
+      "blob_sha": "223eaf16bed1aca9aa735f13c476bbb7cd75fb9741351d0ff51c4d5d437aa75e",
+      "bytes": 367,
+      "extension": ".c",
+      "language": "C",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/native-languages/swift/Sources/IVHSNativeDemo/main.swift",
+      "blob_sha": "90ed64e4eaf273c1f7ab8e76f48b895721c777fb9c50fdb67058fa3a225e0457",
+      "bytes": 179,
+      "extension": ".swift",
+      "language": "Swift",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/native-languages/swift/Sources/IVHSNativeSwift/NativeBridge.swift",
+      "blob_sha": "899ea28de3224013fdbceb3abcbf80097d5cb20763e2aab6137ad42940d27536",
+      "bytes": 274,
+      "extension": ".swift",
+      "language": "Swift",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/native-languages/swift/Tests/IVHSNativeSwiftTests/NativeBridgeTests.swift",
+      "blob_sha": "aaac6ce555e785ec9e9576ee47aaeff4941af6161d41d779f04fa840e7979961",
+      "bytes": 296,
+      "extension": ".swift",
+      "language": "Swift",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/native-languages/tests/native_language_tests.c",
+      "blob_sha": "e1ea6eedd2307abe2f69ee974e4be7068c8387d7799734372ee2380f18df4c5b",
+      "bytes": 1071,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "native/embedded/Package.swift",
+      "blob_sha": "4c68f39d6c966af3f40bfb50f9878e140226502cd511d48b3dd6ea583de925cb",
+      "bytes": 535,
+      "extension": ".swift",
+      "language": "Swift",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "native/embedded/Sources/RepoBridgeC/bridge.c",
+      "blob_sha": "bd9a8cd919b072e8e2bebd4b480f6fcfcd525eab399aca3138eb00e91339ec65",
+      "bytes": 2280,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "native/embedded/Sources/RepoBridgeC/include/RepoBridge.h",
+      "blob_sha": "7dad6c5e560e22f9e3872a60f17247c3ef2e4aa9a878b550ad7cf43f68e3e023",
+      "bytes": 612,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "native/embedded/Sources/RepoBridgeSwift/RepoBridge.swift",
+      "blob_sha": "3186c3b099434b34feb0681df72a1d2d36cfba91cb79c3df91b979b041faa520",
+      "bytes": 653,
+      "extension": ".swift",
+      "language": "Swift",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "native/embedded/Tests/RepoBridgeTests/RepoBridgeTests.swift",
+      "blob_sha": "992952a0dc55631f4778cd0f1527da654a1ae649998142a6ad58b9bd89f8a7a2",
+      "bytes": 685,
+      "extension": ".swift",
+      "language": "Swift",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "native/embedded/asm/x86_64/bridge.S",
+      "blob_sha": "3cb17642679dc7b011b9539e8e194a1bf5e1871f287a46a2c294ff6ce70e7fd7",
+      "bytes": 481,
+      "extension": ".s",
+      "language": "Assembly",
+      "role": "platform-substrate",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "native/function_access/include/ivh/function_access.h",
+      "blob_sha": "cc68874bc5efb532a69ebce6fc4e6b7bb1c9644592d2eae401de8f0a58b581b3",
+      "bytes": 1589,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "native/function_access/src/main.c",
+      "blob_sha": "abf64a64f5ef774aa7dc50f23a7f4940b932cdea89af2897074028fabf66e3f1",
+      "bytes": 4062,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "native/function_access/src/project_actions.c",
+      "blob_sha": "5315d66061f87c8b4322f723b6b7a045283d6d2e772bbcb749bd05b9d9390743",
+      "bytes": 11336,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "native/function_access/src/project_catalog.c",
+      "blob_sha": "e53b8c7694f2952854779b1f7b6295a6a0f2b5a0ba01c059645c7feb6d169ca0",
+      "bytes": 4651,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "native/function_access/src/registry.c",
+      "blob_sha": "f7e3cc60a78ff97a80ce019d7053b27c110e4979df5bbee31147b21bbe7bb404",
+      "bytes": 5801,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "native/function_access/src/win32_main.c",
+      "blob_sha": "a37176f0d87642064ecb0e323567b3409ff71ca215b77b38ba41cdc1e98e46c3",
+      "bytes": 11504,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "native/function_access/tests/test_registry.c",
+      "blob_sha": "a5a4b712180a48a8dd9dc679d4a882fa2ae3f9d13e2936a28748201cc75801cc",
+      "bytes": 2972,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "native/rift/include/memento/rift.h",
+      "blob_sha": "b52d0b37a9873cb5f80f62b3dc12009acdb039f0d22f409184a4d4bdf7063c4d",
+      "bytes": 3479,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "native/rift/src/capsule.c",
+      "blob_sha": "20900b300d51a1aaaf0b0b2147df73683d59ac63848cc1b622ae29bf5c46588e",
+      "bytes": 12598,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "native/rift/src/rift.c",
+      "blob_sha": "36280403dfeaa888d30780b177f5c3001079206a0b6e2b99a805b9d465e1b8ef",
+      "bytes": 9879,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "native/rift/tests/test_capsule.c",
+      "blob_sha": "423f796343c58c34a94083286ec5ef9b888fb68bf59770379e78dc477c5648af",
+      "bytes": 3736,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "native/rift/tests/test_rift.c",
+      "blob_sha": "d2da10d7f54a071b758227c58f9e3669332ab829d1c9e8acaf8b96b2270dccf5",
+      "bytes": 2628,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "rift/domain.rpr",
+      "blob_sha": "7b8c337ae310c28d45a766caa3c744b42726fef46e454bfeec79f82e3c1321d0",
+      "bytes": 23221,
+      "extension": ".rpr",
+      "language": "Reaper",
+      "role": "application",
+      "migration_status": "existing-reaper-source"
+    },
+    {
+      "path": "rift/interaction.rpr",
+      "blob_sha": "db8f3b9f15b1232a7e76533b2e838aa33762885770336f7a95fc5f237c59057e",
+      "bytes": 9586,
+      "extension": ".rpr",
+      "language": "Reaper",
+      "role": "application",
+      "migration_status": "existing-reaper-source"
+    },
+    {
+      "path": "rift/main.rpr",
+      "blob_sha": "0e337242114fdcbe3ebac38d645c66138cabd5d8835afbee9094cde205091d7b",
+      "bytes": 2962,
+      "extension": ".rpr",
+      "language": "Reaper",
+      "role": "application",
+      "migration_status": "existing-reaper-source"
+    },
+    {
+      "path": "rift/mora_policy.rpr",
+      "blob_sha": "166a9e3eccc08ad7e32c1159c0c97245cb1584e0b0b81038bfe35c6de7c5845c",
+      "bytes": 1401,
+      "extension": ".rpr",
+      "language": "Reaper",
+      "role": "application",
+      "migration_status": "existing-reaper-source"
+    },
+    {
+      "path": "rift/notifications.rpr",
+      "blob_sha": "278ba90313adf7c013c52b68b3ded5fae1bfe75dc83f5ff78d2edc9e25d54fee",
+      "bytes": 3078,
+      "extension": ".rpr",
+      "language": "Reaper",
+      "role": "application",
+      "migration_status": "existing-reaper-source"
+    },
+    {
+      "path": "rift/persistence.rpr",
+      "blob_sha": "ce7796abc1071d0b3ef5d76562a1250160e9433c9e4e4b66495575efb6de3111",
+      "bytes": 1989,
+      "extension": ".rpr",
+      "language": "Reaper",
+      "role": "application",
+      "migration_status": "existing-reaper-source"
+    },
+    {
+      "path": "rift/query.rpr",
+      "blob_sha": "c7fca1432668d1ae587e700c4c911d388e5313c05edc06ee61ec8ba0ed02a145",
+      "bytes": 2673,
+      "extension": ".rpr",
+      "language": "Reaper",
+      "role": "application",
+      "migration_status": "existing-reaper-source"
+    },
+    {
+      "path": "scripts/verify_ivhs_brand.py",
+      "blob_sha": "fd7377bf6c6f7be9bed65e74a1011165fe821951cccca94b82ff5c723ba3888d",
+      "bytes": 5112,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/rift_capsule_checks.rpr",
+      "blob_sha": "76e7638f10ab7d92cbb3cad26d362198422c2d822101d5bf362b1009feab12d3",
+      "bytes": 3445,
+      "extension": ".rpr",
+      "language": "Reaper",
+      "role": "test",
+      "migration_status": "existing-reaper-source"
+    },
+    {
+      "path": "tests/rift_contract_checks.rpr",
+      "blob_sha": "c57df4d11a745a7a1b94b06913bb2a1123bf47cb35514a48c40a1a0d34779ea9",
+      "bytes": 9634,
+      "extension": ".rpr",
+      "language": "Reaper",
+      "role": "test",
+      "migration_status": "existing-reaper-source"
+    },
+    {
+      "path": "tools/realization_gate.c",
+      "blob_sha": "18450f484e2778d8cd0c280faa3ce8b17079caa631bccfd7869ff32ce6c212f2",
+      "bytes": 14510,
+      "extension": ".c",
+      "language": "C",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    }
+  ]
+}
