@@ -1,0 +1,10 @@
+import "domain_contract_v1.rpr" as rift
+
+make first := [1, "event-1", "task-1", "create", 100, "genesis", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"]
+make second := [2, "event-2", "task-1", "update", 200, "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"]
+make events := [first, second]
+assert(rift["rift_event_valid"](first), "well-formed RIFT event must be accepted")
+assert(rift["rift_history_valid"](events), "continuous digest and sequence chain must be accepted")
+assert(rift["rift_append_admission"](events, [3, "event-3", "task-1", "archive", 300, "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"])[0] == "ACCEPT-APPEND-PLAN", "append intent must pass")
+assert(not rift["rift_history_valid"]([second]), "history with missing genesis must be denied")
+emit "MEMENTO_REAPER_ECOSYSTEM_CONTRACT_V1:PASS"
