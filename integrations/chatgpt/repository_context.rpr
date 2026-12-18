@@ -1,0 +1,17 @@
+# MEMENTO: repository identity and strict domain ownership.
+craft assistant_repository_name() {
+    yield "Ivan-VHS/MEMENTO"
+}
+
+craft assistant_repository_mission() {
+    yield [
+        "MEMENTO is a local-first attention workspace; RIFT owns typed records, lifecycle, notification projections, Capsule persistence, Undo and MORA layout policy.",
+        "Domain projections derive from explicit inputs, including supplied timestamps.",
+        "Local outbox state is not proof of peer discovery, transport or remote delivery.",
+        "Preserve record identifiers, snapshots and serialized compatibility."
+    ]
+}
+
+craft assistant_authoritative_sources() {
+    yield ["AGENTS.md", "README.md", "ARCHITECTURE.md", "CONTROL_CENTER.md", "repository source and tests"]
+}
