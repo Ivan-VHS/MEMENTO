@@ -626,16 +626,18 @@ int main(int argc, char **argv)
 {
     QApplication application(argc, argv);
     application.setStyleSheet(QStringLiteral(
-        "QMainWindow, QWidget { background:#050505; color:#FFFFFF; }"
-        "QMenuBar, QMenu, QStatusBar { background:#141414; color:#F5EED6; border-color:#4A4A4A; }"
+        "QMainWindow, QWidget { background:#FCFBF7; color:#0A0A0A; }"
+        "QMenuBar, QMenu, QStatusBar { background:#FFFFFF; color:#0A0A0A; border:0; border-bottom:1px solid #D4D4D4; }"
+        "QMenu::item:selected { background:#FFF9B0; color:#0A0A0A; }"
         "QGroupBox, QListWidget, QTextEdit, QLineEdit, QDateTimeEdit, QComboBox {"
-        " background:#141414; color:#FFFFFF; border:1px solid #4A4A4A; border-radius:6px; padding:6px; }"
-        "QPushButton { background:#1F1F1F; color:#FFFFFF; border:1px solid #4A4A4A; border-radius:6px; padding:8px 12px; }"
-        "QPushButton:hover { border-color:#FFE600; color:#FFE600; }"
-        "QPushButton:pressed { background:#2E2E2E; }"
-        "QLineEdit:focus, QTextEdit:focus, QDateTimeEdit:focus, QComboBox:focus { border:2px solid #F7FF00; }"
-        "QListWidget::item:selected { background:#2E2E2E; color:#FFE600; }"
-        "QScrollBar:vertical { background:#141414; width:11px; margin:2px; }"
+        " background:#FFFFFF; color:#0A0A0A; border:1px solid #D4D4D4; border-radius:8px; padding:8px; selection-background-color:#FFE600; selection-color:#0A0A0A; }"
+        "QPushButton { background:#F2F2F0; color:#0A0A0A; border:1px solid #D4D4D4; border-radius:8px; padding:9px 14px; min-height:26px; }"
+        "QPushButton:hover { border-color:#A66A00; background:#FFF9B0; }"
+        "QPushButton:pressed { background:#FFE600; color:#0A0A0A; }"
+        "QPushButton:focus { border:2px solid #0A0A0A; }"
+        "QLineEdit:focus, QTextEdit:focus, QDateTimeEdit:focus, QComboBox:focus { border:2px solid #0A0A0A; }"
+        "QListWidget::item:selected { background:#FFF9B0; color:#0A0A0A; }"
+        "QScrollBar:vertical { background:#F2F2F0; width:11px; margin:2px; }"
         "QScrollBar::handle:vertical { background:#4A4A4A; min-height:24px; border-radius:5px; }"
     ));
     QCoreApplication::setOrganizationName(QStringLiteral("Ivan-VHS"));
