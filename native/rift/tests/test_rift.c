@@ -64,6 +64,24 @@ int main(void)
         RIFT_STATUS_ACTIVE, 190u) == RIFT_INVALID_TRANSITION);
     assert(rift_workspace_replace(&workspace, &first) == RIFT_INVALID_TRANSITION);
 
+    {
+        static rift_workspace corrupted;
+        const rift_sticker *found;
+        corrupted = workspace;
+        corrupted.count = RIFT_MAX_STICKERS + 1u;
+
+        found = rift_workspace_find(&corrupted, "task-1");
+        assert(found == NULL);
+        assert(rift_workspace_add(&corrupted, &second) == RIFT_INVALID_ARGUMENT);
+        assert(rift_workspace_replace(&corrupted, &second) == RIFT_INVALID_ARGUMENT);
+        assert(rift_workspace_transition(&corrupted, "task-1",
+            RIFT_STATUS_ACTIVE, 200u) == RIFT_INVALID_ARGUMENT);
+        assert(rift_workspace_query(&corrupted, &query, matches,
+            RIFT_MAX_RESULTS) == 0u);
+        assert(rift_workspace_notifications(&corrupted, 150u, 100u,
+            notices, RIFT_MAX_RESULTS) == 0u);
+    }
+
     first.priority = 11;
     assert(rift_sticker_validate(&first) == RIFT_INVALID_STICKER);
     return 0;
