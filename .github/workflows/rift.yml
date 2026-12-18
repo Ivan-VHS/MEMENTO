@@ -31,7 +31,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install pinned Reaper runtime archive
-        run: python -m pip install "https://codeload.github.com/Ivan-VHS/Reaper/tar.gz/648eb0cfc30fdcb1fcc155d58f8221ec8a20b2e9"
+        run: python -m pip install "https://codeload.github.com/Ivan-VHS/Reaper/tar.gz/ab2208e11006ccc5c00e565edfbfb2874efc3efe"
       - name: Check RIFT source with reference runtime
         run: python -m reaper --check rift/main.rpr
       - name: Check RIFT source with bytecode VM
