@@ -1,6 +1,8 @@
 #include "memento/rift.h"
+#include "ui_motion.hpp"
 
 #include <QApplication>
+#include <QAbstractAnimation>
 #include <QByteArray>
 #include <QCheckBox>
 #include <QClipboard>
@@ -12,6 +14,8 @@
 #include <QDir>
 #include <QFileInfo>
 #include <QFont>
+#include <QFrame>
+#include <QEasingCurve>
 #include <QFormLayout>
 #include <QHBoxLayout>
 #include <QLabel>
@@ -20,11 +24,14 @@
 #include <QMainWindow>
 #include <QMessageBox>
 #include <QPushButton>
+#include <QPropertyAnimation>
+#include <QSettings>
 #include <QStandardPaths>
 #include <QStatusBar>
 #include <QTemporaryDir>
 #include <QUrl>
 #include <QTextEdit>
+#include <QTimer>
 #include <QVBoxLayout>
 #include <QWidget>
 #include <QStringList>
@@ -171,6 +178,7 @@ public:
         load_store();
         build_ui();
         refresh_list();
+        animate_entry();
     }
 
 private:
@@ -193,40 +201,122 @@ private:
     {
         auto *page = new QWidget(this);
         auto *outer = new QVBoxLayout(page);
-        outer->setContentsMargins(18, 16, 18, 16);
+        outer->setContentsMargins(24, 20, 24, 18);
+        outer->setSpacing(14);
 
         auto *header = new QHBoxLayout();
         auto *brand = new QLabel(QStringLiteral("MEMENTO"), page);
-        QFont font = brand->font();
-        font.setPointSize(21);
-        font.setBold(true);
-        brand->setFont(font);
+        QFont brandFont = brand->font();
+        brandFont.setPointSize(20);
+        brandFont.setBold(true);
+        brand->setFont(brandFont);
+        brand->setStyleSheet(QStringLiteral("color:#F5F2E9; letter-spacing:2px;"));
+
+        auto *descriptor = new QLabel(QStringLiteral("LOCAL-FIRST  /  RIFT WORKSPACE"), page);
+        descriptor->setStyleSheet(QStringLiteral("color:#A6A6A6; font-size:10px; font-weight:700; letter-spacing:1px;"));
+        auto *publisher = new QLabel(QStringLiteral("Ivan-VHS"), page);
+        publisher->setObjectName(QStringLiteral("portfolioBrand"));
+        publisher->setStyleSheet(QStringLiteral("color:#FFD400; font-size:10px; font-weight:800; letter-spacing:2px;"));
+
         header->addWidget(brand);
-        header->addWidget(new QLabel(QStringLiteral("LOCAL-FIRST · RIFT WORKSPACE"), page));
+        header->addSpacing(10);
+        header->addWidget(descriptor);
         header->addStretch(1);
+        header->addWidget(publisher);
         auto *upcoming = new QPushButton(QStringLiteral("Upcoming"), page);
+        upcoming->setMinimumHeight(42);
+        upcoming->setAccessibleName(QStringLiteral("Show upcoming reminders"));
+        header->addSpacing(12);
         header->addWidget(upcoming);
         outer->addLayout(header);
 
-        auto *location = new QLabel(QStringLiteral("Local store: %1").arg(path_), page);
+        auto *hero = new QFrame(page);
+        hero->setObjectName(QStringLiteral("heroPanel"));
+        auto *heroLayout = new QHBoxLayout(hero);
+        heroLayout->setContentsMargins(20, 17, 20, 17);
+        heroLayout->setSpacing(18);
+
+        auto *heroCopy = new QVBoxLayout();
+        heroCopy->setSpacing(5);
+        auto *eyebrow = new QLabel(QStringLiteral("PERSONAL CONTEXT / STORED LOCALLY"), hero);
+        eyebrow->setStyleSheet(QStringLiteral("color:#FFD400; font-size:9px; font-weight:800; letter-spacing:2px;"));
+        auto *heroTitle = new QLabel(QStringLiteral("Your context, in focus."), hero);
+        heroTitle->setStyleSheet(QStringLiteral("color:#F5F2E9; font-size:22px; font-weight:800;"));
+        auto *heroSubtitle = new QLabel(
+            QStringLiteral("Tasks, notes and alerts — kept local and easy to revisit."), hero);
+        heroSubtitle->setWordWrap(true);
+        heroSubtitle->setStyleSheet(QStringLiteral("color:#A6A6A6; font-size:11px;"));
+        heroCopy->addWidget(eyebrow);
+        heroCopy->addWidget(heroTitle);
+        heroCopy->addWidget(heroSubtitle);
+        heroCopy->addStretch(1);
+        heroLayout->addLayout(heroCopy, 1);
+
+        auto *metrics = new QHBoxLayout();
+        metrics->setSpacing(8);
+        const auto addMetric = [hero](QHBoxLayout *target, QLabel **valueLabel,
+                                      const QString &caption) {
+            auto *card = new QFrame(hero);
+            card->setObjectName(QStringLiteral("summaryMetric"));
+            card->setMinimumWidth(108);
+            auto *metricLayout = new QVBoxLayout(card);
+            metricLayout->setContentsMargins(12, 10, 12, 10);
+            metricLayout->setSpacing(2);
+            *valueLabel = new QLabel(QStringLiteral("0"), card);
+            (*valueLabel)->setObjectName(QStringLiteral("summaryValue"));
+            auto *label = new QLabel(caption.toUpper(), card);
+            label->setObjectName(QStringLiteral("summaryCaption"));
+            metricLayout->addWidget(*valueLabel);
+            metricLayout->addWidget(label);
+            target->addWidget(card);
+        };
+        addMetric(metrics, &record_count_value_, QStringLiteral("Records"));
+        addMetric(metrics, &revision_value_, QStringLiteral("Revision"));
+        heroLayout->addLayout(metrics);
+        outer->addWidget(hero);
+
+        auto *location = new QLabel(QStringLiteral("LOCAL STORE  /  %1").arg(QDir::toNativeSeparators(path_)), page);
         location->setTextInteractionFlags(Qt::TextSelectableByMouse);
+        location->setToolTip(path_);
+        location->setStyleSheet(QStringLiteral("color:#A6A6A6; font-size:10px;"));
         outer->addWidget(location);
 
         auto *columns = new QHBoxLayout();
+        columns->setSpacing(16);
         auto *left = new QVBoxLayout();
-        left->addWidget(new QLabel(QStringLiteral("RECORDS"), page));
+        auto *listHeading = new QHBoxLayout();
+        auto *recordsTitle = new QLabel(QStringLiteral("RECORDS"), page);
+        recordsTitle->setStyleSheet(QStringLiteral("color:#F5F2E9; font-size:10px; font-weight:800; letter-spacing:2px;"));
+        summary_ = new QLabel(page);
+        summary_->setObjectName(QStringLiteral("recordSummary"));
+        summary_->setStyleSheet(QStringLiteral("color:#A6A6A6; font-size:10px;"));
+        listHeading->addWidget(recordsTitle);
+        listHeading->addStretch(1);
+        listHeading->addWidget(summary_);
+        left->addLayout(listHeading);
+
         search_ = new QLineEdit(page);
         search_->setPlaceholderText(QStringLiteral("Search title, body or tag…"));
+        search_->setAccessibleName(QStringLiteral("Search records by title, body or tag"));
+        search_->setClearButtonEnabled(true);
+        search_->setMinimumHeight(42);
         left->addWidget(search_);
         list_ = new QListWidget(page);
         list_->setMinimumWidth(330);
+        list_->setAccessibleName(QStringLiteral("Local records"));
         left->addWidget(list_, 1);
         columns->addLayout(left, 1);
 
         auto *right = new QVBoxLayout();
+        auto *editorTitle = new QLabel(QStringLiteral("RECORD EDITOR"), page);
+        editorTitle->setStyleSheet(QStringLiteral("color:#F5F2E9; font-size:10px; font-weight:800; letter-spacing:2px;"));
+        right->addWidget(editorTitle);
         auto *form = new QFormLayout();
+        form->setSpacing(10);
         title_ = new QLineEdit(page);
+        title_->setAccessibleName(QStringLiteral("Record title"));
         body_ = new QTextEdit(page);
+        body_->setAccessibleName(QStringLiteral("Record body"));
         body_->setMinimumHeight(170);
         type_ = new QComboBox(page);
         type_->addItem(QStringLiteral("Task"), RIFT_TYPE_TASK);
@@ -235,10 +325,12 @@ private:
         priority_ = new QComboBox(page);
         for (int i = 0; i <= 10; ++i) priority_->addItem(QString::number(i), i);
         tags_ = new QLineEdit(page);
+        tags_->setAccessibleName(QStringLiteral("Comma-separated tags"));
         due_enabled_ = new QCheckBox(QStringLiteral("Due date"), page);
         due_date_ = new QDateTimeEdit(QDateTime::currentDateTime(), page);
         due_date_->setCalendarPopup(true);
         due_date_->setDisplayFormat(QStringLiteral("yyyy-MM-dd HH:mm"));
+        due_date_->setMinimumHeight(42);
         form->addRow(QStringLiteral("Title"), title_);
         form->addRow(QStringLiteral("Body"), body_);
         form->addRow(QStringLiteral("Type"), type_);
@@ -248,11 +340,18 @@ private:
         right->addLayout(form);
 
         auto *buttons = new QHBoxLayout();
+        buttons->setSpacing(8);
         auto *new_record = new QPushButton(QStringLiteral("New"), page);
+        new_record->setAccessibleName(QStringLiteral("Create a new record"));
         auto *save = new QPushButton(QStringLiteral("Save record"), page);
+        save->setObjectName(QStringLiteral("primaryAction"));
+        save->setAccessibleName(QStringLiteral("Save record locally"));
         auto *archive = new QPushButton(QStringLiteral("Archive"), page);
         auto *restore = new QPushButton(QStringLiteral("Reactivate"), page);
         auto *crystallize = new QPushButton(QStringLiteral("Crystallize"), page);
+        for (QPushButton *button : {new_record, save, archive, restore, crystallize}) {
+            button->setMinimumHeight(42);
+        }
         buttons->addWidget(new_record);
         buttons->addWidget(save);
         buttons->addWidget(archive);
@@ -279,6 +378,7 @@ private:
         outer->addLayout(columns, 1);
 
         status_ = new QLabel(QStringLiteral("Ready · data stays on this device"), page);
+        status_->setStyleSheet(QStringLiteral("color:#A6A6A6; font-size:10px;"));
         outer->addWidget(status_);
         setCentralWidget(page);
         statusBar()->showMessage(QStringLiteral("RIFT v1 · native C11 storage"));
@@ -320,6 +420,34 @@ private:
         clear_form();
     }
 
+    void animate_entry()
+    {
+        const QSettings settings;
+        const auto enabled = [](const QString &value) {
+            const QString normalized = value.trimmed().toLower();
+            return normalized == QStringLiteral("1")
+                || normalized == QStringLiteral("true")
+                || normalized == QStringLiteral("yes")
+                || normalized == QStringLiteral("on");
+        };
+        const bool reduceMotion = settings.value(QStringLiteral("ui/reduceMotion"), false).toBool()
+            || enabled(qEnvironmentVariable("UI_REDUCED_MOTION"));
+        const bool ecoVisuals = settings.value(QStringLiteral("ui/ecoVisuals"), false).toBool()
+            || enabled(qEnvironmentVariable("MEMENTO_ECO_VISUALS"));
+        const int duration = memento::ui_motion::duration_ms(220, reduceMotion, ecoVisuals);
+        if (duration == 0) return;
+
+        QTimer::singleShot(0, this, [this, duration] {
+            setWindowOpacity(0.0);
+            auto *animation = new QPropertyAnimation(this, "windowOpacity", this);
+            animation->setDuration(duration);
+            animation->setStartValue(0.0);
+            animation->setEndValue(1.0);
+            animation->setEasingCurve(QEasingCurve::OutCubic);
+            animation->start(QAbstractAnimation::DeleteWhenStopped);
+        });
+    }
+
     bool persist()
     {
         if (workspace_invalid_) {
@@ -351,9 +479,19 @@ private:
             workspace_.get(), &query, results.data(), results.size());
         const QString filter = search_ == nullptr ? QString() : search_->text().trimmed();
 
+        std::size_t activeCount = 0u;
+        std::size_t archivedCount = 0u;
+        std::size_t crystallizedCount = 0u;
         for (std::size_t i = 0u; i < count && i < results.size(); ++i) {
             const rift_sticker *record = results[i];
             if (record == nullptr) continue;
+            switch (record->status) {
+            case RIFT_STATUS_ACTIVE: ++activeCount; break;
+            case RIFT_STATUS_ARCHIVED: ++archivedCount; break;
+            case RIFT_STATUS_CRYSTALLIZED: ++crystallizedCount; break;
+            default: break;
+            }
+
             const QString title = QString::fromUtf8(record->title);
             const QString body = QString::fromUtf8(record->body);
             const QString tags = sticker_tags(*record);
@@ -363,12 +501,26 @@ private:
                 !tags.contains(filter, Qt::CaseInsensitive)) continue;
 
             auto *item = new QListWidgetItem(
-                QStringLiteral("%1 · %2 · P%3\n%4")
+                QStringLiteral("%1 · %2 · P%3
+%4")
                     .arg(type_name(record->type), status_name(record->status))
                     .arg(record->priority).arg(title),
                 list_);
             item->setData(Qt::UserRole, QString::fromUtf8(record->id));
             if (QString::fromUtf8(record->id) == previous) list_->setCurrentItem(item);
+        }
+
+        if (record_count_value_ != nullptr) {
+            record_count_value_->setText(QString::number(static_cast<qulonglong>(workspace_->count)));
+        }
+        if (revision_value_ != nullptr) {
+            revision_value_->setText(QString::number(static_cast<qulonglong>(workspace_->revision)));
+        }
+        if (summary_ != nullptr) {
+            summary_->setText(QStringLiteral("%1 active · %2 archived · %3 crystallized")
+                .arg(static_cast<qulonglong>(activeCount))
+                .arg(static_cast<qulonglong>(archivedCount))
+                .arg(static_cast<qulonglong>(crystallizedCount)));
         }
     }
 
@@ -618,6 +770,9 @@ private:
     QCheckBox *due_enabled_{nullptr};
     QDateTimeEdit *due_date_{nullptr};
     QLabel *status_{nullptr};
+    QLabel *summary_{nullptr};
+    QLabel *record_count_value_{nullptr};
+    QLabel *revision_value_{nullptr};
 };
 
 } // namespace
@@ -626,17 +781,26 @@ int main(int argc, char **argv)
 {
     QApplication application(argc, argv);
     application.setStyleSheet(QStringLiteral(
-        "QMainWindow, QWidget { background:#050505; color:#FFFFFF; }"
-        "QMenuBar, QMenu, QStatusBar { background:#141414; color:#F5EED6; border-color:#4A4A4A; }"
+        "QMainWindow, QWidget { background:#090A0C; color:#F5F2E9; font-family:'Segoe UI','Arial',sans-serif; }"
+        "QMenuBar, QMenu, QStatusBar { background:#141414; color:#F5F2E9; border-color:#34363A; }"
+        "QFrame#heroPanel { background:#111214; border:1px solid #34363A; border-radius:16px; }"
+        "QFrame#summaryMetric { background:#17191C; border:1px solid #34363A; border-radius:12px; }"
+        "QLabel#summaryValue { color:#FFD400; font-size:23px; font-weight:800; }"
+        "QLabel#summaryCaption { color:#A6A6A6; font-size:9px; font-weight:800; letter-spacing:1px; }"
         "QGroupBox, QListWidget, QTextEdit, QLineEdit, QDateTimeEdit, QComboBox {"
-        " background:#141414; color:#FFFFFF; border:1px solid #4A4A4A; border-radius:6px; padding:6px; }"
-        "QPushButton { background:#1F1F1F; color:#FFFFFF; border:1px solid #4A4A4A; border-radius:6px; padding:8px 12px; }"
-        "QPushButton:hover { border-color:#FFE600; color:#FFE600; }"
-        "QPushButton:pressed { background:#2E2E2E; }"
-        "QLineEdit:focus, QTextEdit:focus, QDateTimeEdit:focus, QComboBox:focus { border:2px solid #F7FF00; }"
-        "QListWidget::item:selected { background:#2E2E2E; color:#FFE600; }"
-        "QScrollBar:vertical { background:#141414; width:11px; margin:2px; }"
-        "QScrollBar::handle:vertical { background:#4A4A4A; min-height:24px; border-radius:5px; }"
+        " background:#141619; color:#F5F2E9; border:1px solid #34363A; border-radius:9px; padding:8px; }"
+        "QLineEdit, QDateTimeEdit, QComboBox { min-height:24px; }"
+        "QPushButton { background:#1C1E21; color:#F5F2E9; border:1px solid #34363A; border-radius:9px; padding:9px 13px; }"
+        "QPushButton:hover { border-color:#FFD400; color:#FFD400; }"
+        "QPushButton:pressed { background:#292B2E; }"
+        "QPushButton:focus { border:2px solid #FFD400; }"
+        "QPushButton#primaryAction { background:#FFD400; color:#090A0C; border:1px solid #FFD400; font-weight:800; }"
+        "QPushButton#primaryAction:hover { background:#F0C800; border-color:#F0C800; }"
+        "QLineEdit:focus, QTextEdit:focus, QDateTimeEdit:focus, QComboBox:focus { border:2px solid #FFD400; }"
+        "QListWidget::item { padding:8px; border-radius:6px; }"
+        "QListWidget::item:selected { background:#292B2E; color:#FFD400; }"
+        "QScrollBar:vertical { background:#141619; width:11px; margin:2px; }"
+        "QScrollBar::handle:vertical { background:#52565C; min-height:24px; border-radius:5px; }"
     ));
     QCoreApplication::setOrganizationName(QStringLiteral("Ivan-VHS"));
     QCoreApplication::setApplicationName(QStringLiteral("MEMENTO"));
