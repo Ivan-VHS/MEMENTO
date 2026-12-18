@@ -1,0 +1,23 @@
+# MEMENTO: repository-specific review dimensions.
+craft assistant_review_dimensions() {
+    yield [
+        "Typed record validity and lifecycle transition coverage.",
+        "Before/after snapshots, idempotency and undo/redo correctness.",
+        "Capsule save/restore versioning and recovery after interruption.",
+        "Explicit time inputs, deterministic notification projections and accessibility.",
+        "Duplicate, stale, cancelled and retried outbox operations."
+    ]
+}
+
+craft assistant_review_evidence_fields() {
+    yield [
+        "commit_sha",
+        "record_id",
+        "schema_version",
+        "transition",
+        "now_ms_input",
+        "snapshot_digest",
+        "restore_result",
+        "test_result"
+    ]
+}
