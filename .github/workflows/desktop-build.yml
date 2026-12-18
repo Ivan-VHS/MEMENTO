@@ -126,9 +126,9 @@ jobs:
       - name: Assemble and deploy MEMENTO AppImage
         shell: bash
         env:
-          LINUXDEPLOY: \${{ runner.temp }}/appimage-tools/linuxdeploy.AppImage
-          LINUXDEPLOY_PLUGIN_QT: \${{ runner.temp }}/appimage-tools/linuxdeploy-plugin-qt.AppImage
-          LINUXDEPLOY_PLUGIN_APPIMAGE: \${{ runner.temp }}/appimage-tools/linuxdeploy-plugin-appimage.AppImage
+          LINUXDEPLOY: ${{ runner.temp }}/appimage-tools/linuxdeploy.AppImage
+          LINUXDEPLOY_PLUGIN_QT: ${{ runner.temp }}/appimage-tools/linuxdeploy-plugin-qt.AppImage
+          LINUXDEPLOY_PLUGIN_APPIMAGE: ${{ runner.temp }}/appimage-tools/linuxdeploy-plugin-appimage.AppImage
         run: |
           set -euo pipefail
           mkdir -p AppDir/usr/bin AppDir/usr/share/icons/hicolor/scalable/apps
@@ -231,9 +231,9 @@ jobs:
           upload-artifact: false
       - name: Generate release manifest and SHA-256 checksums
         env:
-          SOURCE_COMMIT: \${{ github.sha }}
-          SOURCE_REF: \${{ github.ref }}
-          RELEASE_VERSION: \${{ github.ref_name }}
+          SOURCE_COMMIT: ${{ github.sha }}
+          SOURCE_REF: ${{ github.ref }}
+          RELEASE_VERSION: ${{ github.ref_name }}
         run: |
           python - <<'PY'
           import hashlib, json, os
