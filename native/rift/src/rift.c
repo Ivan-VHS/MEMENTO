@@ -124,6 +124,15 @@ rift_result rift_workspace_replace(rift_workspace *workspace,
     return RIFT_NOT_FOUND;
 }
 
+rift_result rift_workspace_replace_if_revision(
+    rift_workspace *workspace, const rift_sticker *sticker,
+    uint64_t expected_revision)
+{
+    if (workspace == NULL || sticker == NULL) return RIFT_INVALID_ARGUMENT;
+    if (workspace->revision != expected_revision) return RIFT_STALE_REVISION;
+    return rift_workspace_replace(workspace, sticker);
+}
+
 static int transition_allowed(rift_status current, rift_status target)
 {
     if (current == RIFT_STATUS_CRYSTALLIZED) return 0;
@@ -264,6 +273,7 @@ const char *rift_result_name(rift_result result)
     case RIFT_BUFFER_TOO_SMALL: return "buffer-too-small";
     case RIFT_IO_ERROR: return "io-error";
     case RIFT_CORRUPT_STORE: return "corrupt-store";
+    case RIFT_STALE_REVISION: return "stale-revision";
     default: return "unknown";
     }
 }

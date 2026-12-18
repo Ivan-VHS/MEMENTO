@@ -38,7 +38,8 @@ typedef enum rift_result {
     RIFT_INVALID_TRANSITION,
     RIFT_BUFFER_TOO_SMALL,
     RIFT_IO_ERROR,
-    RIFT_CORRUPT_STORE
+    RIFT_CORRUPT_STORE,
+    RIFT_STALE_REVISION
 } rift_result;
 
 typedef struct rift_sticker {
@@ -91,6 +92,10 @@ rift_result rift_workspace_add(rift_workspace *workspace,
                                const rift_sticker *sticker);
 rift_result rift_workspace_replace(rift_workspace *workspace,
                                    const rift_sticker *sticker);
+/* Optimistic update: reject edits based on a workspace revision that changed. */
+rift_result rift_workspace_replace_if_revision(
+    rift_workspace *workspace, const rift_sticker *sticker,
+    uint64_t expected_revision);
 rift_result rift_workspace_transition(rift_workspace *workspace,
                                       const char *sticker_id,
                                       rift_status target,
