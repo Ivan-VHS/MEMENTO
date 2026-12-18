@@ -1,0 +1,17 @@
+name: Repository Assistant x GitHub Fabric - MEMENTO (manual only)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+  pull-requests: read
+  actions: read
+jobs:
+  assistant:
+    uses: Ivan-VHS/Reaper/.github/workflows/assistant-github-fabric.yml@02f213bb0cf154b10f7796cb5dd10d679a9cb102
+    with:
+      profile_path: integrations/assistant-github/profile.v1.json
+      model: ${{ vars.ASSISTANT_MODEL || '' }}
+      api_root: ${{ vars.MODEL_API_ROOT || '' }}
+    secrets:
+      MODEL_API_KEY: ${{ secrets.MODEL_API_KEY }}
