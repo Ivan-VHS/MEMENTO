@@ -95,7 +95,7 @@ The MORA panel integration is specified but not activated. It is an adapter cont
 Install Reaper from its repository:
 
 ~~~sh
-python -m pip install git+https://github.com/Ivan-VHS/Reaper.git@9356275396d03bc572edce6adea5e4db6a167386
+python -m pip install git+https://github.com/Ivan-VHS/Reaper.git@6672c1ddc87d31a7e5dde90470a9dc51a6d8fc96
 ~~~
 
 Check the entry point:
