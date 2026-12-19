@@ -626,17 +626,25 @@ int main(int argc, char **argv)
 {
     QApplication application(argc, argv);
     application.setStyleSheet(QStringLiteral(
-        "QMainWindow, QWidget { background:#050505; color:#FFFFFF; }"
-        "QMenuBar, QMenu, QStatusBar { background:#141414; color:#F5EED6; border-color:#4A4A4A; }"
-        "QGroupBox, QListWidget, QTextEdit, QLineEdit, QDateTimeEdit, QComboBox {"
-        " background:#141414; color:#FFFFFF; border:1px solid #4A4A4A; border-radius:6px; padding:6px; }"
-        "QPushButton { background:#1F1F1F; color:#FFFFFF; border:1px solid #4A4A4A; border-radius:6px; padding:8px 12px; }"
-        "QPushButton:hover { border-color:#FFE600; color:#FFE600; }"
-        "QPushButton:pressed { background:#2E2E2E; }"
-        "QLineEdit:focus, QTextEdit:focus, QDateTimeEdit:focus, QComboBox:focus { border:2px solid #F7FF00; }"
-        "QListWidget::item:selected { background:#2E2E2E; color:#FFE600; }"
-        "QScrollBar:vertical { background:#141414; width:11px; margin:2px; }"
+        "QMainWindow, QWidget { background:#050505; color:#FFFFFF; font-family:'Segoe UI'; font-size:10pt; }"
+        "QMenuBar, QMenu, QStatusBar { background:#0A0A0A; color:#F5EED6; border:0; padding:4px; }"
+        "QMenuBar::item { padding:7px 11px; border-radius:6px; }"
+        "QMenuBar::item:selected, QMenu::item:selected { background:#2E2E2E; color:#FFE600; }"
+        "QMenu::item { padding:7px 24px; border-radius:5px; }"
+        "QGroupBox { background:#141414; color:#F5EED6; border:1px solid #4A4A4A; border-radius:10px; margin-top:12px; padding:12px; font-weight:700; }"
+        "QListWidget, QTextEdit, QLineEdit, QDateTimeEdit, QComboBox { background:#141414; color:#FFFFFF; border:1px solid #4A4A4A; border-radius:8px; padding:8px; selection-background-color:#2E2E2E; selection-color:#FFE600; }"
+        "QListWidget::item { padding:9px 8px; border-bottom:1px solid #2E2E2E; border-radius:5px; }"
+        "QListWidget::item:hover { background:#1F1F1F; }"
+        "QListWidget::item:selected { background:#2E2E2E; color:#FFE600; border-left:3px solid #FFE600; }"
+        "QPushButton { background:#1F1F1F; color:#FFFFFF; border:1px solid #4A4A4A; border-radius:8px; padding:9px 14px; min-height:20px; }"
+        "QPushButton:hover { background:#2E2E2E; border-color:#FFE600; color:#FFE600; }"
+        "QPushButton:pressed { background:#3B3B3A; }"
+        "QPushButton:disabled { color:#737373; background:#141414; border-color:#2E2E2E; }"
+        "QLineEdit:focus, QTextEdit:focus, QDateTimeEdit:focus, QComboBox:focus { border:2px solid #FFE600; }"
+        "QScrollBar:vertical { background:#0A0A0A; width:11px; margin:2px; border:0; }"
         "QScrollBar::handle:vertical { background:#4A4A4A; min-height:24px; border-radius:5px; }"
+        "QScrollBar::handle:vertical:hover { background:#FFE600; }"
+        "QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height:0; }"
     ));
     QCoreApplication::setOrganizationName(QStringLiteral("Ivan-VHS"));
     QCoreApplication::setApplicationName(QStringLiteral("MEMENTO"));
