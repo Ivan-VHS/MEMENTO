@@ -38,21 +38,25 @@ endif()
 
 include(CTest)
 if(BUILD_TESTING)
-    if(TARGET memento_rift)
-        add_executable(memento_capsule_tests ../rift/tests/test_capsule.c)
-        target_link_libraries(memento_capsule_tests PRIVATE memento_rift)
-    else()
-        add_executable(memento_capsule_tests
-            ../rift/tests/test_capsule.c
-            ../rift/src/rift.c
-            ../rift/src/capsule.c
-        )
-        target_include_directories(memento_capsule_tests PRIVATE ../rift/include)
-        if(UNIX)
-            target_link_libraries(memento_capsule_tests PRIVATE m)
+    # The repository-root build already defines this test in native/rift.
+    # Keep an independently named copy only for the focused directory build.
+    if(NOT TARGET memento_capsule_tests)
+        if(TARGET memento_rift)
+            add_executable(function_access_capsule_tests ../rift/tests/test_capsule.c)
+            target_link_libraries(function_access_capsule_tests PRIVATE memento_rift)
+        else()
+            add_executable(function_access_capsule_tests
+                ../rift/tests/test_capsule.c
+                ../rift/src/rift.c
+                ../rift/src/capsule.c
+            )
+            target_include_directories(function_access_capsule_tests PRIVATE ../rift/include)
+            if(UNIX)
+                target_link_libraries(function_access_capsule_tests PRIVATE m)
+            endif()
         endif()
+        add_test(NAME memento_capsule_contracts COMMAND function_access_capsule_tests)
     endif()
-    add_test(NAME memento_capsule_contracts COMMAND memento_capsule_tests)
     add_executable(function_access_tests tests/test_registry.c)
     target_link_libraries(function_access_tests PRIVATE ivh_function_access)
     add_test(NAME function_access_registry COMMAND function_access_tests)
